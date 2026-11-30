@@ -126,6 +126,12 @@ td.n,th.n{text-align:right}
 .tcard ul{margin:0;padding-left:18px;font-size:14px}.tcard li{margin:2px 0}
 .tcard .hist{font-size:13px;color:var(--mute)}
 .bt{font-size:13.5px}.bt td,.bt th{white-space:normal}
+
+.goal{height:12px;background:var(--line);border-radius:6px;position:relative;overflow:hidden;margin:6px 0 2px;max-width:520px}
+.goal i{position:absolute;top:0;bottom:0;border-radius:6px}
+.warnbox{border:2px solid var(--amber);border-radius:6px;padding:12px 14px;margin:6px 0 14px;font-size:14.5px;max-width:900px}
+.dtbars{display:flex;align-items:flex-end;gap:3px;height:90px;border-bottom:1px solid var(--line);max-width:900px}
+.dtbars i{flex:1;min-width:4px;display:block}
 h3.sub{font-family:"Inter Tight";font-size:18px;margin:22px 0 8px}
 .symbtn{all:unset;cursor:pointer;font-family:"Inter Tight";font-weight:700;font-size:16px;text-decoration:underline dotted;text-underline-offset:3px;min-height:24px}
 .symbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -174,6 +180,14 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
     </div>
   </div>
 
+
+  <section>
+    <h2>Day trades <span class="tag">PAPER ONLY</span></h2>
+    <p class="meta" style="margin-top:-6px">Updated every hour (10:05 to 4:05). When a setup fires, the desk takes a paper trade of $1,000 (max 5 a day, one per stock) and sells by the 4pm close or at its stop. Goal: $50 a day. Nothing is sent to Robinhood.</p>
+    <div id="dtTest"></div>
+    <div id="dtToday"><div class="empty">The first hourly run fills this in.</div></div>
+    <div id="dtHist"></div>
+  </section>
 
   <section>
     <h2>Turnaround watch</h2>
@@ -566,6 +580,47 @@ function renderPre(){
     </tbody></table></div>
     <p class="meta"><b>What our data showed</b> (${f.n || ''} recent reports from 25 large stocks): companies that beat 3 times in a row beat again ${f.beat_after_3}% of the time, but a beat moved the stock up only ${f.up_after_beat}% of the time, because the market already expects it. After a miss, stocks rose only ${f.up_after_miss}% of the time. So this table mostly helps you <b>avoid</b> surprises: don't buy right before a report, and think about trimming stocks with a weak beat record. Sources: Robinhood earnings data and options prices.</p>`;
 }
+
+let dtDays = [], dtReplay = null;
+const SETUP_NAME = {gap_go:'Gap up and hold', gap_rev:'Gap down, green start', orb:'Opening-range breakout', dip_noon:'Stock-specific dip at noon', leaders:'Morning leaders', last_30:'Last 30 minutes', open_close:'Buy open, sell close'};
+const money = v => (v < 0 ? '−$' : '+$') + Math.abs(v).toFixed(2);
+function renderDT(){
+  const r = dtReplay;
+  if(r && $('dtTest')){
+    const row = (k, v5, vh) => `<tr><td>${esc(SETUP_NAME[k] || k)}</td><td class="n">${v5 ? v5.trades : '–'}</td><td class="n">${v5 ? Math.round(v5.win_pct) + '%' : '–'}</td><td class="n">${v5 ? ((v5.avg_pct>0?'+':'')+v5.avg_pct.toFixed(2)+'%') : '–'}</td><td class="n">${vh ? vh.trades : '–'}</td><td class="n">${vh ? Math.round(vh.win_pct) + '%' : '–'}</td><td class="n">${vh ? ((vh.avg_pct>0?'+':'')+vh.avg_pct.toFixed(2)+'%') : '–'}</td></tr>`;
+    const bt = r.backtest || {}, s5 = (bt['5min']||{}).setups || {}, sh = (bt.hour||{}).setups || {};
+    $('dtTest').innerHTML = `<div class="warnbox"><b>Tested first. Nothing passed.</b> Run with these exact rules over the last ${r.days} trading days, this desk would have made <b>${money(r.total)}</b> in total (${money(r.avg)} a day). It hit $50 or more on ${r.hit50} of ${r.days} days and was green on ${r.green}. Worst day ${money(r.worst)}, best ${money(r.best)}. So this is a measuring tool, not a money maker yet. If a setup starts working live, the scoreboard below will show it.</div>
+      <details class="explain"><summary>Every setup we tested (after 0.10% trading costs)</summary><div class="exp"><div class="scroll"><table class="bt"><thead><tr><th>Setup</th><th class="n" colspan="3">5-minute bars, ${esc((bt['5min']||{}).period||'')}</th><th class="n" colspan="3">Hourly bars, ${esc((bt.hour||{}).period||'')}</th></tr>
+      <tr><th></th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg / trade</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg / trade</th></tr></thead><tbody>
+      ${['gap_go','gap_rev','orb','dip_noon','leaders','last_30','open_close'].map(k => row(k, s5[k], sh[k])).join('')}</tbody></table></div>
+      <p><b>How to read it:</b> "Avg / trade" is the average gain or loss per trade after costs. To make $50 a day at +0.1% per trade you would need $50,000 in trades every day; at the averages above, most setups lose money. The one that worked for most of 2026 (buying a stock-specific dip at noon) lost money in September to November, when the whole market was falling.</p>
+      <p>Data: Robinhood 5-minute and hourly price bars for 33 actively traded stocks (big tech, chips, oil, Brazil, crypto-linked). Research: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101">Chague, De-Losso &amp; Giovannetti, "Day Trading for a Living?"</a> found 97% of persistent day traders in Brazil lost money.</p></div></details>`;
+  }
+  const today = dtDays[0];
+  if(today && $('dtToday')){
+    const pnl = Number(today.pnl) || 0, tgt = today.target || 50;
+    const pct = Math.max(-100, Math.min(100, pnl / tgt * 100));
+    const bar = `<div class="goal"><i style="left:${pct >= 0 ? 0 : 50 + pct/2}%;width:${Math.abs(pct)/ (pct >= 0 ? 1 : 2)}%;background:${pct >= 0 ? 'var(--green)' : 'var(--red)'}"></i></div>`;
+    const rows = (today.trades||[]).map(x => `<tr><td data-l="Stock"><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button></td><td data-l="Setup">${esc(SETUP_NAME[x.setup]||x.setup)}<br><span class="tag2">signal ${esc(x.signal_at||'')}</span></td>
+      <td class="n" data-l="Bought">$${num(x.entry,2)}<br><span class="tag2">${esc(x.entry_at||'')}</span></td><td class="n" data-l="Stop">${x.stop ? '$' + num(x.stop,2) : 'none'}</td>
+      <td class="n" data-l="${x.status === 'open' ? 'Now' : 'Sold'}">$${num(x.exit ?? x.last ?? x.entry,2)}<br><span class="tag2">${esc(x.status === 'open' ? 'open' : x.status + ' ' + (x.exit_at||''))}</span></td>
+      <td class="n" data-l="P&amp;L"><b class="${(x.pnl||0) >= 0 ? 'pos' : 'neg'}">${money(x.pnl||0)}</b></td></tr>`).join('');
+    const sig = (today.signals||[]).filter(x => !(today.trades||[]).some(t => t.s === x.s)).slice(0, 12);
+    $('dtToday').innerHTML = `<h3 class="sub">Today (${esc(today.date)}, updated ${esc(today.updated||'')}${today.final ? ', final' : ''})</h3>
+      <div style="font-size:18px"><b class="${pnl >= 0 ? 'pos' : 'neg'}">${money(pnl)}</b> of the $${tgt} goal</div>${bar}
+      ${rows ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Stock</th><th>Setup</th><th class="n">Bought</th><th class="n">Stop</th><th class="n">Now / sold</th><th class="n">P&amp;L</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No setups have fired yet today.</div>'}
+      ${sig.length ? `<p class="meta">Other signals today (not taken: limit of ${today.max_trades||5} trades or 1 per stock): ${sig.map(x => esc(x.s) + ' (' + esc(SETUP_NAME[x.setup]||x.setup) + ')').join(', ')}.</p>` : ''}`;
+  }
+  if(dtDays.length && $('dtHist')){
+    const done = dtDays.filter(d => d.final).slice(0, 30).reverse();
+    if(done.length){
+      const mx = Math.max(50, ...done.map(d => Math.abs(d.pnl||0)));
+      const tot = done.reduce((a, d) => a + (d.pnl||0), 0);
+      $('dtHist').innerHTML = `<h3 class="sub">Live paper scoreboard</h3><p>${done.length} day${done.length===1?'':'s'}: <b class="${tot>=0?'pos':'neg'}">${money(tot)}</b> total, ${done.filter(d => (d.pnl||0) >= 50).length} day(s) at $50+.</p>
+        <div class="dtbars" role="img" aria-label="Daily paper P&L">${done.map(d => `<i title="${esc(d.date)}: ${money(d.pnl||0)}" style="height:${Math.max(2, Math.abs(d.pnl||0)/mx*90)}px;background:${(d.pnl||0)>=0?'var(--green)':'var(--red)'}"></i>`).join('')}</div>`;
+    }
+  }
+}
 function renderCalls(){
   const gcount = k => !callDay || !Array.isArray(callDay.calls) ? '' : callDay.calls.map(expand).filter(c => { const g = c.groups || []; return k === 'all' || (k === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(k)); }).length;
   $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l} <span class="tag2" style="margin:0">${gcount(k)}</span></button>`).join('');
@@ -769,6 +824,8 @@ render();
   db.doc('patterns/latest').onSnapshot(s => {
     const d = s.exists ? s.data() : null; patterns = d && Array.isArray(d.alerts) ? d.alerts : []; patternsAt = d ? d.date : null; renderPatterns(); renderCalls();
   }, fail);
+  db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); }, fail);
+  db.doc('daytrade_meta/replay').onSnapshot(s => { dtReplay = s.exists ? s.data() : null; renderDT(); }, fail);
   db.doc('preearn/latest').onSnapshot(s => { preDoc = s.exists ? s.data() : null; renderPre(); renderCalls(); }, fail);
   db.doc('turnaround/latest').onSnapshot(s => { turnDoc = s.exists ? s.data() : null; renderTurn(); renderCalls(); }, fail);
   db.doc('scoreboard/latest').onSnapshot(s => { board = s.exists ? s.data() : null; renderBoard(); }, fail);

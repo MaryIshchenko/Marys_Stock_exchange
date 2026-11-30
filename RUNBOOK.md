@@ -168,6 +168,19 @@ Signals, not advice. You decide every trade.
 
 The dashboard shows the price, today's move, and the change since the call. Symbols the scanner doesn't know (PBR.A, TTE) fall back to the call's price.
 
+## Day-trade desk (every intraday run, 10:05 to 16:05) — PAPER ONLY
+
+1. **Bars.** Call `get_equity_historicals` once with `symbols` = `DAYTRADE_LIST` from `daytrade_run.py` plus `SPY`, `interval` = `5minute`, `start_time` = the previous trading day at 13:30Z (so yesterday's close is included), no `end_time`. If the call is rejected as too large, split the symbols in two calls. Save the response file(s).
+2. **State.** `db_get` `daytrades/<today>`. If it exists, write its data to `dt_state.json` and keep its `version`.
+3. **Run.** `python3 daytrade_run.py --bars <files> --state dt_state.json --now "<today>T<HH:MM New York time>" --out dt_today.json`.
+4. **Save.** `set` `daytrades/<today>` = `dt_today.json` (use `ifVersion` if it existed).
+5. **Message.** Add one line to the intraday final message only if a paper trade opened, stopped out, or (at the 16:05 run) the day closed: `Day trades (paper): <SYM setup bought/stopped/sold @ price>; day P&L $X of $50 goal.` A day-trade line alone counts as a change (don't send "No changes.").
+6. Never place, review or cancel a real order, whatever the numbers say. Real trading needs Mary's explicit go-ahead and a separate setup.
+
+## Day-trade backtest refresh (1st weekday of each month, daily run)
+
+Fetch 5-minute bars for `DAYTRADE_LIST` + SPY + QQQ for the last 12 weeks (5 symbols per call, `start_time` 12 weeks ago, `end_time` today 00:00Z), re-run the backtest (`stock_calls/intraday.py`: `trades()` and `summarize()`), update `data/intraday_backtest.json` (keep the `hour` block and the `verdict` unless something passed), commit + push, and `merge` the new numbers into `daytrade_meta/replay` → `backtest.5min`. A setup "passes" only if its average per trade after costs is above +0.10% with t >= 2 in both the 5-minute and hourly samples; if one passes, say so at the top of the morning email.
+
 ## Intraday pattern alerts
 
 1. After writing `prices/latest`, fetch history with `get_equity_historicals` (as in step 9, but only for symbols that are owned, are open/proposed pair legs, or have a BUY call). Write `live.json` from `prices/latest`.
