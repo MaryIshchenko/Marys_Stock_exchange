@@ -147,18 +147,56 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
 .form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .form input,.form select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 18px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[data-page][hidden]{display:none!important}
+.page-intro{color:var(--mute);margin:-4px 0 16px;font-size:14px}
+.cf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.cf{gap:8px}.cf .panel{padding:10px}.cf .v{font-size:20px}.cf .k{font-size:11px}.cf .s{font-size:11px}.cfrow{grid-template-columns:1fr 1fr}.cfrow .src{grid-column:1/-1}.cfrow .n{text-align:left}}
+h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
+.cf .panel{padding:16px}
+.cf .k{font-size:13px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.cf .v{font-family:"Inter Tight",Inter,sans-serif;font-size:30px;font-weight:700;margin:4px 0 2px}
+.cf .s{font-size:13px;color:var(--mute)}
+.cfrow{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.cfrow:last-of-type{border-bottom:0}
+.cfrow .src{font-weight:600}.cfrow .src small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.cfrow .n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <main class="band">
   <div class="top">
-    <h1>Mary&#39;s Stock Exchange <span class="tag">PAPER</span></h1>
+    <h1>Mary&#39;s Stock Exchange</h1>
     <div class="meta" id="lastrun">Waiting for the first scan</div>
   </div>
   <div id="banner" role="status"></div>
 
-  <div class="grid">
+  <nav class="nav" role="tablist" aria-label="Sections">
+    <button role="tab" data-go="cash">Cash flow</button>
+    <button role="tab" data-go="day">Day trades</button>
+    <button role="tab" data-go="swing">Swing</button>
+    <button role="tab" data-go="ideas">Ideas</button>
+    <button role="tab" data-go="lab">Tests</button>
+    <button role="tab" data-go="pairs">Pairs</button>
+    <button role="tab" data-go="report">Report</button>
+  </nav>
+
+  <section data-page="cash">
+    <h2>Cash flow <span class="tag">REAL MONEY</span></h2>
+    <p class="page-intro">What actually landed in the $100 trading account, after losses. Paper desks are listed separately.</p>
+    <div class="cf" id="cfTop"><div class="empty">Loading.</div></div>
+    <h3 class="sub">Where it came from</h3>
+    <div class="panel" id="cfSrc"><div class="empty">Loading.</div></div>
+    <h3 class="sub">Real trades</h3>
+    <div id="cfTrades"><div class="empty">No real trades yet.</div></div>
+  </section>
+
+  <div class="grid" data-page="pairs">
     <div class="panel readout">
       <div class="big" id="pnl">0.0%</div>
       <div class="lbl">Paper P&amp;L, open + closed pairs (equal weight)</div>
@@ -181,19 +219,19 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
   </div>
 
 
-  <section>
+  <section data-page="lab">
     <h2>Strategy lab</h2>
     <p class="meta" style="margin-top:-6px">Everything we have tested, with the result. New ideas get added here before any money goes in.</p>
     <div id="lab"><div class="empty">Loading.</div></div>
   </section>
 
-  <section>
+  <section data-page="ideas">
     <h2>AI research</h2>
     <p class="meta" style="margin-top:-6px">For your biggest holdings and every new BUY: the AI reads the latest filings, earnings and news and writes the case for, the case against, and red flags. Updated by the morning run.</p>
     <div id="research"><div class="empty">Loading.</div></div>
   </section>
 
-  <section>
+  <section data-page="swing">
     <h2>Swing trades <span class="tag">PAPER · $10,000</span></h2>
     <p class="meta" style="margin-top:-6px">Buy big, liquid stocks after a sharp 2-day drop and sell a few days later (usually 2 to 5). The morning report says what to buy or sell at the open; the 10:05 run fills the paper trades at the opening price. Nothing is sent to Robinhood.</p>
     <div id="swBt"></div>
@@ -201,46 +239,46 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
     <div id="swPos"></div>
   </section>
 
-  <section>
-    <h2>Day trades <span class="tag">PAPER ONLY</span></h2>
-    <p class="meta" style="margin-top:-6px">Updated every hour (10:05 to 4:05). When a setup fires, the desk takes a paper trade of $1,000 (max 5 a day, one per stock) and sells by the 4pm close or at its stop. Goal: $50 a day. Nothing is sent to Robinhood.</p>
+  <section data-page="day">
+    <h2>Day trades <span class="tag">CARDS = REAL · DESK = PAPER</span></h2>
+    <p class="meta" style="margin-top:-6px">Checked every 30 minutes (10:05 to 4:05). <b>Trade cards</b> are for your real $100 account: up to 5 a day, sized to the cash left, and nothing is bought until you say "buy n" in Claude. The <b>paper desk</b> below takes every signal with $1,000 of pretend money so we can measure which setups work.</p>
     <div id="dtTest"></div>
     <div id="dtToday"><div class="empty">The first hourly run fills this in.</div></div>
     <div id="dtHist"></div>
   </section>
 
-  <section>
+  <section data-page="ideas">
     <h2>Turnaround watch</h2>
     <p class="meta" style="margin-top:-6px">Stocks that fell hard and just showed a turn signal. A BUY needs the chart to turn <b>and</b> at least 3 business facts to back it up (earnings beat, growing sales, profits, cheap price). Short-term: hold 1-4 weeks, review every Friday.</p>
     <div id="turn"><div class="empty">The morning run fills this in.</div></div>
     <details class="explain" style="margin-top:12px"><summary>Did these signals work in the past? (backtest)</summary><div class="exp" id="btBox"></div></details>
   </section>
 
-  <section>
+  <section data-page="ideas">
     <h2>Before earnings</h2>
     <p class="meta" style="margin-top:-6px">Stocks you follow that report in the next 3 weeks: how often they beat analysts' estimates, how the stock reacted, and how big a move the options market expects.</p>
     <div id="preearn"><div class="empty">The morning run fills this in.</div></div>
   </section>
 
-  <section>
+  <section data-page="day">
     <h2>Holiday calendar</h2>
     <p class="meta" style="margin-top:-6px">Do some stocks beat the S&amp;P 500 around the same holiday every year? Checked year by year since 2016 for 35 stores, travel, candy, shipping and drink stocks. Bars show each year: green = beat the S&amp;P 500 in that window, red = lagged it.</p>
     <div id="hol"><div class="empty">Loading.</div></div>
   </section>
 
-  <section>
+  <section data-page="ideas">
     <h2>Event radar</h2>
     <p class="meta" style="margin-top:-6px">Real-world events the system watches: weather, wars, storms. Each one nudges the calls for the stocks it affects, and the scoreboard checks whether those nudges actually help.</p>
     <div class="strips" id="radar"><div class="empty">The morning run fills this in.</div></div>
   </section>
 
-  <section>
+  <section data-page="ideas">
     <h2>Chart patterns</h2>
     <p class="meta" style="margin-top:-6px">Stocks that kept falling and then turned up, gapped up on news, or are on a losing streak. Each pattern shows what happened after the same setup in that stock's own past: how often it was higher 5 trading days later.</p>
     <div class="strips" id="patterns"><div class="empty">The morning run fills this in.</div></div>
   </section>
 
-  <section>
+  <section data-page="ideas">
     <h2>Stock calls</h2>
     <div class="meta" id="callsMeta">No calls yet. The 8am report adds them.</div>
     <div class="meta" style="margin:6px 0 2px"><b>Show stocks from:</b> (filters both lists below)</div>
@@ -274,7 +312,7 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
     <div class="cards" id="callsNew"><div class="empty">Waiting for the first run.</div></div>
   </section>
 
-  <section>
+  <section data-page="lab">
     <h2>Scoreboard</h2>
     <div class="panel">
       <div class="score" id="score"><div class="empty">Calls get graded once their time is up: the first weekly grades arrive 5 trading days after the first call.</div></div>
@@ -282,7 +320,7 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
     </div>
   </section>
 
-  <section>
+  <section data-page="lab">
     <h2>Second opinions</h2>
     <div class="panel">
       <p class="meta" style="margin-top:0">Log someone else's call, such as your own or a family member's, and it gets graded exactly like the system's.</p>
@@ -300,12 +338,12 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
     </div>
   </section>
 
-  <section>
+  <section data-page="report">
     <h2>Latest report</h2>
     <div class="panel"><div class="report" id="report">No report yet.</div></div>
   </section>
 
-  <section>
+  <section data-page="pairs">
     <details>
       <summary>Closed, skipped and expired</summary>
       <div class="scroll"><table>
@@ -634,7 +672,7 @@ function renderDT(){
       <td class="n" data-l="P&amp;L"><b class="${(x.pnl||0) >= 0 ? 'pos' : 'neg'}">${money(x.pnl||0)}</b></td></tr>`).join('');
     const sig = (today.signals||[]).filter(x => !(today.trades||[]).some(t => t.s === x.s)).slice(0, 12);
     const cards = (today.cards||[]).filter(c => c.shares >= 1);
-    const cardHtml = cards.length ? `<h3 class="sub">Trade cards for your $500 account (you decide)</h3><div class="tlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${cards.map(c => `<article class="tcard" style="border-left-color:var(--blue,#2563eb)">
+    const cardHtml = cards.length ? `<h3 class="sub">Trade cards for your $100 account (you decide)</h3><div class="tlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${cards.map(c => `<article class="tcard" style="border-left-color:var(--blue,#2563eb)">
       <h3><span class="tag">CARD ${c.n}</span> <button class="symbtn" style="font-size:19px" data-chart="${esc(c.s)}">${esc(c.s)}</button> <span class="tag2">${esc(c.at)}</span></h3>
       <div><b>BUY ${c.shares} at $${num(c.limit,2)}</b> (costs $${num(c.cost_usd,0)})</div>
       <div>Stop <b class="neg">$${num(c.stop,2)}</b> (risk $${num(c.risk_usd,2)}) &middot; Target <b class="pos">$${num(c.target,2)}</b> (gain $${num(c.reward_usd,2)})</div>
@@ -908,6 +946,66 @@ document.addEventListener('keydown', e => {
 });
 renderCalls();
 
+// ---------- pages ----------
+const PAGES = ['cash','day','swing','ideas','lab','pairs','report'];
+function go(pg, jump){
+  if(!PAGES.includes(pg)) pg = 'cash';
+  document.querySelectorAll('[data-page]').forEach(el => el.hidden = el.dataset.page !== pg);
+  document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.go === pg ? 'true' : 'false'));
+  try { localStorage.setItem('mse-page', pg); } catch(e) {}
+  if(jump) window.scrollTo({top: 0});
+}
+document.querySelector('.nav').addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if(b) go(b.dataset.go, true); });
+let startPage = 'cash'; try { startPage = localStorage.getItem('mse-page') || 'cash'; } catch(e) {}
+go(startPage);
+
+// ---------- cash flow ----------
+let liveDays = [];
+const usd = v => (typeof v === 'number' && isFinite(v)) ? (Math.abs(v) < 0.005 ? '$0.00' : `<span class="${v>0?'pos':'neg'}">${v>0?'+':'−'}$${Math.abs(v).toFixed(2)}</span>`) : '–';
+function periodStarts(){
+  const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const wk = new Date(day); wk.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+  const mo = new Date(day.getFullYear(), day.getMonth(), 1);
+  const f = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return {today: f(day), week: f(wk), month: f(mo)};
+}
+function renderCash(){
+  if(!$('cfTop')) return;
+  const P = periodStarts();
+  const trades = [];
+  for(const d of liveDays) for(const t of (d.trades || [])) trades.push(Object.assign({date: d.date}, t));
+  trades.sort((a, b) => (b.date + (b.opened_at || '')).localeCompare(a.date + (a.opened_at || '')));
+  const closed = trades.filter(t => typeof t.pnl === 'number');
+  const open = trades.filter(t => typeof t.pnl !== 'number');
+  const sum = arr => arr.reduce((a, t) => a + t.pnl, 0);
+  const on = t => (t.closed_date || t.date);
+  const td = closed.filter(t => on(t) === P.today), wk = closed.filter(t => on(t) >= P.week), mo = closed.filter(t => on(t) >= P.month);
+  const wins = closed.filter(t => t.pnl > 0).length;
+  let streak = 0, worst = 0; for(const t of closed.slice().reverse()){ streak = t.pnl < 0 ? streak + 1 : 0; worst = Math.max(worst, streak); }
+  const pl = n => `${n} closed trade${n === 1 ? '' : 's'}`;
+  $('cfTop').innerHTML = `
+    <div class="panel"><div class="k">Today</div><div class="v">${usd(sum(td))}</div><div class="s">${pl(td.length)} · goal +$10</div></div>
+    <div class="panel"><div class="k">This week</div><div class="v">${usd(sum(wk))}</div><div class="s">${pl(wk.length)}</div></div>
+    <div class="panel"><div class="k">This month</div><div class="v">${usd(sum(mo))}</div><div class="s">${pl(mo.length)} · ${open.length} open now</div></div>`;
+
+  const sw = (swState && swState.closed) || [];
+  const swWk = sw.filter(c => (c.exit_date || '') >= P.week), swMo = sw.filter(c => (c.exit_date || '') >= P.month);
+  const dd = dtDays || [];
+  const dsum = arr => arr.reduce((a, d) => a + (typeof d.pnl === 'number' ? d.pnl : 0), 0);
+  const row = (name, note, w, m) => `<div class="cfrow"><div class="src">${name}<small>${note}</small></div><div class="n"><span class="meta">week</span> ${w}</div><div class="n"><span class="meta">month</span> ${m}</div></div>`;
+  $('cfSrc').innerHTML =
+      row('Day-trade cards', 'Real money · you approve each one', usd(sum(wk)), usd(sum(mo)))
+    + row('Swing desk', 'Paper · $10,000 practice account', usd(sum(swWk)), usd(sum(swMo)))
+    + row('Day-trade desk', 'Paper · every signal, for testing', usd(dsum(dd.filter(d => d.date >= P.week))), usd(dsum(dd.filter(d => d.date >= P.month))))
+    + row('Dividends', 'Not tracked yet', '–', '–')
+    + `<p class="meta" style="margin-top:10px">All-time real: ${closed.length ? `${pl(closed.length)}, ${Math.round(wins / closed.length * 100)}% wins, average ${usd(sum(closed) / closed.length)} per trade, worst losing streak ${worst}` : 'no closed trades yet'}.</p>`;
+
+  $('cfTrades').innerHTML = trades.length ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Date</th><th>Stock</th><th class="n">Shares</th><th class="n">Bought</th><th class="n">Stop / target</th><th>Status</th><th class="n">Result</th></tr></thead><tbody>${
+    trades.map(t => `<tr><td>${esc(t.date)}${t.opened_at ? ' ' + esc(t.opened_at) : ''}</td><td><b>${esc(t.s)}</b></td><td class="n">${esc(t.shares)}</td><td class="n">$${num(t.entry, 2)}</td><td class="n">$${num(t.stop, 2)} / $${num(t.target, 2)}</td><td>${typeof t.pnl === 'number' ? 'closed' : 'open'}</td><td class="n">${typeof t.pnl === 'number' ? usd(t.pnl) : '–'}</td></tr>`).join('')
+  }</tbody></table></div>` : '<div class="empty">No real trades yet.</div>';
+}
+
 render();
 (typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(d => {
   db = d;
@@ -936,9 +1034,10 @@ render();
   }, fail);
   db.doc('lab/latest').onSnapshot(s => { labDoc = s.exists ? s.data() : null; renderLab(); }, fail);
   db.doc('research/latest').onSnapshot(s => { resDoc = s.exists ? s.data() : null; renderResearch(); }, fail);
-  db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); }, fail);
+  db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); renderCash(); }, fail);
+  db.collection('live').orderBy('date', 'desc').limit(60).onSnapshot(snap => { liveDays = snap.docs.map(d => d.data()); renderCash(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);
-  db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); }, fail);
+  db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); renderCash(); }, fail);
   db.doc('daytrade_meta/replay').onSnapshot(s => { dtReplay = s.exists ? s.data() : null; renderDT(); }, fail);
   db.doc('holidays/latest').onSnapshot(s => { holDoc = s.exists ? s.data() : null; renderHol(); }, fail);
   db.doc('preearn/latest').onSnapshot(s => { preDoc = s.exists ? s.data() : null; renderPre(); renderCalls(); }, fail);
