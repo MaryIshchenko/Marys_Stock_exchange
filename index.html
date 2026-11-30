@@ -118,6 +118,14 @@ td.n,th.n{text-align:right}
 .cdetail{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:14px}
 @media(min-width:900px){.cdetail{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .cdetail h4{font-family:"Inter Tight";font-size:15px;margin:0 0 6px}
+
+.tcard{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:6px;padding:14px 16px;display:grid;gap:8px}
+.tcard.WATCH{border-left-color:var(--line)}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.tcard h3{margin:0;font-family:"Inter Tight";font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tcard ul{margin:0;padding-left:18px;font-size:14px}.tcard li{margin:2px 0}
+.tcard .hist{font-size:13px;color:var(--mute)}
+.bt{font-size:13.5px}.bt td,.bt th{white-space:normal}
 h3.sub{font-family:"Inter Tight";font-size:18px;margin:22px 0 8px}
 .symbtn{all:unset;cursor:pointer;font-family:"Inter Tight";font-weight:700;font-size:16px;text-decoration:underline dotted;text-underline-offset:3px;min-height:24px}
 .symbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -168,6 +176,13 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
 
 
   <section>
+    <h2>Turnaround watch</h2>
+    <p class="meta" style="margin-top:-6px">Stocks that fell hard and just showed a turn signal. A BUY needs the chart to turn <b>and</b> at least 3 business facts to back it up (earnings beat, growing sales, profits, cheap price). Short-term: hold 1-4 weeks, review every Friday.</p>
+    <div id="turn"><div class="empty">The morning run fills this in.</div></div>
+    <details class="explain" style="margin-top:12px"><summary>Did these signals work in the past? (backtest)</summary><div class="exp" id="btBox"></div></details>
+  </section>
+
+  <section>
     <h2>Event radar</h2>
     <p class="meta" style="margin-top:-6px">Real-world events the system watches: weather, wars, storms. Each one nudges the calls for the stocks it affects, and the scoreboard checks whether those nudges actually help.</p>
     <div class="strips" id="radar"><div class="empty">The morning run fills this in.</div></div>
@@ -182,6 +197,7 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
   <section>
     <h2>Stock calls</h2>
     <div class="meta" id="callsMeta">No calls yet. The 8am report adds them.</div>
+    <div class="meta" style="margin:6px 0 2px"><b>Show stocks from:</b> (filters both lists below)</div>
     <div class="chips" id="chips" role="group" aria-label="Filter stock calls"></div>
     <details class="panel explain" style="margin-bottom:14px">
       <summary>How to read this table</summary>
@@ -189,6 +205,7 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
         <p><b>Calls.</b> For stocks you own: <b>Buy</b> (add more), <b>Hold</b> (keep, no action) or <b>Sell</b>. For new ideas: <b>Buy</b>, <b>Watch</b> (not compelling yet, still tracked) or <b>Avoid</b> (scores among the worst; don't buy).</p>
         <p><b>Odds of beating the S&amp;P 500</b> is the model's estimate of the chance that the stock does better than the S&amp;P 500 (SPY) over the next week, month or year. "Better" means the stock's return, including dividends, is higher than SPY's over the same period. 50% is a coin flip. 56% means the model leans toward it, but it still expects to be wrong 44% of the time.</p>
         <p><b>How it's measured:</b> the model ranks every stock it covers on its measurements (trend, value, business quality, growth, analyst views and short-term overheating) (listed under "Why"), combines them into a score, and turns the score into odds. The odds are deliberately kept between 35% and 65%, because no one predicts single stocks better than that reliably. <b>These odds are not proven yet.</b> The Scoreboard grades every call when its time is up. After a few weeks it will show whether, for example, the "60%" calls really beat the S&amp;P about 60% of the time.</p>
+        <p><b>Backtest (Nov 2022 to Nov 2026):</b> the price-based ingredients showed no reliable edge on their own, so the odds are deliberately kept close to 50% (45-55% for a week). They will only widen if the live scoreboard shows the calls working. Plans are short-term (1-4 weeks, re-checked every Friday); the 1-year odds are context only.</p>
         <p><b>Being below an average is not a reason to expect a bounce.</b> When a stock trades below its 200-day average, it is in a downtrend, and the model counts that <i>against</i> the stock, because trends tend to continue for months. The same goes for analyst targets: a big gap to the target doesn't mean the price will close it, since analysts are optimistic on average. That's why no single number decides a call. Each call combines trend, value, business quality, growth and analyst views, and the data card shows every number.</p>
         <p><b>"Why" compares each stock with the other ~100 stocks scored the same day.</b> "Typical" means the middle (median) stock. Above typical on a good measure is a reason for; below typical is a reason against.</p>
         <p><b>Sources.</b></p>
@@ -337,19 +354,21 @@ function expand(c){
   const w = a => (Array.isArray(a)?a:[]).map(x => WORDS[x] || String(x));
   return {symbol:c.s, call:c.c, groups:c.g, price:c.px, p_week:c.w, p_month:c.m, p_year:c.y, p_month_base:c.mb,
     analyst_target:c.t, analyst_upside_pct:c.u, earnings_soon:c.e, reasons_for:w(c.rf), reasons_against:w(c.ra), rf:(Array.isArray(c.rf)?c.rf:[]), ra:(Array.isArray(c.ra)?c.ra:[]),
-    themes:(Array.isArray(c.th)?c.th:[]), horizon:c.h, review_by:c.r, stop_pct:c.st};
+    themes:(Array.isArray(c.th)?c.th:[]), horizon:c.h, review_by:c.r, stop_pct:c.st, turn:c.tn};
 }
 function planText(c){
-  const r = c.review_by ? esc(c.review_by) : 'next month', h = HZ[c.horizon] || '1 month';
+  const r = c.review_by ? 'Friday ' + esc(c.review_by) : 'Friday';
   if(c.call === 'BUY'){
-    let t = `Buy, hold at least <b>${h}</b>. Next check ${r}.`;
-    if(typeof c.stop_pct === 'number') t += ` Exit if down ${num(c.stop_pct,0)}%.`;
-    if(c.earnings_soon) t = `Wait until after earnings (${esc(c.earnings_soon)}). ` + t;
-    return t;
+    const t = turnDoc && String(c.turn||'').endsWith(':buy') ? (turnDoc.items||[]).find(x => x.s === c.symbol) : null;
+    if(t) return `<b>Potential turnaround.</b> ${esc(t.plan)}.`;
+    let p = `Buy, hold <b>${c.horizon === 'week' ? 'about 1 week' : '1-4 weeks'}</b>. Re-check ${r}.`;
+    if(typeof c.stop_pct === 'number') p += ` Exit if down ${num(c.stop_pct,0)}%.`;
+    if(c.earnings_soon) p = `Wait until after earnings (${esc(c.earnings_soon)}). ` + p;
+    return p;
   }
-  if(c.call === 'SELL') return ({week:'<b>Sell by end of this week.</b>', month:'<b>Sell within the month</b> (no rush).', year:'<b>Plan to exit</b>; weak long-term outlook.'}[c.horizon] || '<b>Sell.</b>') + (c.earnings_soon ? ` Earnings ${esc(c.earnings_soon)}: big move possible.` : '');
+  if(c.call === 'SELL') return (c.horizon === 'week' ? `<b>Sell by ${r}.</b>` : '<b>Sell within the next 2 weeks.</b>') + (c.earnings_soon ? ` Earnings ${esc(c.earnings_soon)}: big move possible.` : '');
   if(c.call === 'AVOID') return `Don't buy. Re-check ${r}.`;
-  if(c.call === 'WATCH') return `Not compelling yet; watching. Re-check ${r}.`;
+  if(c.call === 'WATCH') return `Not compelling yet. Re-check ${r}.` + (String(c.turn||'').startsWith('turning') ? ' Turn signal fired; see Turnaround watch.' : '');
   return `No action. Re-check ${r}.`;
 }
 function renderRadar(){
@@ -395,6 +414,15 @@ function factLine(code, c){
       if(d.pe !== undefined) parts.push(`P/E ${num(d.pe,1)}${typ(m.pe, v => num(v,1))}`);
       if(d.fcfy !== undefined) parts.push(`free-cash-flow yield ${num(d.fcfy,1)}%${typ(m.fcfy, v => num(v,1)+'%')}`);
       return parts.length ? [`Valuation: ${parts.join('; ')}. Lower P/E and higher cash yield = cheaper`, 'Source: Robinhood stock screener'] : null;
+    }
+    case 'turn': {
+      const x = turnDoc && (turnDoc.items||[]).find(t => t.s === c.symbol); if(!x) return null;
+      return [`Potential turnaround: down ${Math.abs(x.drop)}% from its ${x.hi_date} high, then ${x.setup_text}`, 'Source: Robinhood daily price history; see Turnaround watch'];
+    }
+    case 'surprise': {
+      if(!Array.isArray(d.eps)) return null;
+      const [est, act, dt] = d.eps;
+      return [`Last earnings (${esc(dt)}): $${num(act,2)} per share vs $${num(est,2)} expected = ${pc(d.surp)} ${d.surp >= 0 ? 'beat' : 'miss'}${typ(m.surp, pc)}`, 'Source: Robinhood earnings data'];
     }
     case 'quality': {
       const parts = [];
@@ -445,7 +473,9 @@ const SHORT = {
   'upside+':'Analysts see big upside','upside-':'Little analyst upside',
   'buy_share+':'Most analysts say Buy','buy_share-':'Few analysts say Buy',
   'rsi+':'Overheated short-term','rsi-':'Oversold short-term',
-  'mom_1m+':'Strong last month','mom_1m-':'Weak last month'
+  'mom_1m+':'Strong last month','mom_1m-':'Weak last month',
+  'surprise+':'Beat earnings estimate','surprise-':'Missed earnings estimate',
+  'turn+':'Potential turnaround'
 };
 function cardHtml(c){
   const call = callOf(c), sym = esc(c.symbol), open = openChart === c.symbol;
@@ -456,7 +486,8 @@ function cardHtml(c){
   const day = q && typeof q[1] === 'number' ? `<small class="${q[1]>=0?'pos':'neg'}">${sgn(q[1])} today</small>` : '<small class="tag2">last close</small>';
   const since = (q && typeof c.price === 'number' && c.price > 0) ? (last / c.price - 1) * 100 : null;
   const sinceTxt = since === null ? '' : `<small>${sgn(since)} since call</small>`;
-  const od = (lbl, p) => { if(typeof p !== 'number') return `<div>${lbl}<b>–</b></div>`; const v = Math.round(p*100); return `<div>${lbl}<b class="${v>=53?'up':v<=47?'dn':''}">${v}%</b></div>`; };
+  const od = (lbl, p) => { if(typeof p !== 'number') return `<div>${lbl}<b>–</b></div>`; const v = Math.round(p*100);
+    return v > 47 && v < 53 ? `<div>${lbl}<b title="${v}% chance">50/50</b></div>` : `<div>${lbl}<b class="${v>=53?'up':'dn'}">${v}%</b></div>`; };
   const pros = (c.rf||[]).map(x => SHORT[x] ? `<span class="rs pro">${SHORT[x]}</span>` : '').join('');
   const cons = (c.ra||[]).map(x => SHORT[x] ? `<span class="rs con">${SHORT[x]}</span>` : '').join('');
   const extra = [];
@@ -469,14 +500,46 @@ function cardHtml(c){
     <div class="ch"><div><div class="nm">${sym} <span class="cl ${call}">${call}</span></div><div class="tag2" style="margin-top:4px">${tags}</div></div>
       <div class="px">${last === null ? '–' : fmtP(last)}${day}${sinceTxt}</div></div>
     <div class="cplan">${planText(Object.assign({}, c, {call}))}</div>
-    <div><div class="tag2" style="margin-bottom:4px">Odds of beating the S&amp;P 500</div><div class="codds">${od('1 week',c.p_week)}${od('1 month',c.p_month)}${od('1 year',c.p_year)}</div></div>
+    <div><div class="tag2" style="margin-bottom:4px">Chance it beats the S&amp;P 500 (not % gain)</div><div class="codds">${od('1 week',c.p_week)}${od('1 month',c.p_month)}${od('1 year',c.p_year)}</div></div>
     <div class="reasons">${(call==='SELL'||call==='AVOID') ? cons+pros : pros+cons}${extra.join('')}</div>
     <div class="cfoot"><span>${tgt}</span><button class="more" data-chart="${sym}" aria-expanded="${open}">${open?'Hide details':'Chart & all data'}</button></div>
     ${detail}
   </article>`;
 }
+
+let turnDoc = null;
+function renderTurn(){
+  const el = $('turn'); if(!el) return;
+  const d = turnDoc;
+  if(!d || !Array.isArray(d.items)){ el.innerHTML = '<div class="empty">The morning run fills this in.</div>'; return; }
+  const hist = x => { const w = x.stats && x.stats.week, m = x.stats && x.stats.month;
+    return w ? `History of this signal (${esc(d.bt ? d.bt.period : 'past 4 years')}): beat the S&amp;P 500 within a week ${Math.round(w[0])}% of the time${m ? `, within a month ${Math.round(m[0])}%` : ''} (${w[2]} cases). Coin flip = 50%.` : ''; };
+  const card = x => `<article class="tcard ${x.verdict}">
+      <h3><button class="symbtn" style="font-size:19px" data-chart="${esc(x.s)}">${esc(x.s)}</button> <span class="cl ${x.verdict}">${x.verdict === 'BUY' ? 'BUY' : 'WATCH'}</span> <span class="tag2">${x.verdict === 'BUY' ? 'potential turnaround' : (x.stage === 'setting_up' ? 'still falling: not turned yet' : 'turn signal')}</span>${x.owned ? ' <span class="tag">YOU OWN</span>' : ''}</h3>
+      <div>Down ${Math.abs(x.drop)}% from its ${esc(x.hi_date)} high, then ${esc(x.setup_text)}.</div>
+      ${x.pro && x.pro.length ? `<div><b>Because:</b><ul>${x.pro.map(t => `<li class="pos">${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${x.con && x.con.length ? `<div><b>Against:</b><ul>${x.con.map(t => `<li class="neg">${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      <div class="cplan"><b>Plan:</b> ${esc(x.plan)}</div>
+      <div class="hist">${hist(x)}</div>
+    </article>`;
+  const buys = d.items.filter(x => x.verdict === 'BUY'), watch = d.items.filter(x => x.verdict !== 'BUY');
+  const secs = {}; buys.forEach(x => { const k = x.sector || 'Other'; (secs[k] = secs[k] || []).push(x.s); });
+  const warn = Object.entries(secs).filter(([k,v]) => v.length >= 3).map(([k,v]) => `<p class="meta"><b>Concentration:</b> ${v.length} of these are ${esc(k)} (${v.map(esc).join(', ')}). They tend to move together, so treat them as one bet.</p>`).join('');
+  el.innerHTML = (buys.length ? `<div class="tlist">${buys.map(card).join('')}</div>${warn}` : '<div class="empty">No BUY turnarounds today.</div>')
+    + (watch.length ? `<h3 class="sub">Watching</h3><div class="tlist">${watch.map(card).join('')}</div>` : '')
+    + (d.rest && d.rest.length ? `<p class="meta" style="margin-top:10px">Also turned up, but the business facts don't support it: ${d.rest.map(esc).join(', ')}.</p>` : '')
+    + `<p class="meta">As of ${esc(d.as_of || d.date)}.</p>`;
+  const b = d.bt; if(!b) return;
+  const row = (k, v) => `<tr><td>${esc(k)}</td><td class="n">${v.week ? v.week.cases : '–'}</td><td class="n">${v.week ? Math.round(v.week.beat_spy_pct) + '%' : '–'}</td><td class="n">${v.week ? sgn(v.week.avg_excess_pct) : '–'}</td><td class="n">${v.month ? Math.round(v.month.beat_spy_pct) + '%' : '–'}</td><td class="n">${v.month ? sgn(v.month.avg_excess_pct) : '–'}</td></tr>`;
+  $('btBox').innerHTML = `<p>We replayed ${esc(b.period)} for ${b.stocks} stocks and checked what happened after each signal. "Beat %" = how often the stock did better than the S&amp;P 500; "avg" = average gain over the S&amp;P 500.</p>
+    <div class="scroll"><table class="bt"><thead><tr><th>Signal</th><th class="n">Cases</th><th class="n">1 wk beat %</th><th class="n">1 wk avg</th><th class="n">1 mo beat %</th><th class="n">1 mo avg</th></tr></thead><tbody>
+    ${row('Any stock, any day (baseline)', b.base)}${Object.entries(b.setups).map(([k,v]) => row(k, v)).join('')}</tbody></table></div>
+    <p><b>What this means:</b> no chart signal on its own beat a coin flip by much. The averages are positive because a few big winners pull them up, but most cases slightly lagged the S&amp;P 500. Splitting the 4 years in half, the results also flipped between halves. So chart signals alone are not enough, which is why a BUY here also needs business facts. Those facts can't be tested on past data yet, so the live scoreboard is the real test. Two more caveats: the list only has today's stocks (ones that went bust are missing, which flatters results), and trading costs aren't included.</p>
+    <p>The price-based parts of the main model also showed no edge (top-ranked stocks beat the S&amp;P 500 ${Math.round(b.model['MODEL week score'].week.top_hit_pct)}% of weeks), so the odds on each card are kept close to 50%.</p>`;
+}
 function renderCalls(){
-  $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
+  const gcount = k => !callDay || !Array.isArray(callDay.calls) ? '' : callDay.calls.map(expand).filter(c => { const g = c.groups || []; return k === 'all' || (k === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(k)); }).length;
+  $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l} <span class="tag2" style="margin:0">${gcount(k)}</span></button>`).join('');
   if(!callDay || !Array.isArray(callDay.calls)){ return; }
   $('callsMeta').textContent = `Calls made ${callDay.date} on prices through ${callDay.as_of || callDay.date}: ${callDay.calls.length} stocks scored. ` + (quotes && quotes.at ? `Prices updated ${when(quotes.at)} (refreshed hourly during market hours).` : '');
   const rows = callDay.calls.map(expand).filter(c => {
@@ -610,6 +673,13 @@ function dataCard(sym){
     ${row('Revenue growth (quarter, y/y)', d.revg !== undefined ? P(d.revg) : null, m.revg != null ? P(m.revg) : null, 'Is the business growing? · screener')}
     ${row('EPS growth (quarter, y/y)', d.epsg !== undefined ? P(d.epsg) : null, m.epsg != null ? P(m.epsg) : null, 'Are profits growing? Very large numbers often mean last year was weak · screener')}
     ${row('Analysts Buy / Hold / Sell', r, m.bs != null ? Math.round(m.bs) + '% Buy' : null, `Brokerage analysts are usually optimistic; treat targets as a soft signal · analyst consensus${d.ud ? ', updated ' + esc(d.ud) : ''}`)}
+    ${row('Last earnings vs estimate', Array.isArray(d.eps) ? `${pc(d.surp)} (${num(d.eps[1],2)} vs ${num(d.eps[0],2)})` : null, m.surp != null ? P(m.surp) : null, `Beat = company earned more than analysts expected; stocks that beat tend to keep rising for weeks${Array.isArray(d.eps) ? ' · reported ' + esc(d.eps[2]) : ''} · earnings data`)}
+    ${row('Forward P/E', d.fpe !== undefined ? N1(d.fpe) : null, m.fpe != null ? N1(m.fpe) : null, 'Price ÷ next year\'s expected earnings; lower = cheaper · screener')}
+    ${row('PEG ratio', d.peg !== undefined ? num(d.peg,2) : null, '1.00', 'P/E divided by growth rate; under 1 = cheap for its growth · screener')}
+    ${row('Dividend yield', d.divy !== undefined ? N1(d.divy) + '%' : null, m.divy != null ? N1(m.divy) + '%' : null, 'Cash paid to you each year per $100 of stock · screener')}
+    ${row('Owned by insiders', d.ins !== undefined ? N1(d.ins) + '%' : null, null, 'Share held by executives and founders; high = their money is on the line · screener')}
+    ${row('Congress trades since Sep 1', Array.isArray(d.pol) ? `${d.pol[0]} buys / ${d.pol[1]} sells` : null, null, 'Disclosed trades by members of Congress, reported up to 45 days late; context only, not used in the score · Tip Ranks via Robinhood')}
+    ${row('Sector', d.sec ? esc(d.sec) : null, null, 'Morningstar sector · screener')}
     ${row('Beta (volatility vs market)', d.beta !== undefined ? num(d.beta,2) : null, '1.00', 'Above 1 swings more than the market; above 2 = keep positions small · screener')}
     ${row('Owned by institutions', d.inst !== undefined ? N0(d.inst) : null, null, 'Share of stock held by funds and banks · screener')}
     ${row('Options put/call ratio (1 month)', d.pcr !== undefined ? num(d.pcr,2) : null, null, 'Above 1 = more bets on a fall than a rise; a mood gauge, not a forecast · options volume')}
@@ -670,6 +740,7 @@ render();
   db.doc('patterns/latest').onSnapshot(s => {
     const d = s.exists ? s.data() : null; patterns = d && Array.isArray(d.alerts) ? d.alerts : []; patternsAt = d ? d.date : null; renderPatterns(); renderCalls();
   }, fail);
+  db.doc('turnaround/latest').onSnapshot(s => { turnDoc = s.exists ? s.data() : null; renderTurn(); renderCalls(); }, fail);
   db.doc('scoreboard/latest').onSnapshot(s => { board = s.exists ? s.data() : null; renderBoard(); }, fail);
   db.collection('opinions').orderBy('at', 'desc').limit(100).onSnapshot(snap => {
     opinions = snap.docs.map(d => d.data()); renderOps();
