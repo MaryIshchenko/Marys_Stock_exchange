@@ -100,6 +100,7 @@ The universe is built fresh each day. Use read-only tools only.
     - Run `preview_scan` for the upcoming symbols with column `IV30` = `atmIv30Day`; write `iv.json` = `{SYM: value}`.
     - Run `python3 earnings_run.py --prices <step 9 history files> --upcoming upcoming.json --iv iv.json --out preearn.json`, then `set` `preearn/latest` = `preearn.json` without its `summary` key. Put its `summary` in the email right after the TURNAROUND WATCH block.
 10h. **Holiday calendar.** Read `data/holidays.json`. If a window starts within the next 5 trading days or is running today, add a `HOLIDAY CALENDAR` block to the email: window name and dates, then its "usually beat" stocks as `<SYM> beat the S&P 500 in X of Y years, avg +Z%`, then "usually lagged" names. End the block with: `About as many patterns as luck alone would produce; watch, don't bet big.` Re-run the study each January 2nd (`stock_calls/holidays.py`: fetch 10+ years of daily split-adjusted bars for the stocks in `data/holidays.json` plus SPY and XRT, run `study()` and `summarize()`, rebuild `data/holidays.json`, commit + push, `set` `holidays/latest`).
+10i. **Swing desk plan (paper).** Fetch daily bars (`get_equity_historicals`, `interval` day, `adjustment_type` split, `start_time` 60 days ago) for every symbol in `DAYTRADE_LIST` (from `daytrade_run.py`) not already in the step 9 files. `db_get` `swing/state` → `swing_state.json` (keep `version`). Run `python3 swing_run.py --mode plan --state swing_state.json --daily <step 9 files + these files> --today <today> --out swing_state.json`, then `set` `swing/state` (with `ifVersion`). In the email, add a `SWING DESK (paper, $10k)` block near the top: `Buy at the open: SYM (why)`, `Sell at the open: SYM (why, +x% since entry)`, then `Account $X (±$Y since start)`. If nothing to do, one line: `Swing desk: no orders today; holding A, B.`
 11. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run:
 
     `python3 calls.py --prices <files> --inputs inputs.json --radar radar_state.json --quality quality.json --turnaround turnaround.json --out calls.json`
@@ -168,6 +169,10 @@ Signals, not advice. You decide every trade.
 3. `set` `prices/latest` = `{"at": now ISO, "q": {SYM: [Last, round(%Change*100, 2)]}}`.
 
 The dashboard shows the price, today's move, and the change since the call. Symbols the scanner doesn't know (PBR.A, TTE) fall back to the call's price.
+
+## Swing desk fill (10:05 intraday run only) — PAPER ONLY
+
+After step 1 of the day-trade desk below (today's 5-minute bars, which cover `DAYTRADE_LIST`): `db_get` `swing/state`; if `pending` is non-empty and `filled_date` != today, run `python3 swing_run.py --mode fill --state swing_state.json --bars <5-minute files> --today <today> --out swing_state.json` and `set` `swing/state` (with `ifVersion`). Add one line to the message: `Swing desk (paper): bought X @ $p; sold Y @ $q (±$z).`
 
 ## Day-trade desk (every intraday run, 10:05 to 16:05) — PAPER ONLY
 

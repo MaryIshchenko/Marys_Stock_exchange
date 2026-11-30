@@ -182,6 +182,14 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
 
 
   <section>
+    <h2>Swing trades <span class="tag">PAPER · $10,000</span></h2>
+    <p class="meta" style="margin-top:-6px">Buy big, liquid stocks after a sharp 2-day drop and sell a few days later (usually 2 to 5). The morning report says what to buy or sell at the open; the 10:05 run fills the paper trades at the opening price. Nothing is sent to Robinhood.</p>
+    <div id="swBt"></div>
+    <div id="swPlan"><div class="empty">The first plan comes with tomorrow's 8am report.</div></div>
+    <div id="swPos"></div>
+  </section>
+
+  <section>
     <h2>Day trades <span class="tag">PAPER ONLY</span></h2>
     <p class="meta" style="margin-top:-6px">Updated every hour (10:05 to 4:05). When a setup fires, the desk takes a paper trade of $1,000 (max 5 a day, one per stock) and sells by the 4pm close or at its stop. Goal: $50 a day. Nothing is sent to Robinhood.</p>
     <div id="dtTest"></div>
@@ -645,6 +653,36 @@ function renderHol(){
     <div class="tlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr))">${d.windows.map(card).join('')}</div>
     <p class="meta">Source: Robinhood daily prices (split-adjusted), ${esc(d.years)}. "Avg vs S&amp;P" = average extra return over the S&amp;P 500 in that window. Valentine's Day showed nothing, not even for chocolate makers (HSY, MDLZ).</p>`;
 }
+
+let swState = null, swBt = null;
+function renderSwing(){
+  if(swBt && $('swBt')){
+    const r = swBt.replay, t = swBt.tests || {};
+    const mx = Math.max(...r.weekly.map(w => Math.abs(w[1])), 1);
+    $('swBt').innerHTML = `<div class="warnbox" style="border-color:var(--green)"><b>This one passed the test, modestly.</b> Replaying the last year with these exact rules: $10,000 became <b>$${Math.round(r.end).toLocaleString()}</b> (${sgn(r.ret_pct)}) versus ${sgn(r.spy_pct)} for the S&amp;P 500. ${r.trades} trades, ${Math.round(r.win)}% winners, about <b>$${Math.round(r.avg_week)} a week</b> on average.
+      <br><b>But:</b> weeks swing from ${money(r.worst_week)} to ${money(r.best_week)}, ${Math.round(100 - r.green_weeks)}% of weeks lose money, and the account fell as much as ${Math.abs(r.max_drawdown_pct)}% from its high along the way. Over longer tests most of the gain came from the market rising; the extra over the S&amp;P 500 was about +0.1% per trade. Short-term gains are taxed like salary.
+      <div class="dtbars" style="height:70px;margin-top:8px" role="img" aria-label="Weekly paper P&L, last year">${r.weekly.map(w => `<i title="week of ${esc(w[0])}: ${money(w[1])}" style="height:${Math.max(2, Math.abs(w[1])/mx*70)}px;background:${w[1]>=0?'var(--green)':'var(--red)'}"></i>`).join('')}</div>
+      <span class="meta">Each bar is one week, last 12 months (replay).</span></div>
+      <details class="explain"><summary>Longer tests</summary><div class="exp"><table class="bt"><thead><tr><th>Test</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg / trade</th><th class="n">vs S&amp;P</th><th class="n">Years positive</th></tr></thead><tbody>
+      ${Object.entries(t).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="n">${v.trades}</td><td class="n">${Math.round(v.win)}%</td><td class="n">${sgn(v.avg)}</td><td class="n">${sgn(v.vs_spy)}</td><td class="n">${esc(v.years_pos)}</td></tr>`).join('')}</tbody></table>
+      <p>Rule: ${esc(swBt.rule)} Universe: ${esc(swBt.universe)}. Tested variants: "3 down days in a row" also worked (about +0.3% per trade); adding a "only stocks above their 200-day average" filter did <i>not</i> help. Source: Robinhood daily prices.</p></div></details>`;
+  }
+  const st = swState; if(!st) return;
+  const q = s => quotes && quotes.q && Array.isArray(quotes.q[s]) ? quotes.q[s][0] : null;
+  const pend = st.pending || [];
+  $('swPlan').innerHTML = `<h3 class="sub">Plan for the open${st.plan_date ? ' (' + esc(st.plan_date) + ')' : ''}</h3>` + (pend.length ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Action</th><th>Stock</th><th>Why</th><th class="n">Last close</th></tr></thead><tbody>${pend.map(o => `<tr><td data-l="Action"><span class="cl ${o.action === 'BUY' ? 'BUY' : 'SELL'}">${o.action} at open</span></td><td data-l="Stock"><button class="symbtn" data-chart="${esc(o.s)}">${esc(o.s)}</button></td><td data-l="Why" style="white-space:normal">${esc(o.why)}</td><td class="n" data-l="Last close">$${num(o.last,2)}</td></tr>`).join('')}</tbody></table></div>` : (st.filled_date === st.plan_date ? '<div class="empty">Today’s orders were filled at the open (see positions below).</div>' : '<div class="empty">Nothing to buy or sell at the open.</div>'))
+    + ((st.watch||[]).length ? `<p class="meta">Also oversold but no free slot: ${st.watch.map(w => esc(w.s) + ' (RSI ' + Math.round(w.rsi2) + ')').join(', ')}.</p>` : '');
+  const pos = st.positions || [];
+  let invested = 0;
+  const rows = pos.map(p => { const now = q(p.s) ?? p.entry; const val = p.shares * now; invested += val; const pnl = val - p.cost;
+    return `<tr><td data-l="Stock"><button class="symbtn" data-chart="${esc(p.s)}">${esc(p.s)}</button></td><td data-l="Bought">${esc(p.entry_date)}<br><span class="tag2">$${num(p.entry,2)}</span></td><td class="n" data-l="Now">$${num(now,2)}</td><td class="n" data-l="P&amp;L"><b class="${pnl>=0?'pos':'neg'}">${money(pnl)}</b></td><td data-l="Why" style="white-space:normal">${esc(p.why)}</td></tr>`; }).join('');
+  const eq = (st.cash||0) + invested;
+  const closed = (st.closed||[]).slice().reverse();
+  const realized = closed.reduce((a, c) => a + c.pnl, 0);
+  $('swPos').innerHTML = `<h3 class="sub">Account</h3><p style="font-size:17px">Value <b>$${Math.round(eq).toLocaleString()}</b> <span class="${eq>=10000?'pos':'neg'}">(${money(eq - 10000)} since ${esc(st.started||'start')})</span> · cash $${Math.round(st.cash||0).toLocaleString()} · ${closed.length} closed trades, ${closed.filter(c => c.pnl > 0).length} winners</p>`
+    + (rows ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Stock</th><th>Bought</th><th class="n">Now</th><th class="n">P&amp;L</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No open positions.</div>')
+    + (closed.length ? `<details class="explain" style="margin-top:10px"><summary>Closed trades (${closed.length}), realized ${money(realized)}</summary><div class="scroll"><table class="bt"><thead><tr><th>Stock</th><th>Bought</th><th>Sold</th><th class="n">P&amp;L</th><th>Why sold</th></tr></thead><tbody>${closed.slice(0, 40).map(c => `<tr><td>${esc(c.s)}</td><td>${esc(c.entry_date)} $${num(c.entry,2)}</td><td>${esc(c.exit_date)} $${num(c.exit,2)}</td><td class="n"><b class="${c.pnl>=0?'pos':'neg'}">${money(c.pnl)}</b> <span class="tag2">${sgn(c.pct)}</span></td><td>${esc(c.why)}</td></tr>`).join('')}</tbody></table></div></details>` : '');
+}
 function renderCalls(){
   const gcount = k => !callDay || !Array.isArray(callDay.calls) ? '' : callDay.calls.map(expand).filter(c => { const g = c.groups || []; return k === 'all' || (k === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(k)); }).length;
   $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l} <span class="tag2" style="margin:0">${gcount(k)}</span></button>`).join('');
@@ -842,12 +880,14 @@ render();
     radarDoc = snap.docs[0] ? snap.docs[0].data() : null; renderRadar(); renderCalls(); done(snap);
   }, fail);
   db.doc('prices/latest').onSnapshot(s => {
-    quotes = s.exists ? s.data() : null; renderCalls();
+    quotes = s.exists ? s.data() : null; renderCalls(); if(typeof renderSwing === 'function') renderSwing();
     if(quotes && quotes.at) $('callsMeta').dataset.px = `Prices as of ${when(quotes.at)}.`;
   }, fail);
   db.doc('patterns/latest').onSnapshot(s => {
     const d = s.exists ? s.data() : null; patterns = d && Array.isArray(d.alerts) ? d.alerts : []; patternsAt = d ? d.date : null; renderPatterns(); renderCalls();
   }, fail);
+  db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); }, fail);
+  db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);
   db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); }, fail);
   db.doc('daytrade_meta/replay').onSnapshot(s => { dtReplay = s.exists ? s.data() : null; renderDT(); }, fail);
   db.doc('holidays/latest').onSnapshot(s => { holDoc = s.exists ? s.data() : null; renderHol(); }, fail);
