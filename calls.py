@@ -59,7 +59,7 @@ def compact(c: dict) -> dict:
          "w": c["p_week"], "m": c["p_month"], "y": c["p_year"],
          "wb": c["p_week_base"], "mb": c["p_month_base"], "yb": c["p_year_base"],
          "t": c["analyst_target"], "u": c["analyst_upside_pct"], "e": c["earnings_soon"],
-         "rf": [_CODE[x] for x in c["reasons_for"]], "ra": [_CODE[x] for x in c["reasons_against"]],
+         "rf": ["turn+" if x.startswith("potential turnaround") else _CODE[x] for x in c["reasons_for"]], "tn": c.get("turn"), "ra": [_CODE[x] for x in c["reasons_against"]],
          "th": [_THEME_CODE[x.rsplit(" (", 1)[0]] + x[-2] for x in c["themes"]],
          "h": c["horizon"], "r": c["review_by"], "st": c["stop_pct"]}
     return {k: v for k, v in d.items() if v is not None and not (isinstance(v, (list, str)) and len(v) == 0)}
@@ -111,6 +111,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--radar", help="radar_state.json written by the daily run (optional)")
     ap.add_argument("--quality", help="quality.json: screener fundamentals per symbol (optional)")
+    ap.add_argument("--turnaround", help="turnaround.json from turnaround_run.py (optional)")
     a = ap.parse_args()
 
     inp = json.loads(Path(a.inputs).read_text())
@@ -122,6 +123,17 @@ def main() -> None:
     extra = json.loads(Path(a.quality).read_text()) if a.quality else {}
     calls = [c.as_dict() for c in score(px[universe], inp["fundamentals"], inp["ratings"],
                                         set(inp["owned"]), inp["groups"], inp.get("earnings"), tilts, extra=extra)]
+    turn = json.loads(Path(a.turnaround).read_text())["items"] if a.turnaround else []
+    tmap = {x["s"]: x for x in turn}
+    for c in calls:
+        x = tmap.get(c["symbol"])
+        if not x:
+            continue
+        c["turn"] = x["stage"] + (":buy" if x["verdict"] == "BUY" else "")
+        if x["verdict"] == "BUY" and c["call"] not in ("SELL", "AVOID"):
+            c["call"] = "BUY"
+            c["plan"] = "Potential turnaround: " + x["plan"][0].lower() + x["plan"][1:]
+            c["reasons_for"] = ["potential turnaround: " + x["setup_text"]] + c["reasons_for"][:1]
     for c in calls:
         sec = (inp["fundamentals"].get(c["symbol"]) or {}).get("sector")
         c["sector"] = SECTORS.get(str(sec), None)
@@ -130,7 +142,8 @@ def main() -> None:
     as_of = str(px.index[-1].date())
     changed = [c for c in calls if (c["p_month"] >= 0.5) != (c["p_month_base"] >= 0.5) or c["themes"]]
     result = {"date": str(date.today()), "as_of": as_of, "spy": spy, "calls": calls, "radar_touched": len(changed),
-              "missing_prices": missing, "summary": summary(calls, as_of)}
+              "missing_prices": missing,
+              "summary": summary(calls, as_of) + ("\n\n" + json.loads(Path(a.turnaround).read_text())["summary"] if a.turnaround else "")}
     Path(a.out).write_text(json.dumps(result, indent=1))
     doc = {"date": result["date"], "as_of": as_of, "spy": spy, "v": 2, "calls": [compact(c) for c in calls]}
     Path(a.out).with_name(Path(a.out).stem + "_doc.json").write_text(json.dumps(doc, separators=(",", ":")))

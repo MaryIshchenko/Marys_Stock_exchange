@@ -83,13 +83,26 @@ The universe is built fresh each day. Use read-only tools only.
     - **`brazil_el_nino`:** keep at 0 (watch-only) unless a major event moves Brazilian markets.
 
     Write `radar_state.json` as `{theme_id: {state, confidence, summary, sources}}`.
+10b. **Business data.** Run one `preview_scan` with filter `{"expression":"symbol","predicate":"PREDICATE_ANY_OF","values":<all symbols>}` (max 200 rows) and these expression columns:
+    `ROE`=`fundamental.returnOnEquity`, `OpMargin`=`fundamental.operatingMargin`, `LTDebtCap`=`fundamental.longTermDebtTotalCapitalRatio`, `RevGrowthQ`=`fundamental.quarterlyRevenueGrowth`, `EpsGrowthQ`=`fundamental.quarterlyEpsGrowth`, `PFCF`=`fundamental.pfcfRatio`, `Beta`=`fundamental.beta`, `InstPct`=`fundamental.institutionPercentOwned`, `FwdPE`=`fundamental.forwardPeRatio`, `DivY`=`fundamental.forwardDividendYield`, `Insider`=`fundamental.insiderPercentOwned`, `PEG`=`fundamental.pegRatio`, `SectorL`=`fundamental.morningstarSectorLabel`, `PutAvg`=`optionsPutVolumeAvg(timePeriod="1mo", candlePeriod="1d")`, `CallAvg`=`optionsCallVolumeAvg(timePeriod="1mo", candlePeriod="1d")`.
+    Some come back renamed ("Return on equity", "Operating margin", "Forward P/E"). If the call is rejected as too large, split it in two.
+    Write `quality.json` as `{SYM: {roe, opm, debt, revg, epsg, pfcf, beta, inst, fpe, divy, insider, peg, sector, put, call}}` (raw decimals, omit blanks).
+10c. **Earnings beats and misses.** Call `get_earnings_calendar` 3 times with `symbols` = all stock symbols (not ETFs), `days=-31`, and `start_date` = today, today-30 days, today-60 days. For each symbol's most recent result with both `estimate` and `actual`, add to `quality.json[SYM]`: `eps_est`, `eps_act`, `eps_date`, `surp` = (actual - estimate) / |estimate|. PBR.A uses PBR's numbers.
+10d. **Congress trades (Fridays only).** For each owned stock and each BUY from the previous day (US single stocks only, at most 15), call `get_politician_trades` with `equity_symbol`. Count trades with `transaction_date` in the last 90 days: `quality.json[SYM].pol = [buys, sells]`. Save the counts as `congress/latest` = `{"date": today, "counts": {SYM: [buys, sells]}}`; on other days read `congress/latest` with `db_get` and copy the counts in. Context only: never use them to make a call.
+10e. **Turnaround candidates from the whole S&P 500.** Run `preview_scan` with filters `symbol IN_LIST ["SP500"]`, `rsi(candleCount=14, candlePeriod="1d", session="regular") < 35` and `distanceFrom200DaySma > 0`. For up to 10 results that are not already covered, add them to `groups.json` with label `sp_turn`, fetch their history (same call as step 9) and add them to the 10b scan.
+10f. **Turnaround watch.** Run
+    `python3 turnaround_run.py --prices <step 9 history files> --quality quality.json --backtest data/backtest.json --calls <yesterday's calls.json if present> --out turnaround.json`.
+    It writes `turnaround.json` (with a `summary` for the email) and `turnaround_doc.json`. For each BUY in it, run one WebSearch for news from the last 3 days. If the news shows a company-specific problem (fraud, guidance cut, lawsuit, delisting), drop that BUY to WATCH and say why in the email.
 11. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run:
 
-    `python3 calls.py --prices <files> --inputs inputs.json --radar radar_state.json --out calls.json`
+    `python3 calls.py --prices <files> --inputs inputs.json --radar radar_state.json --quality quality.json --turnaround turnaround.json --out calls.json`
+
+    Turnaround BUYs become BUY calls (unless the model says SELL/AVOID). Plans are short-term: 1-4 weeks, re-checked every Friday.
 
     This also writes `calls_doc.json`, the compact form the dashboard reads. Each call carries a timing plan: `h` (horizon), `r` (next check date), `st` (stop %).
 11b. **Save the calls and the radar.**
     - `set` `calls/<today>` = the exact contents of `calls_doc.json`. Don't edit it.
+    - `set` `turnaround/latest` = the exact contents of `turnaround_doc.json`.
     - `set` `radar/<today>` = `{"date": today, "themes": {id: {title, why, tickers: sorted(effects), state, confidence, summary, sources}}}`. Take `title`, `why` and `effects` from `stock_calls/radar.py`.
 12. **Grade.**
     - Call `db_query` on `calls` (all documents) and on `opinions` (add `_id`).
@@ -111,9 +124,9 @@ The universe is built fresh each day. Use read-only tools only.
 
 ## Daily final message, part 2
 
-Add a `CHART PATTERNS` block: owned stocks first, then turnarounds and news bounces on other stocks, at most 8 lines. Each line is `<SYM>: <text> <history in plain words> <news if any>`. Leave out weekday patterns unless the stock is owned. Then append the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs; each line includes its Plan), plus any news lines. Before it, add one `EVENT RADAR` line per non-dormant theme, as `<title>: <state> (<confidence>) - <summary>`. Then add:
+Add a `CHART PATTERNS` block: owned stocks first, then turnarounds and news bounces on other stocks, at most 8 lines. Each line is `<SYM>: <text> <history in plain words> <news if any>`. Leave out weekday patterns unless the stock is owned. Put the `TURNAROUND WATCH` block first (it is at the end of `calls.json.summary`; move it to the top of this part): each BUY as `<SYM>: BUY - potential turnaround. <why>. Plan: <plan>.` plus the history line, then the concentration warning if any, then one line of watch names. Then append the rest of the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs; each line includes its Plan), plus any news lines. Before it, add one `EVENT RADAR` line per non-dormant theme, as `<title>: <state> (<confidence>) - <summary>`. Then add:
 
-`Odds are uncalibrated until the scoreboard has graded enough calls.`
+`Backtest: chart signals alone were close to a coin flip (49-53%); BUYs also need business facts. The scoreboard is the real test.`
 
 ## Final message format
 
@@ -169,11 +182,6 @@ In an intraday run, if oil news is dramatic (Brent moves more than 4% since the 
 - **US market holiday.** If quotes show no trades today (`has_traded` false, or every `venue_last_trade_time` is before today), an intraday run's whole final message is `Market closed.` and it writes nothing.
 - **A tool fails twice.** Write nothing. The final message is `Run failed: <one line why>`.
 
-### Step 10b — Business fundamentals (quality, growth, cash yield)
-Run `preview_scan` with filter `symbol ANY_OF <all covered symbols>` (max 200 rows) and these columns:
-ROE `fundamental.returnOnEquity`, OpMargin `fundamental.operatingMargin`, LTDebtCap `fundamental.longTermDebtTotalCapitalRatio`,
-RevGrowthQ `fundamental.quarterlyRevenueGrowth`, EpsGrowthQ `fundamental.quarterlyEpsGrowth`, PFCF `fundamental.pfcfRatio`,
-Beta `fundamental.beta`, InstPct `fundamental.institutionPercentOwned`,
-PutAvg `optionsPutVolumeAvg(timePeriod="1mo", candlePeriod="1d")`, CallAvg `optionsCallVolumeAvg(timePeriod="1mo", candlePeriod="1d")`.
-(ROE and OpMargin come back labeled "Return on equity" / "Operating margin".) Write `quality.json` as
-`{SYM: {roe, opm, debt, revg, epsg, pfcf, beta, inst, put, call}}` (raw decimals; omit blanks) and pass `--quality quality.json` to calls.py in step 11.
+## Monthly: refresh the backtest (1st weekday of the month, daily run)
+
+Fetch 5 years of daily history (`get_equity_historicals`, `interval` day, `adjustment_type` all, at most 25 symbols per call) for all covered symbols plus SPY, run `python3 backtest_run.py --prices <files> --out data/backtest.json`, and commit + push `data/backtest.json` to the repo. Mention in the email only if a signal's 1-week beat rate moved by more than 3 points.

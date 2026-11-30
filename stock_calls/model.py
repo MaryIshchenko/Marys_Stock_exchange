@@ -34,8 +34,10 @@ WEIGHTS = {
     # year: what the business is worth and how good it is matter most
     "year": {"value": 0.25, "quality": 0.25, "mom_12_1": 0.2, "growth": 0.1, "upside": 0.1, "buy_share": 0.1},
 }
-PROB_SLOPE = {"week": 0.04, "month": 0.06, "year": 0.07}
-PROB_CLIP = {"week": (0.40, 0.60), "month": (0.35, 0.65), "year": (0.35, 0.65)}
+# Backtest (Nov 2022-Nov 2026, 97 stocks): the price-based parts showed no reliable edge, so the
+# odds are kept close to 50%. They widen only if the live scoreboard earns it.
+PROB_SLOPE = {"week": 0.02, "month": 0.03, "year": 0.04}
+PROB_CLIP = {"week": (0.45, 0.55), "month": (0.42, 0.58), "year": (0.40, 0.60)}
 CALL_THRESHOLD = 0.5
 MIN_ANALYSTS = 5
 # Event-radar tilts (weather, geopolitics...) nudge scores. Kept small on purpose and
@@ -253,21 +255,23 @@ def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestam
     Stop = 1.5x the typical move over the holding period (daily vol * sqrt(days)), clamped
     to 5-20%: wide enough that normal noise doesn't trigger it.
     """
-    edges = {h: p[h] - 0.5 for h in p}
+    # Short-term style (Mary trades weekly): plans use the 1-week or 1-month view; the
+    # 1-year odds are shown for context only. Everything is re-checked every Friday.
+    edges = {h: p[h] - 0.5 for h in ("week", "month")}
     if call == "BUY":
         h = max(edges, key=lambda k: edges[k])
     elif call in ("SELL", "AVOID"):
         h = min(edges, key=lambda k: edges[k])
     else:
-        h = "month"
-    # Even a 1-year idea gets re-checked monthly
-    review = (today + pd.Timedelta(days=min(REVIEW_DAYS[h], 30))).date().isoformat()
+        h = "week"
+    fri = today + pd.Timedelta(days=(4 - today.weekday()) % 7 or 7)
+    review = fri.date().isoformat()
     stop = None
     if call == "BUY":
-        days = {"week": 5, "month": 21, "year": 63}[h]  # year: stop sized on a quarter
+        days = {"week": 5, "month": 21}[h]
         if vol_d and np.isfinite(vol_d):
-            stop = round(float(np.clip(1.5 * vol_d * np.sqrt(days), 0.05, 0.20)) * 100, 0)
-        txt = f"Buy and hold at least {HORIZON_LABEL[h]}; next check {review}"
+            stop = round(float(np.clip(1.5 * vol_d * np.sqrt(days), 0.04, 0.12)) * 100, 0)
+        txt = f"Buy and hold {'about 1 week' if h == 'week' else '1-4 weeks'}; re-check Friday {review}"
         if stop:
             txt += f"; exit if it falls {stop:.0f}% from your entry"
         if earnings:
@@ -275,16 +279,15 @@ def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestam
         if beta and beta >= 2:
             txt += "; very volatile (beta " + f"{beta:.1f}" + "): keep the position small"
     elif call == "SELL":
-        txt = {"week": "Sell by the end of this week", "month": "Sell within the month (no rush)",
-               "year": "Plan to exit; weak long-term outlook"}[h]
+        txt = "Sell by Friday " + review if h == "week" else "Sell within the next 2 weeks"
         if earnings:
             txt += f" (earnings {earnings}: big move possible either way)"
     elif call == "AVOID":
-        txt = f"Don't buy; re-check {review}"
+        txt = f"Don't buy; re-check Friday {review}"
     elif call == "WATCH":
-        txt = f"Not compelling yet; watching. Re-check {review}"
+        txt = f"Not compelling yet; re-check Friday {review}"
     else:
-        txt = f"No action; re-check {review}"
+        txt = f"No action; re-check Friday {review}"
     return h, txt, review, stop
 
 
