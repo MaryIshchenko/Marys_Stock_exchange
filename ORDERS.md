@@ -31,3 +31,6 @@ Set by Mary on 2026-11-30. Rules live in `data/trade_rules.json`. Read both befo
 ## Exits are GTC
 Exit (stop + target) orders are placed as GTC (good till cancelled) so a trade carried overnight stays protected.
 No-AI reminders (`.github/workflows/reminders.yml`) push a generic 9:35 / 3:05 note to Mary's phone via ntfy; they contain no trade details.
+
+## Logging a closed trade
+When a real trade closes, update its entry in `live/<date it opened>`: set `pnl` (dollars, after the fill prices), `exit`, and `closed_date` (YYYY-MM-DD). The dashboard's Cash flow tab counts it on `closed_date`.
