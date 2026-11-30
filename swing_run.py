@@ -2,10 +2,11 @@
 
 Rule (backtested, see data/swing_backtest.json):
   BUY   when a stock's 2-day RSI closes below 10 (sharply oversold for 2 days).
-        Buy at the next morning's open. Lowest RSI first; max SLOTS positions at once.
+        Buy at the next morning's open. Biggest 5-day drop first (changed Nov 30, 2026 from
+        lowest RSI first: better in every test universe, see data/swing_v2.json); max SLOTS positions.
   SELL  at the next morning's open after the first close above its 5-day average,
         or after 5 trading days, whichever comes first.
-Account: $10,000 paper, $2,000 per position, 0.10% round-trip cost.
+Account: $10,000 paper, $1,000 per position (10 slots), 0.10% round-trip cost.
 
 Two modes:
   --plan  (morning run, before the open): reads daily bars through yesterday's close,
@@ -27,8 +28,8 @@ from daytrade_run import DAYTRADE_LIST
 from stock_calls.dips import rsi
 
 START_CASH = 10000.0
-SLOTS = 5
-SIZE = 2000.0
+SLOTS = 10
+SIZE = 1000.0
 COST = 0.0010
 UNIVERSE = [s for s in DAYTRADE_LIST]
 
@@ -69,9 +70,11 @@ def plan(state: dict, daily: dict[str, pd.DataFrame], today: str) -> dict:
         r2 = float(rsi(c, 2).iloc[-1])
         if r2 < 10:
             d3 = float(c.iloc[-1] / c.iloc[-4] - 1)
-            cands.append({"action": "BUY", "s": s, "rsi2": round(r2, 1), "drop3": round(d3 * 100, 1), "last": round(float(c.iloc[-1]), 2),
-                          "why": f"2-day RSI {r2:.0f} (very oversold); {d3 * 100:+.1f}% over 3 days"})
-    cands.sort(key=lambda x: x["rsi2"])
+            d5 = float(c.iloc[-1] / c.iloc[-6] - 1)
+            cands.append({"action": "BUY", "s": s, "rsi2": round(r2, 1), "drop3": round(d3 * 100, 1), "drop5": round(d5 * 100, 1),
+                          "last": round(float(c.iloc[-1]), 2),
+                          "why": f"2-day RSI {r2:.0f} (very oversold); {d5 * 100:+.1f}% over 5 days"})
+    cands.sort(key=lambda x: x["drop5"])
     pend += cands[:max(0, free)]
     state["pending"] = pend
     state["watch"] = cands[max(0, free):max(0, free) + 8]
