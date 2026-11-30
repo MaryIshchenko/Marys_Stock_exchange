@@ -182,6 +182,18 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
 
 
   <section>
+    <h2>Strategy lab</h2>
+    <p class="meta" style="margin-top:-6px">Everything we have tested, with the result. New ideas get added here before any money goes in.</p>
+    <div id="lab"><div class="empty">Loading.</div></div>
+  </section>
+
+  <section>
+    <h2>AI research</h2>
+    <p class="meta" style="margin-top:-6px">For your biggest holdings and every new BUY: the AI reads the latest filings, earnings and news and writes the case for, the case against, and red flags. Updated by the morning run.</p>
+    <div id="research"><div class="empty">Loading.</div></div>
+  </section>
+
+  <section>
     <h2>Swing trades <span class="tag">PAPER · $10,000</span></h2>
     <p class="meta" style="margin-top:-6px">Buy big, liquid stocks after a sharp 2-day drop and sell a few days later (usually 2 to 5). The morning report says what to buy or sell at the open; the 10:05 run fills the paper trades at the opening price. Nothing is sent to Robinhood.</p>
     <div id="swBt"></div>
@@ -683,6 +695,31 @@ function renderSwing(){
     + (rows ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Stock</th><th>Bought</th><th class="n">Now</th><th class="n">P&amp;L</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No open positions.</div>')
     + (closed.length ? `<details class="explain" style="margin-top:10px"><summary>Closed trades (${closed.length}), realized ${money(realized)}</summary><div class="scroll"><table class="bt"><thead><tr><th>Stock</th><th>Bought</th><th>Sold</th><th class="n">P&amp;L</th><th>Why sold</th></tr></thead><tbody>${closed.slice(0, 40).map(c => `<tr><td>${esc(c.s)}</td><td>${esc(c.entry_date)} $${num(c.entry,2)}</td><td>${esc(c.exit_date)} $${num(c.exit,2)}</td><td class="n"><b class="${c.pnl>=0?'pos':'neg'}">${money(c.pnl)}</b> <span class="tag2">${sgn(c.pct)}</span></td><td>${esc(c.why)}</td></tr>`).join('')}</tbody></table></div></details>` : '');
 }
+
+let labDoc = null, resDoc = null;
+function renderLab(){
+  const d = labDoc, el = $('lab'); if(!d || !el) return;
+  const tag = v => v === 'pass' ? '<span class="cl BUY">WORKS</span>' : v === 'fail' ? '<span class="cl SELL">NO EDGE</span>' : v === 'risk' ? '<span class="cl HOLD">LESS RISK</span>' : '<span class="cl AVOID">MIXED</span>';
+  const best = Math.max(...d.multi.map(m => m.end_value));
+  el.innerHTML = `<div class="scroll panel"><table class="stack bt"><thead><tr><th>Idea</th><th>Result</th><th>Verdict</th></tr></thead><tbody>${d.scorecard.map(r => `<tr><td data-l="Idea">${esc(r[0])}</td><td data-l="Result" style="white-space:normal">${esc(r[1])}</td><td data-l="Verdict">${tag(r[2])}</td></tr>`).join('')}</tbody></table></div>
+    <h3 class="sub">Funds: stocks, bonds, gold, silver, commodities (${esc(d.period)})</h3>
+    <div class="scroll panel"><table class="stack bt"><thead><tr><th>Strategy</th><th class="n">Per year</th><th class="n">Worst drop</th><th class="n">Worst year</th><th class="n">$10,000 became</th><th class="n">First half · second half</th></tr></thead><tbody>
+    ${d.multi.map(m => `<tr><td data-l="Strategy">${esc(m.name)}</td><td class="n" data-l="Per year"><b>${sgn(m.cagr_pct)}</b></td><td class="n" data-l="Worst drop">${sgn(m.max_drawdown_pct)}</td><td class="n" data-l="Worst year">${sgn(m.worst_year_pct)}</td><td class="n" data-l="$10,000 became">${m.end_value === best ? '<b>' : ''}$${Math.round(m.end_value).toLocaleString()}${m.end_value === best ? '</b>' : ''}</td><td class="n" data-l="Halves">${sgn(m.cagr_first_half)} · ${sgn(m.cagr_second_half)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="meta">${esc(d.note)} "Worst drop" = biggest fall from a high. Futures were not tested: Robinhood's tools here don't provide futures data, and futures add borrowed money (leverage), which makes every loss bigger. Gold and silver were tested through GLD and SLV.</p>
+    <p><b>What this says:</b> over 18 years, nothing beat simply holding the S&amp;P 500 (+13.8% a year). Bonds and gold made the ride smoother (60/40 fell 21% at worst instead of 34%) but earned less. Timing rules mostly cost money in a rising market; their value is cutting losses in crashes like 2008, which this period starts just after. Swing trading the 200 biggest S&amp;P stocks: ${(() => { const x = d.sp_swing['rsi2<10']; return x ? `${sgn(x.cagr_pct)} a year vs ${sgn(x.spy_cagr_pct)} for the S&amp;P 500 (${esc(x.start)} to ${esc(x.end)}, ${x.trades} trades, ${Math.round(x.win_pct)}% winners)` : ''; })()}.</p>`;
+}
+function renderResearch(){
+  const d = resDoc, el = $('research'); if(!d || !el) return;
+  const li = (a, cls) => (a||[]).map(t => `<li class="${cls}">${esc(t)}</li>`).join('');
+  el.innerHTML = `<div class="tlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr))">${d.items.map(x => `<article class="tcard ${x.flags && x.flags.length ? 'WATCH' : ''}" style="border-left-color:${x.flags && x.flags.length ? 'var(--amber)' : 'var(--green)'}">
+    <h3><button class="symbtn" style="font-size:19px" data-chart="${esc(x.s)}">${esc(x.s)}</button>${x.owned ? ' <span class="tag">YOU OWN</span>' : ''}${x.weight_pct ? ` <span class="tag2">${x.weight_pct}% of your account</span>` : ''}</h3>
+    <div><b>${esc(x.headline)}</b></div>
+    <div><b>Case for</b><ul>${li(x.bull,'pos')}</ul></div>
+    <div><b>Case against</b><ul>${li(x.bear,'neg')}</ul></div>
+    ${x.flags && x.flags.length ? `<div><b>Red flags</b><ul>${li(x.flags,'')}</ul></div>` : ''}
+    ${x.action_idea ? `<div class="cplan"><b>Something to consider:</b> ${esc(x.action_idea)}</div>` : ''}
+    <div class="meta">Sources: ${(x.sources||[]).map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(' · ')} · ${esc(d.date)}</div></article>`).join('')}</div>`;
+}
 function renderCalls(){
   const gcount = k => !callDay || !Array.isArray(callDay.calls) ? '' : callDay.calls.map(expand).filter(c => { const g = c.groups || []; return k === 'all' || (k === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(k)); }).length;
   $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l} <span class="tag2" style="margin:0">${gcount(k)}</span></button>`).join('');
@@ -886,6 +923,8 @@ render();
   db.doc('patterns/latest').onSnapshot(s => {
     const d = s.exists ? s.data() : null; patterns = d && Array.isArray(d.alerts) ? d.alerts : []; patternsAt = d ? d.date : null; renderPatterns(); renderCalls();
   }, fail);
+  db.doc('lab/latest').onSnapshot(s => { labDoc = s.exists ? s.data() : null; renderLab(); }, fail);
+  db.doc('research/latest').onSnapshot(s => { resDoc = s.exists ? s.data() : null; renderResearch(); }, fail);
   db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);
   db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); }, fail);
