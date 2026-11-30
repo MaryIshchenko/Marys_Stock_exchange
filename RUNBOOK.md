@@ -96,11 +96,22 @@ The universe is built fresh each day. Use read-only tools only.
     - Run `python3 grade.py --prices <files> --calls calls_docs.json --opinions opinions.json --out grades.json`.
     - `set` `scoreboard/latest` = `grades.scoreboard` plus `{"at": now}`.
     - For each `grades.opinion_updates` item, `merge` `opinions/<_id>` with `{result, rel_return_pct}`. Each existing document needs its `ifVersion`.
+12b. **Chart patterns (daily).**
+    - Run `python3 patterns_run.py --prices <history files> --symbols calls_doc.json --alerts alerts.json --charts charts.json`.
+    - For each `turnaround` or `news_bounce` alert, run one WebSearch for news on that symbol in the last 3 days. Add `"news": "<one line>"` to the alert only if you find a real cause; otherwise leave it out. When several stocks from the same country or sector jump on the same day, search once for the shared cause.
+    - `set` `patterns/latest` = `{"date": today, "alerts": <alerts.json with news>}`.
+    - `set` `patterns/intraday` = `{"date": today, "seen": []}`.
+    - **Publish the chart data** to the dashboard artifact (slug above):
+      1. Call `get_artifact` for the live `version`.
+      2. Call `list_files`.
+      3. Call `publish_files` with `files=[{"as": "charts.json", "path": "<abs path to charts.json>"}]`, `mode="patch"` and `base_version` = that version.
+
+      Never send `index.html`.
 13. **News check.** For every **owned SELL** and the **top 3 BUYs**, run one WebSearch each. If there's company-specific news from the last 2 weeks, add one line to the final message: `News: ...`.
 
 ## Daily final message, part 2
 
-Append the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs; each line includes its Plan), plus any news lines. Before it, add one `EVENT RADAR` line per non-dormant theme, as `<title>: <state> (<confidence>) - <summary>`. Then add:
+Add a `CHART PATTERNS` block: owned stocks first, then turnarounds and news bounces on other stocks, at most 8 lines. Each line is `<SYM>: <text> <history in plain words> <news if any>`. Leave out weekday patterns unless the stock is owned. Then append the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs; each line includes its Plan), plus any news lines. Before it, add one `EVENT RADAR` line per non-dormant theme, as `<title>: <state> (<confidence>) - <summary>`. Then add:
 
 `Odds are uncalibrated until the scoreboard has graded enough calls.`
 
@@ -137,6 +148,17 @@ Signals, not advice. You decide every trade.
 3. `set` `prices/latest` = `{"at": now ISO, "q": {SYM: [Last, round(%Change*100, 2)]}}`.
 
 The dashboard shows the price, today's move, and the change since the call. Symbols the scanner doesn't know (PBR.A, TTE) fall back to the call's price.
+
+## Intraday pattern alerts
+
+1. After writing `prices/latest`, fetch history with `get_equity_historicals` (as in step 9, but only for symbols that are owned, are open/proposed pair legs, or have a BUY call). Write `live.json` from `prices/latest`.
+2. Run `python3 patterns_run.py --prices <files> --symbols calls_doc_latest.json --live live.json --alerts alerts_now.json --charts /dev/null`. `calls_doc_latest.json` is the latest `calls/<date>` document.
+3. **Alert only on new events.** A `(symbol, type)` is new if it's neither in `patterns/latest` nor in `patterns/intraday.seen`.
+   - Report new `turnaround` and `news_bounce` alerts for owned or BUY stocks.
+   - Report new `losing_streak` alerts for owned stocks.
+   - Run one WebSearch per alert for the news.
+4. Add the reported `(symbol, type)` pairs to `patterns/intraday.seen` with `merge`.
+5. Put them in the final message as `PATTERN: <SYM> <text> <news>`, with the dashboard link. With nothing new, the "No changes." rule still applies.
 
 ## Intraday radar alerts
 
