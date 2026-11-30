@@ -44,13 +44,13 @@ The universe is built fresh each day. Use read-only tools only.
 
 1. **Owned.** Call `get_equity_positions` for account `535232698` (Mary's main account, which is read-only to you) and collect the symbols.
 2. **Watchlist.** Call `get_watchlists`, then `get_watchlist_items` for each list named in `stock_calls/universe.py` → `WATCHLIST_NAMES`. Keep only instrument symbols.
-3. **Themes.** Add `OIL`, `BRAZIL` and `EMERGING` from `stock_calls/universe.py`.
+3. **Themes.** Add `OIL`, `BRAZIL` and `EMERGING` from `stock_calls/universe.py`. Also add `THEME_TICKERS` from `stock_calls/radar.py`, with group label `themes`.
 4. **S&P 500 ideas.** Run 4 `preview_scan` calls, one per `SP500_SECTOR_GROUPS` entry.
    - Filters: `{"expression":"symbol","predicate":"PREDICATE_IN_LIST","values":["SP500"]}` and `{"filter_type":"FILTER_TYPE_SECTOR","predicate":"PREDICATE_ANY_OF","values":<group>}`.
    - Columns: `Market cap`, `Forward P/E`, `PEG`, `RSI`.
    - Save each response to a file, then run `python3 -m stock_calls.screen scan1.json scan2.json scan3.json scan4.json`. That gives `{"cheap":[...],"pricey":[...]}`.
    - The groups are `sp_cheap` and `sp_pricey`.
-5. **Groups.** Write `groups.json` as `{SYM: [labels]}`, with each symbol carrying every label that applies (`owned`, `watchlist`, `oil`, `brazil`, `emerging`, `sp_cheap`, `sp_pricey`).
+5. **Groups.** Write `groups.json` as `{SYM: [labels]}`, with each symbol carrying every label that applies (`owned`, `watchlist`, `oil`, `brazil`, `emerging`, `themes`, `sp_cheap`, `sp_pricey`).
 6. **Valuation.** Run one `preview_scan` with filter `{"expression":"symbol","predicate":"PREDICATE_ANY_OF","values":<all symbols>}` and columns `P/E`, `Forward P/E`, `PEG`, `Sector`.
    - `fundamentals[SYM] = {"pe_ratio": P/E or else Forward P/E or null, "sector": Sector code}`.
    - If a symbol is missing from the scan (e.g. PBR.A), take `pe_ratio` from `get_equity_fundamentals`.
@@ -63,14 +63,34 @@ The universe is built fresh each day. Use read-only tools only.
    - `adjustment_type`: `all`.
 
    Save each response file.
-10. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run `python3 calls.py --prices <files> --inputs inputs.json --out calls.json`.
-11. **Save the calls.** Write `calls/<today>` to the dashboard: `set` with `{date, as_of, spy, calls}`. Trim each call to these keys:
-    - `symbol`, `call`, `groups`, `price`
-    - `p_week`, `p_month`, `p_year`
-    - `analyst_target`, `analyst_upside_pct`
-    - `earnings_soon`, `reasons_for`, `reasons_against`
+10. **Event radar.** Judge each theme in `stock_calls/radar.py` → `THEMES` from fresh evidence.
+    - Start from yesterday's state: `db_query` collection `radar`, ordered by `date` desc, limit 1. Change a state only when new evidence supports it.
+    - States run from -2 to +2. +2 means the theme is strongly pushing in its stated direction; -2 means it is strongly reversing; 0 means dormant.
+    - Confidence is `high`, `medium` or `low`. Use `high` only for official data (NOAA, EIA) or overwhelming news.
+    - Give each theme a one-to-three-sentence `summary` with numbers and dates, and 1–3 `sources` (https URLs you actually read).
+    - **`el_nino_winter`**
+      - In season (Nov–Mar): the state follows ENSO strength and US temperature outlooks. From Apr–Oct it is 0.
+      - On the 2nd Thursday of each month, WebFetch the CPC ENSO discussion: https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml
+      - Every day, WebFetch the 8–14 day outlook: https://www.cpc.ncep.noaa.gov/products/predictions/814day/fxus06.html. A forecast cold snap in the East reduces the state.
+      - On Thursdays, WebSearch the EIA natural gas storage report.
+    - **`hormuz_oil_risk`**
+      - WebSearch today's oil news (Brent price and weekly change, Hormuz/tanker attacks, US–Iran talks, OPEC+).
+      - WebSearch the current Polymarket/Kalshi US–Iran odds.
+      - Escalation with Brent up more than 5% on the week is +2. A clear deal or supply surplus with Brent falling is -2. Mixed evidence is between -1 and +1.
+    - **`atlantic_hurricanes`**
+      - Jun 1–Nov 30 only: WebFetch https://www.nhc.noaa.gov/ for active storms.
+      - A named storm forecast to hit the US Gulf or East coast within 5 days is +1 or +2. Otherwise it is 0.
+    - **`brazil_el_nino`:** keep at 0 (watch-only) unless a major event moves Brazilian markets.
 
-    Drop empty or null keys. Keep it under 200 KB.
+    Write `radar_state.json` as `{theme_id: {state, confidence, summary, sources}}`.
+11. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run:
+
+    `python3 calls.py --prices <files> --inputs inputs.json --radar radar_state.json --out calls.json`
+
+    This also writes `calls_doc.json`, the compact form the dashboard reads. Each call carries a timing plan: `h` (horizon), `r` (next check date), `st` (stop %).
+11b. **Save the calls and the radar.**
+    - `set` `calls/<today>` = the exact contents of `calls_doc.json`. Don't edit it.
+    - `set` `radar/<today>` = `{"date": today, "themes": {id: {title, why, tickers: sorted(effects), state, confidence, summary, sources}}}`. Take `title`, `why` and `effects` from `stock_calls/radar.py`.
 12. **Grade.**
     - Call `db_query` on `calls` (all documents) and on `opinions` (add `_id`).
     - Run `python3 grade.py --prices <files> --calls calls_docs.json --opinions opinions.json --out grades.json`.
@@ -80,7 +100,7 @@ The universe is built fresh each day. Use read-only tools only.
 
 ## Daily final message, part 2
 
-Append the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs), plus any news lines. Then add:
+Append the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs; each line includes its Plan), plus any news lines. Before it, add one `EVENT RADAR` line per non-dormant theme, as `<title>: <state> (<confidence>) - <summary>`. Then add:
 
 `Odds are uncalibrated until the scoreboard has graded enough calls.`
 
@@ -109,6 +129,10 @@ Signals, not advice. You decide every trade.
 **Intraday (hourly):**
 - If `run.json.changes` is empty, the whole final message is: `No changes.`
 - Otherwise, list only the changes, one line each, with the dashboard link. Lead with the most urgent change (CLOSE first).
+
+## Intraday radar alerts
+
+In an intraday run, if oil news is dramatic (Brent moves more than 4% since the last close, a major attack, or a deal announcement), say so in the final message. Name the radar theme and the affected stocks Mary owns or has open ideas in. Don't rewrite the radar document intraday; the next morning run does that.
 
 ## Edge cases
 

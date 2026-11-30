@@ -21,6 +21,8 @@ import pandas as pd
 
 from pairs_scanner.robinhood import load_robinhood_json
 from stock_calls.model import score
+from stock_calls.radar import build_tilts, THEMES
+from stock_calls.model import LABELS
 
 MAX_PER_BUCKET = 2
 # Scanner "Sector" codes (Morningstar) -> names, used for the diversification cap.
@@ -29,6 +31,23 @@ SECTORS = {"101": "Materials", "102": "Consumer cyclical", "103": "Financials", 
            "309": "Energy", "310": "Industrials", "311": "Technology"}
 GROUP_NAMES = {"owned": "You own", "watchlist": "Watchlist", "oil": "Oil", "brazil": "Brazil",
                "emerging": "Emerging mkts", "sp_cheap": "S&P idea (cheap)", "sp_pricey": "S&P idea (pricey)"}
+
+
+# Reverse map "strong 12-month momentum" -> "mom_12_1+" so the dashboard doc stays small
+_CODE = {txt: f"{k}{'+' if i == 0 else '-'}" for k, pair in LABELS.items() for i, txt in enumerate(pair)}
+_THEME_CODE = {th["title"]: tid for tid, th in THEMES.items()}
+
+
+def compact(c: dict) -> dict:
+    """Short-key form of a call for the dashboard database (the page expands it)."""
+    d = {"s": c["symbol"], "c": c["call"], "g": c["groups"], "px": c["price"],
+         "w": c["p_week"], "m": c["p_month"], "y": c["p_year"],
+         "wb": c["p_week_base"], "mb": c["p_month_base"], "yb": c["p_year_base"],
+         "t": c["analyst_target"], "u": c["analyst_upside_pct"], "e": c["earnings_soon"],
+         "rf": [_CODE[x] for x in c["reasons_for"]], "ra": [_CODE[x] for x in c["reasons_against"]],
+         "th": [_THEME_CODE[x.rsplit(" (", 1)[0]] + x[-2] for x in c["themes"]],
+         "h": c["horizon"], "r": c["review_by"], "st": c["stop_pct"]}
+    return {k: v for k, v in d.items() if v is not None and not (isinstance(v, (list, str)) and len(v) == 0)}
 
 
 def load_prices(paths: list[str]) -> pd.DataFrame:
@@ -42,8 +61,9 @@ def summary(calls: list[dict], as_of: str) -> str:
         why = "; ".join(c["reasons_for"][:2]) if c["call"] == "BUY" else "; ".join(c["reasons_against"][:2])
         tgt = f", analysts' avg target ${c['analyst_target']:,.2f} ({c['analyst_upside_pct']:+.0f}%)" if c["analyst_target"] else ""
         e = f" [earnings {c['earnings_soon']}]" if c["earnings_soon"] else ""
+        th = f" Radar: {'; '.join(c['themes'])}." if c.get("themes") else ""
         return (f"- {c['symbol']}: {c['call']} | beats S&P odds: wk {c['p_week']:.0%} / mo {c['p_month']:.0%} / yr {c['p_year']:.0%}"
-                f"{tgt}. {why}{e}")
+                f"{tgt}. {why}.{th}\n    Plan: {c['plan']}{e}")
 
     owned_sell = [c for c in calls if c["owned"] and c["call"] == "SELL"]
     # Diversify the idea list: at most MAX_PER_BUCKET buys from the same bucket (sector,
@@ -74,23 +94,29 @@ def main() -> None:
     ap.add_argument("--prices", nargs="+", required=True)
     ap.add_argument("--inputs", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--radar", help="radar_state.json written by the daily run (optional)")
     a = ap.parse_args()
 
     inp = json.loads(Path(a.inputs).read_text())
     px = load_prices(a.prices)
     universe = [t for t in inp["groups"] if t in px.columns]
     missing = sorted(set(inp["groups"]) - set(px.columns))
+    radar = json.loads(Path(a.radar).read_text()) if a.radar else {}
+    tilts = build_tilts(radar)
     calls = [c.as_dict() for c in score(px[universe], inp["fundamentals"], inp["ratings"],
-                                        set(inp["owned"]), inp["groups"], inp.get("earnings"))]
+                                        set(inp["owned"]), inp["groups"], inp.get("earnings"), tilts)]
     for c in calls:
         sec = (inp["fundamentals"].get(c["symbol"]) or {}).get("sector")
         c["sector"] = SECTORS.get(str(sec), None)
         c["bucket"] = "Energy" if "oil" in c["groups"] else (c["sector"] or ("Brazil" if "brazil" in c["groups"] else "Funds/other"))
     spy = float(px["SPY"].iloc[-1]) if "SPY" in px.columns else None
     as_of = str(px.index[-1].date())
-    result = {"date": str(date.today()), "as_of": as_of, "spy": spy, "calls": calls,
+    changed = [c for c in calls if (c["p_month"] >= 0.5) != (c["p_month_base"] >= 0.5) or c["themes"]]
+    result = {"date": str(date.today()), "as_of": as_of, "spy": spy, "calls": calls, "radar_touched": len(changed),
               "missing_prices": missing, "summary": summary(calls, as_of)}
     Path(a.out).write_text(json.dumps(result, indent=1))
+    doc = {"date": result["date"], "as_of": as_of, "spy": spy, "v": 2, "calls": [compact(c) for c in calls]}
+    Path(a.out).with_name(Path(a.out).stem + "_doc.json").write_text(json.dumps(doc, separators=(",", ":")))
     print(result["summary"])
     if missing:
         print("no price history for:", ", ".join(missing))

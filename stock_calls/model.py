@@ -35,6 +35,11 @@ PROB_SLOPE = {"week": 0.04, "month": 0.06, "year": 0.07}
 PROB_CLIP = {"week": (0.40, 0.60), "month": (0.35, 0.65), "year": (0.35, 0.65)}
 CALL_THRESHOLD = 0.5
 MIN_ANALYSTS = 5
+# Event-radar tilts (weather, geopolitics...) nudge scores. Kept small on purpose and
+# graded separately: every call also stores its no-radar ("base") odds.
+TILT_WEIGHT = {"week": 0.10, "month": 0.25, "year": 0.15}
+HORIZON_LABEL = {"week": "1 week", "month": "1 month", "year": "1 year"}
+REVIEW_DAYS = {"week": 7, "month": 30, "year": 365}
 
 LABELS = {
     "mom_12_1": ("strong 12-month momentum", "weak 12-month momentum"),
@@ -68,6 +73,14 @@ class Call:
     earnings_soon: str | None
     reasons_for: list = field(default_factory=list)
     reasons_against: list = field(default_factory=list)
+    p_week_base: float | None = None
+    p_month_base: float | None = None
+    p_year_base: float | None = None
+    themes: list = field(default_factory=list)
+    horizon: str | None = None      # which horizon carries the strongest signal
+    plan: str | None = None         # plain-language timing: hold how long / sell when
+    review_by: str | None = None
+    stop_pct: float | None = None   # suggested stop-loss distance for BUYs
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -94,6 +107,7 @@ def price_features(prices: pd.DataFrame) -> pd.DataFrame:
         win = s.iloc[-252:]
         rng = win.max() - win.min()
         f["pos_52w"] = float((last - win.min()) / rng) if rng > 0 else np.nan
+        f["vol_d"] = float(s.pct_change().iloc[-20:].std())  # recent daily volatility
         rows[t] = f
     return pd.DataFrame(rows).T
 
@@ -116,11 +130,15 @@ def score(
     owned: set,
     groups: dict,
     earnings_dates: dict | None = None,
+    tilts: dict | None = None,
+    today: pd.Timestamp | None = None,
 ) -> list[Call]:
     """prices: daily closes (columns = tickers). fundamentals/ratings: {ticker: robinhood dict}.
     groups: {ticker: [labels]}. earnings_dates: {ticker: 'YYYY-MM-DD'} for reports in the next 7 days.
     """
     earnings_dates = earnings_dates or {}
+    tilts = tilts or {}
+    today = (today or pd.Timestamp.today()).normalize()
     feat = price_features(prices)
     for t in feat.index:
         fu = fundamentals.get(t) or {}
@@ -150,7 +168,12 @@ def score(
             sc[h] = float(sum(parts.values()))
             for k, v in parts.items():
                 contrib[k] = contrib.get(k, 0) + (v if h != "week" else 0)
-        p = {h: float(np.clip(0.5 + PROB_SLOPE[h] * sc[h], *PROB_CLIP[h])) for h in sc}
+        prob = lambda h, v: float(np.clip(0.5 + PROB_SLOPE[h] * v, *PROB_CLIP[h]))
+        p_base = {h: prob(h, sc[h]) for h in sc}
+        tl = tilts.get(t) or {}
+        tv = float(np.clip(tl.get("value", 0.0), -2, 2))
+        sc = {h: sc[h] + TILT_WEIGHT[h] * tv for h in sc}
+        p = {h: prob(h, sc[h]) for h in sc}
         combo = (sc["month"] + sc["year"]) / 2
         is_owned = t in owned
         if combo > CALL_THRESHOLD:
@@ -169,6 +192,7 @@ def score(
         cons = [words(k) for k, v in reversed(ranked) if v < -0.1][:2]
 
         f = feat.loc[t]
+        h_star, plan_txt, review, stop = plan_for(call, p, f.get("vol_d"), earnings_dates.get(t), today)
         calls.append(Call(
             symbol=t, call=call, owned=is_owned, groups=sorted(groups.get(t, [])), price=round(f["price"], 2),
             p_week=round(p["week"], 3), p_month=round(p["month"], 3), p_year=round(p["year"], 3),
@@ -176,9 +200,49 @@ def score(
             analyst_target=_r(f.get("target")), analyst_upside_pct=_r(f.get("upside") * 100 if pd.notna(f.get("upside")) else None, 1),
             n_analysts=int(f.get("n_analysts") or 0), pe=_r(f.get("pe"), 1), rsi=_r(f.get("rsi"), 0),
             earnings_soon=earnings_dates.get(t), reasons_for=pros, reasons_against=cons,
+            p_week_base=round(p_base["week"], 3), p_month_base=round(p_base["month"], 3), p_year_base=round(p_base["year"], 3),
+            themes=list(tl.get("themes", [])), horizon=h_star, plan=plan_txt, review_by=review, stop_pct=stop,
         ))
     order = {"SELL": 0, "BUY": 1, "AVOID": 2, "HOLD": 3}
     return sorted(calls, key=lambda c: (order[c.call], -abs((c.score_month + c.score_year) / 2)))
+
+
+def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestamp):
+    """Turn a call into timing: which horizon carries the signal, how long to hold or how
+    fast to exit, when to re-check, and (for BUYs) a stop-loss distance.
+
+    Stop = 1.5x the typical move over the holding period (daily vol * sqrt(days)), clamped
+    to 5-20%: wide enough that normal noise doesn't trigger it.
+    """
+    edges = {h: p[h] - 0.5 for h in p}
+    if call == "BUY":
+        h = max(edges, key=lambda k: edges[k])
+    elif call in ("SELL", "AVOID"):
+        h = min(edges, key=lambda k: edges[k])
+    else:
+        h = "month"
+    # Even a 1-year idea gets re-checked monthly
+    review = (today + pd.Timedelta(days=min(REVIEW_DAYS[h], 30))).date().isoformat()
+    stop = None
+    if call == "BUY":
+        days = {"week": 5, "month": 21, "year": 63}[h]  # year: stop sized on a quarter
+        if vol_d and np.isfinite(vol_d):
+            stop = round(float(np.clip(1.5 * vol_d * np.sqrt(days), 0.05, 0.20)) * 100, 0)
+        txt = f"Buy and hold at least {HORIZON_LABEL[h]}; next check {review}"
+        if stop:
+            txt += f"; exit if it falls {stop:.0f}% from your entry"
+        if earnings:
+            txt = f"Wait until after earnings ({earnings}), then: " + txt[0].lower() + txt[1:]
+    elif call == "SELL":
+        txt = {"week": "Sell by the end of this week", "month": "Sell within the month (no rush)",
+               "year": "Plan to exit; weak long-term outlook"}[h]
+        if earnings:
+            txt += f" (earnings {earnings}: big move possible either way)"
+    elif call == "AVOID":
+        txt = f"Don't buy; re-check {review}"
+    else:
+        txt = f"No action; re-check {review}"
+    return h, txt, review, stop
 
 
 def _num(v):
