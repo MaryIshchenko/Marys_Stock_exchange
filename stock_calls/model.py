@@ -1,0 +1,193 @@
+"""Module 2: BUY / HOLD / SELL calls on individual stocks.
+
+Transparent factor model. Every input comes from the Robinhood connector:
+  - price history  -> momentum (12-1 month), 1-month move, trend vs 200-day, RSI-14, 52-week position
+  - fundamentals   -> trailing P/E (value), sector
+  - analyst data   -> upside to mean target, share of Buy ratings
+  - earnings cal.  -> flag if a report is within 7 days (higher risk)
+  - scanner (opt.) -> forward P/E and PEG for large caps
+
+Each factor is turned into a cross-sectional z-score (vs. the other stocks scored
+the same day, clipped to +/-2), then combined with horizon-specific weights:
+
+  week : short-term reversal (RSI, 1-month move) + trend
+  month: momentum + trend + analyst upside
+  year : value + momentum + analyst upside + analyst conviction
+
+Probabilities are "chance this stock beats the S&P 500 (SPY) over the horizon".
+They are deliberately conservative (35-65%) and UNCALIBRATED until the scoreboard
+has enough resolved calls. Do not read 60% as a promise.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, asdict, field
+
+import numpy as np
+import pandas as pd
+
+WEIGHTS = {
+    "week": {"rsi": -0.5, "mom_1m": -0.2, "trend": 0.3},
+    "month": {"mom_12_1": 0.45, "trend": 0.25, "upside": 0.2, "rsi": -0.1},
+    "year": {"value": 0.35, "mom_12_1": 0.3, "upside": 0.2, "buy_share": 0.15},
+}
+PROB_SLOPE = {"week": 0.04, "month": 0.06, "year": 0.07}
+PROB_CLIP = {"week": (0.40, 0.60), "month": (0.35, 0.65), "year": (0.35, 0.65)}
+CALL_THRESHOLD = 0.5
+MIN_ANALYSTS = 5
+
+LABELS = {
+    "mom_12_1": ("strong 12-month momentum", "weak 12-month momentum"),
+    "mom_1m": ("big run-up this month", "sold off this month"),
+    "trend": ("above its 200-day average", "below its 200-day average"),
+    "rsi": ("overbought (RSI high)", "oversold (RSI low)"),
+    "value": ("cheap on earnings vs peers", "expensive on earnings vs peers"),
+    # Factors are ranked against the other stocks scored that day, so wording is relative.
+    "upside": ("more analyst upside than peers", "less analyst upside than peers"),
+    "buy_share": ("more Buy ratings than peers", "fewer Buy ratings than peers"),
+}
+
+
+@dataclass
+class Call:
+    symbol: str
+    call: str                 # BUY / HOLD / SELL (owned) / AVOID (not owned)
+    owned: bool
+    groups: list
+    price: float
+    p_week: float
+    p_month: float
+    p_year: float
+    score_month: float
+    score_year: float
+    analyst_target: float | None
+    analyst_upside_pct: float | None
+    n_analysts: int
+    pe: float | None
+    rsi: float | None
+    earnings_soon: str | None
+    reasons_for: list = field(default_factory=list)
+    reasons_against: list = field(default_factory=list)
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def rsi14(close: pd.Series) -> float:
+    d = close.diff().dropna()
+    up = d.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+    rs = up.iloc[-1] / dn.iloc[-1] if dn.iloc[-1] > 0 else np.inf
+    return float(100 - 100 / (1 + rs))
+
+
+def price_features(prices: pd.DataFrame) -> pd.DataFrame:
+    rows = {}
+    for t in prices.columns:
+        s = prices[t].dropna()
+        if len(s) < 60:
+            continue
+        last = s.iloc[-1]
+        f = {"price": float(last), "rsi": rsi14(s), "mom_1m": float(last / s.iloc[-22] - 1) if len(s) > 22 else np.nan}
+        f["mom_12_1"] = float(s.iloc[-22] / s.iloc[-253] - 1) if len(s) > 253 else np.nan
+        f["trend"] = float(last / s.iloc[-200:].mean() - 1) if len(s) >= 200 else np.nan
+        win = s.iloc[-252:]
+        rng = win.max() - win.min()
+        f["pos_52w"] = float((last - win.min()) / rng) if rng > 0 else np.nan
+        rows[t] = f
+    return pd.DataFrame(rows).T
+
+
+def _z(col: pd.Series) -> pd.Series:
+    """Rank-based score in [-2, 2]: robust to outliers such as a stale analyst target
+    that implies +150% (one bad number must not squash everyone else's score)."""
+    x = col.astype(float)
+    if x.notna().sum() < 3:
+        return x * 0
+    pct = x.rank(pct=True, method="average")
+    return (pct - pct.mean(skipna=True)) / (pct.std(skipna=True) or 1) * 1.0
+    # rank percentiles have std ~0.29, so this maps to roughly -1.7..+1.7
+
+
+def score(
+    prices: pd.DataFrame,
+    fundamentals: dict,
+    ratings: dict,
+    owned: set,
+    groups: dict,
+    earnings_dates: dict | None = None,
+) -> list[Call]:
+    """prices: daily closes (columns = tickers). fundamentals/ratings: {ticker: robinhood dict}.
+    groups: {ticker: [labels]}. earnings_dates: {ticker: 'YYYY-MM-DD'} for reports in the next 7 days.
+    """
+    earnings_dates = earnings_dates or {}
+    feat = price_features(prices)
+    for t in feat.index:
+        fu = fundamentals.get(t) or {}
+        pe = _num(fu.get("pe_ratio"))
+        feat.loc[t, "pe"] = pe
+        feat.loc[t, "value"] = 1 / pe if pe and pe > 0 else np.nan  # earnings yield
+        r = (ratings.get(t) or {})
+        upd = r.get("updated_at")
+        if upd and (pd.Timestamp.now(tz="UTC") - pd.Timestamp(upd)).days > 365:
+            r = {}  # stale coverage (e.g. a target last updated years ago) is worse than none
+        nb, nh, ns = (int(r.get(k) or 0) for k in ("num_buy_ratings", "num_hold_ratings", "num_sell_ratings"))
+        n = nb + nh + ns
+        tgt = _num(r.get("mean_price_target"))
+        feat.loc[t, "n_analysts"] = n
+        feat.loc[t, "target"] = tgt if n >= MIN_ANALYSTS else np.nan
+        feat.loc[t, "upside"] = (tgt / feat.loc[t, "price"] - 1) if (tgt and n >= MIN_ANALYSTS) else np.nan
+        feat.loc[t, "buy_share"] = nb / n if n >= MIN_ANALYSTS else np.nan
+
+    z = pd.DataFrame({c: _z(feat[c]) for c in ["rsi", "mom_1m", "mom_12_1", "trend", "value", "upside", "buy_share"]})
+    z = z.fillna(0.0)  # missing factor = neutral
+
+    calls = []
+    for t in feat.index:
+        sc, contrib = {}, {}
+        for h, w in WEIGHTS.items():
+            parts = {k: wk * z.loc[t, k] for k, wk in w.items()}
+            sc[h] = float(sum(parts.values()))
+            for k, v in parts.items():
+                contrib[k] = contrib.get(k, 0) + (v if h != "week" else 0)
+        p = {h: float(np.clip(0.5 + PROB_SLOPE[h] * sc[h], *PROB_CLIP[h])) for h in sc}
+        combo = (sc["month"] + sc["year"]) / 2
+        is_owned = t in owned
+        if combo > CALL_THRESHOLD:
+            call = "BUY"
+        elif combo < -CALL_THRESHOLD:
+            call = "SELL" if is_owned else "AVOID"
+        else:
+            call = "HOLD"
+
+        # A factor's wording follows the sign of its z-score; whether it is a pro or a
+        # con follows the sign of its contribution (e.g. high RSI -> "overbought" -> con).
+        def words(k):
+            return LABELS[k][0] if z.loc[t, k] > 0 else LABELS[k][1]
+        ranked = sorted(contrib.items(), key=lambda kv: kv[1], reverse=True)
+        pros = [words(k) for k, v in ranked if v > 0.1][:2]
+        cons = [words(k) for k, v in reversed(ranked) if v < -0.1][:2]
+
+        f = feat.loc[t]
+        calls.append(Call(
+            symbol=t, call=call, owned=is_owned, groups=sorted(groups.get(t, [])), price=round(f["price"], 2),
+            p_week=round(p["week"], 3), p_month=round(p["month"], 3), p_year=round(p["year"], 3),
+            score_month=round(sc["month"], 2), score_year=round(sc["year"], 2),
+            analyst_target=_r(f.get("target")), analyst_upside_pct=_r(f.get("upside") * 100 if pd.notna(f.get("upside")) else None, 1),
+            n_analysts=int(f.get("n_analysts") or 0), pe=_r(f.get("pe"), 1), rsi=_r(f.get("rsi"), 0),
+            earnings_soon=earnings_dates.get(t), reasons_for=pros, reasons_against=cons,
+        ))
+    order = {"SELL": 0, "BUY": 1, "AVOID": 2, "HOLD": 3}
+    return sorted(calls, key=lambda c: (order[c.call], -abs((c.score_month + c.score_year) / 2)))
+
+
+def _num(v):
+    try:
+        x = float(v)
+        return x if np.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _r(v, d=2):
+    return None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), d)

@@ -37,6 +37,53 @@ Scheduled tasks follow this file. It is written for Claude running in a fresh cl
    - **Always:** `set` on `meta/status`, with `{"mode": "paper", "last_run": now ISO, "last_kind": "daily"|"intraday"}`. Use `ifVersion` if it exists, and get it via `db_get`.
 8. **Final message.** This is what gets emailed and pushed to Mary's phone, so keep it short and plain. No tool chatter.
 
+
+## Module 2: Stock calls (daily run only, after the pairs steps)
+
+The universe is built fresh each day. Use read-only tools only.
+
+1. **Owned.** Call `get_equity_positions` for account `535232698` (Mary's main account, which is read-only to you) and collect the symbols.
+2. **Watchlist.** Call `get_watchlists`, then `get_watchlist_items` for each list named in `stock_calls/universe.py` → `WATCHLIST_NAMES`. Keep only instrument symbols.
+3. **Themes.** Add `OIL`, `BRAZIL` and `EMERGING` from `stock_calls/universe.py`.
+4. **S&P 500 ideas.** Run 4 `preview_scan` calls, one per `SP500_SECTOR_GROUPS` entry.
+   - Filters: `{"expression":"symbol","predicate":"PREDICATE_IN_LIST","values":["SP500"]}` and `{"filter_type":"FILTER_TYPE_SECTOR","predicate":"PREDICATE_ANY_OF","values":<group>}`.
+   - Columns: `Market cap`, `Forward P/E`, `PEG`, `RSI`.
+   - Save each response to a file, then run `python3 -m stock_calls.screen scan1.json scan2.json scan3.json scan4.json`. That gives `{"cheap":[...],"pricey":[...]}`.
+   - The groups are `sp_cheap` and `sp_pricey`.
+5. **Groups.** Write `groups.json` as `{SYM: [labels]}`, with each symbol carrying every label that applies (`owned`, `watchlist`, `oil`, `brazil`, `emerging`, `sp_cheap`, `sp_pricey`).
+6. **Valuation.** Run one `preview_scan` with filter `{"expression":"symbol","predicate":"PREDICATE_ANY_OF","values":<all symbols>}` and columns `P/E`, `Forward P/E`, `PEG`, `Sector`.
+   - `fundamentals[SYM] = {"pe_ratio": P/E or else Forward P/E or null, "sector": Sector code}`.
+   - If a symbol is missing from the scan (e.g. PBR.A), take `pe_ratio` from `get_equity_fundamentals`.
+7. **Analysts.** Call `get_equity_analyst_ratings` with up to 75 symbols per call. Then `ratings[SYM] = result.ratings`, keeping `updated_at`.
+8. **Earnings.** Call `get_earnings_calendar` with `days=7` and `symbols` = all symbols. Then `earnings[SYM] = report.date`.
+9. **Prices.** Call `get_equity_historicals` with:
+   - `symbols`: all symbols plus `SPY`, at most 75 per call.
+   - `start_time`: 15 months ago.
+   - `interval`: `day`.
+   - `adjustment_type`: `all`.
+
+   Save each response file.
+10. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run `python3 calls.py --prices <files> --inputs inputs.json --out calls.json`.
+11. **Save the calls.** Write `calls/<today>` to the dashboard: `set` with `{date, as_of, spy, calls}`. Trim each call to these keys:
+    - `symbol`, `call`, `groups`, `price`
+    - `p_week`, `p_month`, `p_year`
+    - `analyst_target`, `analyst_upside_pct`
+    - `earnings_soon`, `reasons_for`, `reasons_against`
+
+    Drop empty or null keys. Keep it under 200 KB.
+12. **Grade.**
+    - Call `db_query` on `calls` (all documents) and on `opinions` (add `_id`).
+    - Run `python3 grade.py --prices <files> --calls calls_docs.json --opinions opinions.json --out grades.json`.
+    - `set` `scoreboard/latest` = `grades.scoreboard` plus `{"at": now}`.
+    - For each `grades.opinion_updates` item, `merge` `opinions/<_id>` with `{result, rel_return_pct}`. Each existing document needs its `ifVersion`.
+13. **News check.** For every **owned SELL** and the **top 3 BUYs**, run one WebSearch each. If there's company-specific news from the last 2 weeks, add one line to the final message: `News: ...`.
+
+## Daily final message, part 2
+
+Append the `summary` from `calls.json` (holdings to review, top BUYs capped at 2 per sector, AVOIDs), plus any news lines. Then add:
+
+`Odds are uncalibrated until the scoreboard has graded enough calls.`
+
 ## Final message format
 
 **Daily (8am):**
