@@ -247,10 +247,10 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <div class="cf" id="hTop"></div>
     <div id="hList"><div class="empty">The morning run fills this in.</div></div>
     <details class="explain" style="margin-top:12px"><summary>How the numbers are estimated</summary><div class="exp">
-      <p><b>1-month sell zone:</b> where the price would be after a typical good month for that stock, measured <i>from today's price</i>. Roughly a 1-in-6 chance of getting there within a month. Under it you see what that price means versus what you paid: if it's still red, selling there locks in a loss, so the plan says hold instead.</p>
+      <p><b>1-month sell zone:</b> where the price would be after a typical good month for that stock, measured <i>from today's price</i>. For big stocks it uses the <b>options market</b>: the range traders are paying for right now, which already includes known events like earnings. For small stocks it uses the stock's own past moves. Roughly a 1-in-6 chance of getting there within a month. Under it you see what that price means versus what you paid: if it's still red, selling there locks in a loss, so the plan says hold instead.</p>
       <p><b>Rethink below:</b> a drop bigger than that stock's normal ups and downs (1.5 months of normal movement down). Not an automatic sell: a moment to ask whether the reason you bought still holds.</p>
       <p><b>Analyst target:</b> average 12-month price target from Robinhood's analyst consensus. Analysts are often too optimistic, so treat it as the hopeful case.</p>
-      <p><b>Plan:</b> from the model's weekly call. "Trade" holdings were bought for a 1-4 week move.</p></div></details>
+      <p><b>Plan:</b> from the model's weekly call, adjusted for upcoming events: earnings (the stock can jump or drop a lot that day), dividend record dates (sell before it and you miss the payment), and company events. The grey tags show the next dates; the small text is a one-line news summary with sources, refreshed weekly. "Trade" holdings were bought for a 1-4 week move.</p></div></details>
   </section>
 
   <section data-page="day">
@@ -1038,8 +1038,8 @@ function renderHold(){
     it.map(x => `<tr><td><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button> ${badge(x.kind)}<br><span class="meta">${x.shares} sh · $${Math.round(x.value).toLocaleString()}</span></td>
       <td class="n">$${p2(x.cost)} → <b>$${p2(x.px)}</b></td>
       <td class="n">${usd(x.pnl)}${typeof x.pnl_pct === 'number' ? `<br><span class="meta">${x.pnl_pct > 0 ? '+' : ''}${x.pnl_pct}%</span>` : ''}</td>
-      <td style="white-space:normal;min-width:26ch">${esc(x.when)}</td>
-      <td class="n"><b>$${p2(x.zone)}</b><br><span class="meta">+${x.zone_pct}% from today</span>${typeof x.zone_vs_cost === 'number' ? `<br><span class="${x.zone_vs_cost >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${x.zone_vs_cost >= 0 ? '+' : ''}${x.zone_vs_cost}% vs paid</span>` : ''}</td>
+      <td style="white-space:normal;min-width:30ch">${esc(x.when)}${(x.events||[]).length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${x.events.map(e => `<span class="tag2">${esc(new Date(e.date + 'T12:00:00').toLocaleDateString([], {month:'short', day:'numeric'}))} · ${esc(e.what)}</span>`).join('')}</div>` : ''}${x.news ? `<div class="meta" style="margin-top:6px;font-size:13px">${esc(x.news)} ${(x.sources||[]).filter(u => /^https:\/\//.test(String(u))).map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</div>` : ''}</td>
+      <td class="n"><b>$${p2(x.zone)}</b><br><span class="meta">+${x.zone_pct}% from today</span><br><span class="meta" style="font-size:11px">${x.method === 'options' ? 'options market' : 'past moves'}</span>${typeof x.zone_vs_cost === 'number' ? `<br><span class="${x.zone_vs_cost >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${x.zone_vs_cost >= 0 ? '+' : ''}${x.zone_vs_cost}% vs paid</span>` : ''}</td>
       <td class="n"><span class="neg">$${p2(x.rethink)}</span></td>
       <td class="n">${x.target ? `$${p2(x.target)}<br><span class="meta">${x.target_pct > 0 ? '+' : ''}${x.target_pct}% from today${x.target_pct > 150 ? '<br>very hopeful' : ''}</span>${x.cost ? `<br><span class="meta" style="font-size:12px">${((x.target / x.cost - 1) * 100) >= 0 ? '+' : ''}${Math.round((x.target / x.cost - 1) * 100)}% vs paid</span>` : ''}` : '–'}</td></tr>`).join('')
   }</tbody></table></div>`;
