@@ -1,9 +1,10 @@
 __pycache__/
 .venv/
-data/
-*.json
 output/
 prices.json
 positions.json
 quotes.json
 run*.json
+# working files from runs (data/ is tracked on purpose: rules, backtests and logs the scheduled runs need)
+/*.json
+!package.json

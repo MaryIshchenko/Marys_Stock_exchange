@@ -1,0 +1,267 @@
+{
+ "start": "2022-11-01",
+ "end": "2026-11-27",
+ "stocks": 97,
+ "factors": {
+  "rsi": {
+   "week": {
+    "periods": 204,
+    "spread_pct": -0.23,
+    "top_hit_pct": 47.7,
+    "t": -0.7
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -0.12,
+    "top_hit_pct": 46.4,
+    "t": -0.1
+   }
+  },
+  "mom_1m": {
+   "week": {
+    "periods": 204,
+    "spread_pct": -0.21,
+    "top_hit_pct": 48.7,
+    "t": -0.59
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -0.82,
+    "top_hit_pct": 45.8,
+    "t": -0.61
+   }
+  },
+  "mom_12_1": {
+   "week": {
+    "periods": 204,
+    "spread_pct": 0.19,
+    "top_hit_pct": 51.4,
+    "t": 0.54
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -0.05,
+    "top_hit_pct": 49.6,
+    "t": -0.04
+   }
+  },
+  "trend": {
+   "week": {
+    "periods": 204,
+    "spread_pct": -0.27,
+    "top_hit_pct": 49.6,
+    "t": -0.79
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -1.56,
+    "top_hit_pct": 47.8,
+    "t": -1.2
+   }
+  },
+  "pos_52w": {
+   "week": {
+    "periods": 204,
+    "spread_pct": -0.22,
+    "top_hit_pct": 50.2,
+    "t": -0.67
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -0.95,
+    "top_hit_pct": 48.3,
+    "t": -0.87
+   }
+  },
+  "MODEL week score": {
+   "week": {
+    "periods": 204,
+    "spread_pct": -0.3,
+    "top_hit_pct": 47.6,
+    "t": -0.91
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -0.88,
+    "top_hit_pct": 45.7,
+    "t": -0.78
+   }
+  },
+  "MODEL month score": {
+   "week": {
+    "periods": 204,
+    "spread_pct": -0.0,
+    "top_hit_pct": 50.9,
+    "t": -0.01
+   },
+   "month": {
+    "periods": 201,
+    "spread_pct": -0.74,
+    "top_hit_pct": 48.5,
+    "t": -0.55
+   }
+  }
+ },
+ "setups": {
+  "turnaround (current rule)": {
+   "week": {
+    "cases": 1605,
+    "beat_spy_pct": 49.3,
+    "avg_excess_pct": 0.41,
+    "median_excess_pct": -0.08,
+    "t": 1.72
+   },
+   "month": {
+    "cases": 1579,
+    "beat_spy_pct": 47.5,
+    "avg_excess_pct": 1.0,
+    "median_excess_pct": -0.65,
+    "t": 2.33
+   }
+  },
+  "gap-up after 3+ down days": {
+   "week": {
+    "cases": 838,
+    "beat_spy_pct": 51.4,
+    "avg_excess_pct": 1.45,
+    "median_excess_pct": 0.17,
+    "t": 2.17
+   },
+   "month": {
+    "cases": 808,
+    "beat_spy_pct": 47.9,
+    "avg_excess_pct": 2.79,
+    "median_excess_pct": -0.65,
+    "t": 2.85
+   }
+  },
+  "oversold, RSI turning up": {
+   "week": {
+    "cases": 651,
+    "beat_spy_pct": 49.8,
+    "avg_excess_pct": 0.37,
+    "median_excess_pct": -0.04,
+    "t": 0.97
+   },
+   "month": {
+    "cases": 632,
+    "beat_spy_pct": 47.8,
+    "avg_excess_pct": 0.64,
+    "median_excess_pct": -0.31,
+    "t": 0.97
+   }
+  },
+  "stopped falling (higher low)": {
+   "week": {
+    "cases": 446,
+    "beat_spy_pct": 46.2,
+    "avg_excess_pct": -0.7,
+    "median_excess_pct": -0.42,
+    "t": -1.58
+   },
+   "month": {
+    "cases": 443,
+    "beat_spy_pct": 47.9,
+    "avg_excess_pct": 0.96,
+    "median_excess_pct": -0.71,
+    "t": 1.17
+   }
+  },
+  "dip in an uptrend": {
+   "week": {
+    "cases": 379,
+    "beat_spy_pct": 53.0,
+    "avg_excess_pct": 0.43,
+    "median_excess_pct": 0.2,
+    "t": 1.63
+   },
+   "month": {
+    "cases": 366,
+    "beat_spy_pct": 49.2,
+    "avg_excess_pct": 1.11,
+    "median_excess_pct": -0.23,
+    "t": 1.98
+   }
+  },
+  "falling knife (new lows)": {
+   "week": {
+    "cases": 685,
+    "beat_spy_pct": 53.3,
+    "avg_excess_pct": 0.82,
+    "median_excess_pct": 0.45,
+    "t": 0.96
+   },
+   "month": {
+    "cases": 643,
+    "beat_spy_pct": 51.8,
+    "avg_excess_pct": 4.98,
+    "median_excess_pct": 0.75,
+    "t": 2.67
+   }
+  },
+  "5+ down days in a row": {
+   "week": {
+    "cases": 1206,
+    "beat_spy_pct": 48.3,
+    "avg_excess_pct": 0.57,
+    "median_excess_pct": -0.18,
+    "t": 1.99
+   },
+   "month": {
+    "cases": 1168,
+    "beat_spy_pct": 47.5,
+    "avg_excess_pct": 1.64,
+    "median_excess_pct": -0.47,
+    "t": 2.61
+   }
+  },
+  "turnaround in a 12-month uptrend": {
+   "week": {
+    "cases": 942,
+    "beat_spy_pct": 49.0,
+    "avg_excess_pct": 0.01,
+    "median_excess_pct": -0.15,
+    "t": 0.05
+   },
+   "month": {
+    "cases": 931,
+    "beat_spy_pct": 46.9,
+    "avg_excess_pct": 0.34,
+    "median_excess_pct": -0.71,
+    "t": 0.82
+   }
+  },
+  "turnaround in a 12-month downtrend": {
+   "week": {
+    "cases": 695,
+    "beat_spy_pct": 49.2,
+    "avg_excess_pct": 0.88,
+    "median_excess_pct": -0.11,
+    "t": 2.03
+   },
+   "month": {
+    "cases": 678,
+    "beat_spy_pct": 48.8,
+    "avg_excess_pct": 2.05,
+    "median_excess_pct": -0.26,
+    "t": 2.53
+   }
+  }
+ },
+ "baseline": {
+  "week": {
+   "cases": 19378,
+   "beat_spy_pct": 49.3,
+   "avg_excess_pct": 0.16,
+   "median_excess_pct": -0.07,
+   "t": 2.51
+  },
+  "month": {
+   "cases": 4559,
+   "beat_spy_pct": 48.1,
+   "avg_excess_pct": 0.48,
+   "median_excess_pct": -0.37,
+   "t": 1.17
+  }
+ }
+}

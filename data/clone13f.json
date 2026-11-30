@@ -1,0 +1,50 @@
+{
+ "period": "Feb 2021 - Nov 2026",
+ "rule": "Buy each manager's top 10 (their weights) the day the 13F is public (quarter end + 46 days); hold until the next one. Prices only, no dividends.",
+ "managers": [
+  {
+   "name": "Warren Buffett (Berkshire)",
+   "cagr": 12.6,
+   "spy": 11.3,
+   "beat_pct": 65.0,
+   "ew_cagr": 8.6
+  },
+  {
+   "name": "Terry Smith (Fundsmith)",
+   "cagr": 6.7,
+   "spy": 11.3,
+   "beat_pct": 46.0,
+   "ew_cagr": 8.6
+  },
+  {
+   "name": "Francois Rochon (Giverny)",
+   "cagr": 7.3,
+   "spy": 11.3,
+   "beat_pct": 41.0,
+   "ew_cagr": 8.6
+  },
+  {
+   "name": "Tom Gayner (Markel)",
+   "cagr": 9.2,
+   "spy": 11.3,
+   "beat_pct": 48.0,
+   "ew_cagr": 8.6
+  },
+  {
+   "name": "Sequoia Fund",
+   "cagr": 6.4,
+   "spy": 11.3,
+   "beat_pct": 23.0,
+   "ew_cagr": 8.6
+  }
+ ],
+ "all": {
+  "start": "2021-02-16",
+  "end": "2026-11-27",
+  "periods": 99,
+  "cagr": null,
+  "bench_cagr": null,
+  "beat_pct": 45.0,
+  "avg_edge_per_q": -0.76
+ }
+}

@@ -1,0 +1,657 @@
+{
+ "date": "2026-11-30",
+ "period": "Nov 2008 - Nov 2026 (18 years)",
+ "note": "Fund prices plus estimated dividends/interest; T-bill interest when in cash. $10,000 start.",
+ "multi": [
+  {
+   "name": "S&P 500, buy and hold",
+   "cagr_pct": 13.8,
+   "max_drawdown_pct": -34.0,
+   "worst_year_pct": -18.0,
+   "end_value": 104043.0,
+   "cagr_first_half": 13.5,
+   "cagr_second_half": 14.2
+  },
+  {
+   "name": "60/40 stocks/bonds",
+   "cagr_pct": 9.8,
+   "max_drawdown_pct": -20.7,
+   "worst_year_pct": -16.1,
+   "end_value": 54097.0,
+   "cagr_first_half": 10.5,
+   "cagr_second_half": 9.2
+  },
+  {
+   "name": "Permanent portfolio (stocks, long bonds, gold, cash)",
+   "cagr_pct": 7.4,
+   "max_drawdown_pct": -16.9,
+   "worst_year_pct": -12.0,
+   "end_value": 36308.0,
+   "cagr_first_half": 7.4,
+   "cagr_second_half": 7.4
+  },
+  {
+   "name": "All-weather style (stocks, bonds, gold, commodities)",
+   "cagr_pct": 7.0,
+   "max_drawdown_pct": -22.9,
+   "worst_year_pct": -18.6,
+   "end_value": 34136.0,
+   "cagr_first_half": 8.3,
+   "cagr_second_half": 5.8
+  },
+  {
+   "name": "S&P 500 with trend filter",
+   "cagr_pct": 8.7,
+   "max_drawdown_pct": -23.9,
+   "worst_year_pct": -19.8,
+   "end_value": 45315.0,
+   "cagr_first_half": 9.8,
+   "cagr_second_half": 7.7
+  },
+  {
+   "name": "5 assets with trend filter (Faber)",
+   "cagr_pct": 5.5,
+   "max_drawdown_pct": -10.5,
+   "worst_year_pct": -4.3,
+   "end_value": 26456.0,
+   "cagr_first_half": 5.1,
+   "cagr_second_half": 5.9
+  },
+  {
+   "name": "Dual momentum (US vs world stocks, else bonds)",
+   "cagr_pct": 7.8,
+   "max_drawdown_pct": -34.0,
+   "worst_year_pct": -17.4,
+   "end_value": 38980.0,
+   "cagr_first_half": 7.1,
+   "cagr_second_half": 8.6
+  },
+  {
+   "name": "Rotation: best 3 funds each month",
+   "cagr_pct": 9.0,
+   "max_drawdown_pct": -33.3,
+   "worst_year_pct": -11.4,
+   "end_value": 47571.0,
+   "cagr_first_half": 9.8,
+   "cagr_second_half": 8.2
+  },
+  {
+   "name": "Gold, buy and hold",
+   "cagr_pct": 8.9,
+   "max_drawdown_pct": -45.6,
+   "worst_year_pct": -28.3,
+   "end_value": 46874.0,
+   "cagr_first_half": 6.0,
+   "cagr_second_half": 11.9
+  },
+  {
+   "name": "Gold with trend filter",
+   "cagr_pct": 6.4,
+   "max_drawdown_pct": -42.1,
+   "worst_year_pct": -13.1,
+   "end_value": 30832.0,
+   "cagr_first_half": 2.7,
+   "cagr_second_half": 10.3
+  },
+  {
+   "name": "Silver, buy and hold",
+   "cagr_pct": 8.1,
+   "max_drawdown_pct": -76.3,
+   "worst_year_pct": -38.8,
+   "end_value": 41127.0,
+   "cagr_first_half": 5.7,
+   "cagr_second_half": 10.6
+  },
+  {
+   "name": "Index dip-buying (QQQ)",
+   "cagr_pct": 5.3,
+   "max_drawdown_pct": -12.8,
+   "worst_year_pct": -5.8,
+   "end_value": 25531.0,
+   "cagr_first_half": 5.1,
+   "cagr_second_half": 5.5
+  },
+  {
+   "name": "Index dip-buying (SPY)",
+   "cagr_pct": 3.9,
+   "max_drawdown_pct": -15.0,
+   "worst_year_pct": -6.1,
+   "end_value": 19831.0,
+   "cagr_first_half": 2.8,
+   "cagr_second_half": 4.9
+  }
+ ],
+ "sp_swing": {
+  "rsi2<10": {
+   "start": "2022-12-01",
+   "end": "2026-11-27",
+   "end_value": 14804.0,
+   "cagr_pct": 10.3,
+   "spy_cagr_pct": 15.7,
+   "max_drawdown_pct": -24.2,
+   "spy_max_drawdown_pct": -19.0,
+   "trades": 1378,
+   "win_pct": 61.5,
+   "avg_trade_pct": 0.17,
+   "avg_week": 23.43
+  },
+  "rsi2<5": {
+   "start": "2022-12-01",
+   "end": "2026-11-27",
+   "end_value": 13949.0,
+   "cagr_pct": 8.7,
+   "spy_cagr_pct": 15.7,
+   "max_drawdown_pct": -19.5,
+   "spy_max_drawdown_pct": -19.0,
+   "trades": 1260,
+   "win_pct": 61.6,
+   "avg_trade_pct": 0.15,
+   "avg_week": 18.99
+  }
+ },
+ "scorecard": [
+  [
+   "Chart signals (RSI, trend, momentum) on 97 stocks",
+   "No edge (top picks beat S&P 48-51% of weeks)",
+   "fail"
+  ],
+  [
+   "Turnaround signals",
+   "49-53% vs coin flip",
+   "fail"
+  ],
+  [
+   "Buying before earnings",
+   "Beats rose only 50% of the time",
+   "fail"
+  ],
+  [
+   "Earnings drift: buy after a big beat, hold 20 days (61 stocks, 390 reports)",
+   "Beat the S&P 51% of the time; typical (median) trade +0.25%",
+   "fail"
+  ],
+  [
+   "Day trading: 6 setups, 45 stocks",
+   "All lost after costs (last 3 months)",
+   "fail"
+  ],
+  [
+   "Day trading stable stocks (KO, PEP...)",
+   "~0% per trade",
+   "fail"
+  ],
+  [
+   "Intraday Coke/Pepsi pairs",
+   "All lost over 10 months",
+   "fail"
+  ],
+  [
+   "Holiday patterns",
+   "About as many as luck produces",
+   "fail"
+  ],
+  [
+   "Swing dips, 45-stock list",
+   "+24.6% last year vs +10.2% S&P, but -15% in Oct-Nov",
+   "mixed"
+  ],
+  [
+   "Swing dips, 200 biggest S&P stocks",
+   "+10.3%/yr vs +15.7%/yr S&P (4 years)",
+   "fail"
+  ],
+  [
+   "Swing desk v2: buy the biggest 5-day drop, 10 smaller positions",
+   "Beat the old rule in all 4 stock lists; about even with the S&P on fair lists (17% vs 16%/yr); crashes still hurt (-62% in 2020)",
+   "mixed"
+  ],
+  [
+   "Copying 5 famous managers' 13F top-10 (2021-2026)",
+   "Only Buffett beat the S&P (12.6% vs 11.3%/yr); the other 4 lagged; the mix beat it in 45% of quarters",
+   "fail"
+  ],
+  [
+   "TikTok 'smart money' setups (CRT, FVG, BOS) on 5-minute & hourly charts",
+   "CRT lost on every chart; FVG/BOS about zero after costs",
+   "fail"
+  ],
+  [
+   "FVG retrace, long only, daily charts (87 stocks, 2021-26)",
+   "+0.22%/trade beyond market and trend, ~4-day holds, both halves positive but shrinking; now on the TradingView indicator",
+   "mixed"
+  ],
+  [
+   "Analyst estimate changes (what Zacks Rank uses)",
+   "Logging daily from today; first test in ~3 months",
+   "wait"
+  ],
+  [
+   "Insider cluster buys (3+ insiders buying)",
+   "Logging daily; strong in studies, weaker in big, easy-to-trade stocks",
+   "wait"
+  ],
+  [
+   "Unusual options activity",
+   "Logging daily; studies say it works before news, but tips everyone sees tend to reverse",
+   "wait"
+  ],
+  [
+   "Trend filters, rotation, dual momentum, gold timing",
+   "Less risk sometimes, but less return than S&P",
+   "mixed"
+  ],
+  [
+   "60/40 and permanent portfolio",
+   "Smaller drops (-17 to -21%), lower return",
+   "risk"
+  ],
+  [
+   "S&P 500 index fund, buy and hold",
+   "13.8%/yr: $10k became $104k in 18 years",
+   "pass"
+  ]
+ ],
+ "drift": {
+  "5": {
+   "big_beat": {
+    "n": 140,
+    "avg": -0.71,
+    "med": -0.91,
+    "win": 45.7,
+    "avg_h1": 0.07,
+    "avg_h2": -1.6
+   },
+   "miss_or_small": {
+    "n": 139,
+    "avg": 0.56,
+    "med": -0.09,
+    "win": 49.6,
+    "avg_h1": 1.57,
+    "avg_h2": -0.38
+   },
+   "day1_up": {
+    "n": 156,
+    "avg": -1.18,
+    "med": -0.91,
+    "win": 44.2,
+    "avg_h1": -0.33,
+    "avg_h2": -2.06
+   },
+   "day1_down": {
+    "n": 129,
+    "avg": -0.24,
+    "med": -0.83,
+    "win": 43.4,
+    "avg_h1": 0.07,
+    "avg_h2": -0.5
+   },
+   "beat_and_up": {
+    "n": 132,
+    "avg": -0.88,
+    "med": -0.25,
+    "win": 46.2,
+    "avg_h1": 0.08,
+    "avg_h2": -1.81
+   },
+   "all": {
+    "n": 417,
+    "avg": -0.41,
+    "med": -0.74,
+    "win": 45.8,
+    "avg_h1": 0.21,
+    "avg_h2": -1.02
+   }
+  },
+  "20": {
+   "big_beat": {
+    "n": 131,
+    "avg": 1.78,
+    "med": 0.25,
+    "win": 51.1,
+    "avg_h1": 1.74,
+    "avg_h2": 1.83
+   },
+   "miss_or_small": {
+    "n": 130,
+    "avg": 1.35,
+    "med": -0.7,
+    "win": 45.4,
+    "avg_h1": 2.39,
+    "avg_h2": 0.33
+   },
+   "day1_up": {
+    "n": 145,
+    "avg": -0.38,
+    "med": -1.91,
+    "win": 40.7,
+    "avg_h1": 0.85,
+    "avg_h2": -1.6
+   },
+   "day1_down": {
+    "n": 124,
+    "avg": 1.22,
+    "med": -0.23,
+    "win": 49.2,
+    "avg_h1": 1.59,
+    "avg_h2": 0.91
+   },
+   "beat_and_up": {
+    "n": 122,
+    "avg": 0.03,
+    "med": -1.45,
+    "win": 41.8,
+    "avg_h1": 0.88,
+    "avg_h2": -0.76
+   },
+   "all": {
+    "n": 390,
+    "avg": 0.72,
+    "med": -0.64,
+    "win": 46.7,
+    "avg_h1": 1.16,
+    "avg_h2": 0.29
+   }
+  },
+  "60": {
+   "big_beat": {
+    "n": 120,
+    "avg": 4.04,
+    "med": 0.14,
+    "win": 50.8,
+    "avg_h1": 1.29,
+    "avg_h2": 7.28
+   },
+   "miss_or_small": {
+    "n": 119,
+    "avg": 0.52,
+    "med": -3.23,
+    "win": 40.3,
+    "avg_h1": 3.53,
+    "avg_h2": -2.66
+   },
+   "day1_up": {
+    "n": 132,
+    "avg": -1.37,
+    "med": -3.92,
+    "win": 44.7,
+    "avg_h1": 0.47,
+    "avg_h2": -3.26
+   },
+   "day1_down": {
+    "n": 114,
+    "avg": 1.47,
+    "med": -4.61,
+    "win": 36.8,
+    "avg_h1": 0.45,
+    "avg_h2": 2.33
+   },
+   "beat_and_up": {
+    "n": 110,
+    "avg": -0.75,
+    "med": -3.75,
+    "win": 46.4,
+    "avg_h1": 0.39,
+    "avg_h2": -1.89
+   },
+   "all": {
+    "n": 359,
+    "avg": 1.85,
+    "med": -1.77,
+    "win": 46.8,
+    "avg_h1": 2.1,
+    "avg_h2": 1.6
+   }
+  }
+ },
+ "signals": {
+  "status": "collecting: 0 of 60 days logged",
+  "insider_events": 10
+ },
+ "tools": [
+  {
+   "name": "Zacks Rank (analyst estimate changes)",
+   "evidence": "Rank #1 hypothetical portfolio since 1988; schedules for 2018-2024 examined by independent accounting firms",
+   "verdict": "Best-documented paid tool found",
+   "fit": "Same idea we're now logging for free",
+   "url": "https://www.zacks.com/performance_disclosure"
+  },
+  {
+   "name": "Seeking Alpha Quant ratings",
+   "evidence": "University of Kentucky study (2016-2022): Strong Buys had small positive alpha, Strong Sells negative; bigger numbers come from SA's own backtests",
+   "verdict": "Some independent evidence, small edge",
+   "fit": "Second opinion on BUYs",
+   "url": "https://seekingalpha.com/article/4683185-university-of-kentucky-study-finds-seeking-alpha-quant-ratings-beat-the-market-sa-quant"
+  },
+  {
+   "name": "Insider cluster buys (OpenInsider, free)",
+   "evidence": "1986-2016: cluster purchases earned ~3.8% above market in 21 days; newer work says it fades once you only trade amounts that are actually tradable",
+   "verdict": "Promising; now logging",
+   "fit": "Feeds the turnaround watch",
+   "url": "https://journal.tinkoff.ru/media/insider-pdf-002.pdf"
+  },
+  {
+   "name": "Options flow (Unusual Whales etc.)",
+   "evidence": "Options volume predicts returns before unexpected news; widely publicized 'unusual activity' tends to reverse afterwards",
+   "verdict": "Only useful if we see it first; now logging",
+   "fit": "Context only",
+   "url": "https://www.institutionalinvestor.com/article/2bsx1291ksdkihtqnf6yo/portfolio/is-it-worth-following-the-smart-money"
+  },
+  {
+   "name": "Copying top funds' 13F filings (WhaleWisdom, Dataroma)",
+   "evidence": "Studies find top-quartile fund clones beat the S&P; holdings are 45+ days old",
+   "verdict": "Tested: 4 of 5 lagged the S&P",
+   "fit": "Use as an idea list, not a strategy",
+   "url": "https://www.cxoadvisory.com/miscellaneous/form-13f-clone-portfolio-performance/"
+  },
+  {
+   "name": "Congress-trade ETFs (NANC, KRUZ)",
+   "evidence": "NANC beat the S&P since 2023 mostly from big tech (NVDA); KRUZ lagged",
+   "verdict": "Sector tilt, not skill",
+   "fit": "Already shown as context",
+   "url": "https://247wallst.com/investing/2026/03/17/turn-congressional-stock-disclosures-like-pelosis-into-a-30-return-the-easy-way/"
+  },
+  {
+   "name": "AI stock-picking ETF (AIEQ)",
+   "evidence": "Lagged the S&P 500 since its 2017 launch",
+   "verdict": "No edge",
+   "fit": "Skip",
+   "url": "https://www.techbrew.com/stories/2022/01/26/how-the-world-s-first-ai-managed-etf-stacks-up-almost-five-years-later"
+  },
+  {
+   "name": "AI chatbots trading on their own (Alpha Arena)",
+   "evidence": "Most models lost money, traded too much and disagreed with each other",
+   "verdict": "Not ready to trade alone",
+   "fit": "Use AI for research, not for pulling the trigger",
+   "url": "https://www.thinkadvisor.com/amp/2026/05/06/why-ai-bots-arent-ready-to-replace-your-fund-manager/"
+  },
+  {
+   "name": "Copy trading (eToro popular investors)",
+   "evidence": "19% of eToro's popular investors beat the S&P in 2021; a 25M-trade study found copiers drift into riskier, losing trades",
+   "verdict": "Mostly luck + survivorship",
+   "fit": "Skip",
+   "url": "https://bond.edu.au/news/fomo-wrecking-your-portfolio"
+  },
+  {
+   "name": "Day-trading courses / signal groups",
+   "evidence": "Brazil: 97% of people who day traded 300+ days lost money",
+   "verdict": "Avoid",
+   "fit": "Matches our own day-trade tests",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101"
+  },
+  {
+   "name": "Professional stock pickers (active funds)",
+   "evidence": "79% of large-cap funds lagged the S&P 500 in 2025",
+   "verdict": "Index funds win most years",
+   "fit": "Core of the plan",
+   "url": "https://www.spglobal.com/spdji/en/spiva/article/spiva-us-year-end-2025/"
+  }
+ ],
+ "clone13f": {
+  "period": "Feb 2021 - Nov 2026",
+  "rule": "Buy each manager's top 10 (their weights) the day the 13F is public (quarter end + 46 days); hold until the next one. Prices only, no dividends.",
+  "managers": [
+   {
+    "name": "Warren Buffett (Berkshire)",
+    "cagr": 12.6,
+    "spy": 11.3,
+    "beat_pct": 65.0,
+    "ew_cagr": 8.6
+   },
+   {
+    "name": "Terry Smith (Fundsmith)",
+    "cagr": 6.7,
+    "spy": 11.3,
+    "beat_pct": 46.0,
+    "ew_cagr": 8.6
+   },
+   {
+    "name": "Francois Rochon (Giverny)",
+    "cagr": 7.3,
+    "spy": 11.3,
+    "beat_pct": 41.0,
+    "ew_cagr": 8.6
+   },
+   {
+    "name": "Tom Gayner (Markel)",
+    "cagr": 9.2,
+    "spy": 11.3,
+    "beat_pct": 48.0,
+    "ew_cagr": 8.6
+   },
+   {
+    "name": "Sequoia Fund",
+    "cagr": 6.4,
+    "spy": 11.3,
+    "beat_pct": 23.0,
+    "ew_cagr": 8.6
+   }
+  ],
+  "all": {
+   "start": "2021-02-16",
+   "end": "2026-11-27",
+   "periods": 99,
+   "cagr": null,
+   "bench_cagr": null,
+   "beat_pct": 45.0,
+   "avg_edge_per_q": -0.76
+  }
+ },
+ "ict": {
+  "intraday": {
+   "CRT 5-min, index": {
+    "trades": 2200,
+    "win_pct": 38.3,
+    "avg_pct": -0.018,
+    "total_pct": -38.8,
+    "t_stat": -7.53,
+    "first_half": -0.02,
+    "second_half": -0.015
+   },
+   "CRT 5-min, stocks": {
+    "trades": 35413,
+    "win_pct": 36.8,
+    "avg_pct": -0.063,
+    "total_pct": -2214.1,
+    "t_stat": -39.65,
+    "first_half": -0.064,
+    "second_half": -0.061
+   },
+   "CRT hourly, index": {
+    "trades": 290,
+    "win_pct": 41.0,
+    "avg_pct": -0.072,
+    "total_pct": -20.9,
+    "t_stat": -2.08,
+    "first_half": -0.054,
+    "second_half": -0.09
+   },
+   "CRT hourly, stocks": {
+    "trades": 5463,
+    "win_pct": 40.1,
+    "avg_pct": -0.128,
+    "total_pct": -700.6,
+    "t_stat": -6.91,
+    "first_half": -0.095,
+    "second_half": -0.161
+   },
+   "FVG retrace 5-min, index": {
+    "trades": 369,
+    "win_pct": 42.0,
+    "avg_pct": 0.022,
+    "total_pct": 8.2,
+    "t_stat": 1.67,
+    "first_half": -0.006,
+    "second_half": 0.05
+   },
+   "FVG retrace 5-min, stocks": {
+    "trades": 5971,
+    "win_pct": 42.5,
+    "avg_pct": 0.002,
+    "total_pct": 9.9,
+    "t_stat": 0.23,
+    "first_half": -0.028,
+    "second_half": 0.032
+   },
+   "BOS+FVG 5-min, index": {
+    "trades": 254,
+    "win_pct": 44.1,
+    "avg_pct": 0.025,
+    "total_pct": 6.4,
+    "t_stat": 1.65,
+    "first_half": 0.003,
+    "second_half": 0.047
+   },
+   "BOS+FVG 5-min, stocks": {
+    "trades": 4105,
+    "win_pct": 43.8,
+    "avg_pct": 0.017,
+    "total_pct": 71.4,
+    "t_stat": 1.97,
+    "first_half": -0.025,
+    "second_half": 0.059
+   },
+   "BOS+FVG hourly, index": {
+    "trades": 139,
+    "win_pct": 55.4,
+    "avg_pct": 0.191,
+    "total_pct": 26.6,
+    "t_stat": 3.58,
+    "first_half": 0.153,
+    "second_half": 0.229
+   },
+   "BOS+FVG hourly, stocks": {
+    "trades": 1699,
+    "win_pct": 53.6,
+    "avg_pct": 0.547,
+    "total_pct": 930.0,
+    "t_stat": 10.6,
+    "first_half": 0.505,
+    "second_half": 0.59
+   }
+  },
+  "daily_edge": {
+   "FVG daily": {
+    "trades": 2796,
+    "edge_avg": 0.224,
+    "t": 2.79,
+    "halves": [
+     0.335,
+     0.113
+    ],
+    "avg_days": 4.0,
+    "stocks_positive_pct": 69.0
+   },
+   "BOS+FVG daily": {
+    "trades": 1867,
+    "edge_avg": 0.247,
+    "t": 2.45,
+    "halves": [
+     0.346,
+     0.148
+    ],
+    "avg_days": 4.1,
+    "stocks_positive_pct": 65.5
+   }
+  }
+ }
+}

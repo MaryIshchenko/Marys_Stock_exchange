@@ -1,0 +1,20 @@
+{
+ "account": "768785115",
+ "account_name": "MCP",
+ "set_by_mary": "2026-11-30",
+ "budget": 100,
+ "risk_per_trade": 2,
+ "max_cards_per_day": 3,
+ "max_losses_per_day": 2,
+ "max_loss_per_day": 5,
+ "long_only": true,
+ "no_new_entries_after": "15:00",
+ "close_all_by": "15:50",
+ "reward_to_risk": 1.5,
+ "never_use_margin": true,
+ "main_account_read_only": "535232698",
+ "every_order_needs": "Mary's explicit yes in chat for that specific order, after she has seen the review (symbol, side, shares, limit, stop, target, $ at risk)",
+ "history": [
+  "2026-11-30: started at $500 budget / $5 risk; Mary funded $100 to test, budget set to $100, risk $2/trade, daily loss limit $5"
+ ]
+}

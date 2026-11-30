@@ -1,0 +1,43 @@
+{
+ "date": "2026-11-30",
+ "change": "Rank dip candidates by biggest 5-day drop (was lowest RSI2); 10 slots of $1,000 (was 5 x $2,000). Paper only.",
+ "tests_cagr_pct": {
+  "200 biggest S&P, Dec 2022-Nov 2026": {
+   "old": 7.7,
+   "biggest_drop": 28.6,
+   "spy": 15.7,
+   "note": "survivor bias: today's biggest companies"
+  },
+  "97-stock list incl. losers, Sep 2022-Nov 2026": {
+   "old": 1.6,
+   "biggest_drop": 17.0,
+   "drop_10_slots": 20.0,
+   "spy": 16.2,
+   "dd_drop_10_slots": -20.9
+  },
+  "36 stocks, Dec 2016-Nov 2026": {
+   "old": 5.5,
+   "biggest_drop": 11.0,
+   "drop_10_slots": 7.1,
+   "spy": 12.8,
+   "dd_biggest_drop": -62.6,
+   "note": "includes 2020 crash"
+  },
+  "desk's 45-stock list, Dec 2022-Nov 2026": {
+   "old": 35.4,
+   "biggest_drop": 44.4,
+   "drop_10_slots": 30.2,
+   "spy": 15.7,
+   "note": "list picked in Nov 2026 from stocks that already did well: inflated"
+  }
+ },
+ "rejected": {
+  "idle money in SPY": "no help",
+  "only when SPY above 200-day": "mixed, often worse",
+  "stock above 200-day": "failed second half",
+  "exit RSI2>70": "flipped between halves",
+  "exit first up close": "worse",
+  "8% stop": "no real change"
+ },
+ "verdict": "Better than the old rule in every universe and both halves; vs the S&P 500 it is roughly a tie on fair lists. Keep paper testing."
+}
