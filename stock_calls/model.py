@@ -56,7 +56,7 @@ LABELS = {
 @dataclass
 class Call:
     symbol: str
-    call: str                 # BUY / HOLD / SELL (owned) / AVOID (not owned)
+    call: str                 # owned: BUY / HOLD / SELL; not owned: BUY / WATCH / AVOID
     owned: bool
     groups: list
     price: float
@@ -188,7 +188,7 @@ def score(
         elif combo < -CALL_THRESHOLD:
             call = "SELL" if is_owned else "AVOID"
         else:
-            call = "HOLD"
+            call = "HOLD" if is_owned else "WATCH"  # "hold" only makes sense for a stock you own
 
         # A factor's wording follows the sign of its z-score; whether it is a pro or a
         # con follows the sign of its contribution (e.g. high RSI -> "overbought" -> con).
@@ -214,7 +214,7 @@ def score(
             ratings_bhs=[int(f.get("nb") or 0), int(f.get("nh") or 0), int(f.get("ns") or 0)] if f.get("n_analysts") else [],
             ratings_updated=(f.get("rupd") or None),
         ))
-    order = {"SELL": 0, "BUY": 1, "AVOID": 2, "HOLD": 3}
+    order = {"SELL": 0, "BUY": 1, "AVOID": 2, "HOLD": 3, "WATCH": 4}
     return sorted(calls, key=lambda c: (order[c.call], -abs((c.score_month + c.score_year) / 2)))
 
 
@@ -251,6 +251,8 @@ def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestam
             txt += f" (earnings {earnings}: big move possible either way)"
     elif call == "AVOID":
         txt = f"Don't buy; re-check {review}"
+    elif call == "WATCH":
+        txt = f"Not compelling yet; watching. Re-check {review}"
     else:
         txt = f"No action; re-check {review}"
     return h, txt, review, stop
