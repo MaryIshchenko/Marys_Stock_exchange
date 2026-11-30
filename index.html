@@ -247,7 +247,7 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <div class="cf" id="hTop"></div>
     <div id="hList"><div class="empty">The morning run fills this in.</div></div>
     <details class="explain" style="margin-top:12px"><summary>How the numbers are estimated</summary><div class="exp">
-      <p><b>Sell zone:</b> where the price would be after a typical good month for that stock (one normal month of movement up). Roughly a 1-in-6 chance of getting there within a month.</p>
+      <p><b>1-month sell zone:</b> where the price would be after a typical good month for that stock, measured <i>from today's price</i>. Roughly a 1-in-6 chance of getting there within a month. Under it you see what that price means versus what you paid: if it's still red, selling there locks in a loss, so the plan says hold instead.</p>
       <p><b>Rethink below:</b> a drop bigger than that stock's normal ups and downs (1.5 months of normal movement down). Not an automatic sell: a moment to ask whether the reason you bought still holds.</p>
       <p><b>Analyst target:</b> average 12-month price target from Robinhood's analyst consensus. Analysts are often too optimistic, so treat it as the hopeful case.</p>
       <p><b>Plan:</b> from the model's weekly call. "Trade" holdings were bought for a 1-4 week move.</p></div></details>
@@ -1034,14 +1034,14 @@ function renderHold(){
     <div class="panel"><div class="k">Action now</div><div class="v">${sells}</div><div class="s">${sells === 1 ? 'stock flagged' : 'stocks flagged'} to sell</div></div>`;
   const badge = k => ({sell:'<span class="cl SELL">SELL</span>', profit:'<span class="cl SELL">TAKE PROFIT</span>', trade:'<span class="tag2">TRADE</span>', hold:'<span class="cl HOLD">HOLD</span>'}[k] || '');
   const p2 = v => v >= 100 ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : v >= 1 ? v.toFixed(2) : v.toFixed(3);
-  $('hList').innerHTML = `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th class="n">Paid → now</th><th class="n">Gain / loss</th><th>Plan</th><th class="n">Sell zone</th><th class="n">Rethink below</th><th class="n">Analyst target</th></tr></thead><tbody>${
+  $('hList').innerHTML = `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th class="n">Paid → now</th><th class="n">Gain / loss</th><th>Plan</th><th class="n">1-month sell zone</th><th class="n">Rethink below</th><th class="n">12-month analyst target</th></tr></thead><tbody>${
     it.map(x => `<tr><td><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button> ${badge(x.kind)}<br><span class="meta">${x.shares} sh · $${Math.round(x.value).toLocaleString()}</span></td>
       <td class="n">$${p2(x.cost)} → <b>$${p2(x.px)}</b></td>
       <td class="n">${usd(x.pnl)}${typeof x.pnl_pct === 'number' ? `<br><span class="meta">${x.pnl_pct > 0 ? '+' : ''}${x.pnl_pct}%</span>` : ''}</td>
-      <td style="white-space:normal;min-width:16ch">${esc(x.when)}</td>
-      <td class="n"><span class="pos">$${p2(x.zone)}</span><br><span class="meta">+${x.zone_pct}%</span></td>
+      <td style="white-space:normal;min-width:26ch">${esc(x.when)}</td>
+      <td class="n"><b>$${p2(x.zone)}</b><br><span class="meta">+${x.zone_pct}% from today</span>${typeof x.zone_vs_cost === 'number' ? `<br><span class="${x.zone_vs_cost >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${x.zone_vs_cost >= 0 ? '+' : ''}${x.zone_vs_cost}% vs paid</span>` : ''}</td>
       <td class="n"><span class="neg">$${p2(x.rethink)}</span></td>
-      <td class="n">${x.target ? `$${p2(x.target)}<br><span class="meta">${x.target_pct > 0 ? '+' : ''}${x.target_pct}%${x.target_pct > 150 ? ' · very hopeful' : ''}</span>` : '–'}</td></tr>`).join('')
+      <td class="n">${x.target ? `$${p2(x.target)}<br><span class="meta">${x.target_pct > 0 ? '+' : ''}${x.target_pct}% from today${x.target_pct > 150 ? '<br>very hopeful' : ''}</span>${x.cost ? `<br><span class="meta" style="font-size:12px">${((x.target / x.cost - 1) * 100) >= 0 ? '+' : ''}${Math.round((x.target / x.cost - 1) * 100)}% vs paid</span>` : ''}` : '–'}</td></tr>`).join('')
   }</tbody></table></div>`;
 }
 

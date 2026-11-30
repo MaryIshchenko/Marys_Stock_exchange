@@ -48,14 +48,20 @@ def plan(positions, px_hist, ratings, calls, today, quotes=None):
         elif tgt and px >= tgt:
             when = "At or above the analyst target: consider taking some profit"; kind = "profit"
         else:
-            rv = call.get("r")
-            when = "Hold. Re-check " + (date.fromisoformat(rv).strftime('%b %-d') if rv else 'Friday') + "; sell some if it reaches the sell zone"; kind = "hold"
+            rv = call.get("r"); rc = date.fromisoformat(rv).strftime('%b %-d') if rv else 'Friday'
+            if cost and zone < cost:
+                when = f"Hold. Still below what you paid: getting back to ${cost:,.2f} needs {(cost/px-1)*100:+.0f}%. Re-check {rc}"
+            else:
+                when = f"Hold. Re-check {rc}; consider selling some in the sell zone (that would lock in a gain)"
+            kind = "hold"
         rows.append(dict(s=s, shares=round(q, 4), cost=round(cost, 2), px=round(px, 2),
                          value=round(q * px, 2), pnl=round(q * (px - cost), 2),
                          pnl_pct=round((px / cost - 1) * 100, 1) if cost else None,
                          call=cc, zone=zone, zone_pct=round(sm * 100, 1), rethink=low,
                          target=round(tgt, 2) if tgt else None,
                          target_pct=round((tgt / px - 1) * 100, 1) if tgt else None,
+                         zone_vs_cost=round((zone / cost - 1) * 100, 1) if cost else None,
+                         breakeven_pct=round((cost / px - 1) * 100, 1) if cost else None,
                          when=when, kind=kind))
     rows.sort(key=lambda x: -x["value"])
     return {"date": today, "account": "main (read-only)", "items": rows,
