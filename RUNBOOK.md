@@ -104,7 +104,7 @@ The universe is built fresh each day. Use read-only tools only.
     - **Publish the chart data** to the dashboard artifact (slug above):
       1. Call `get_artifact` for the live `version`.
       2. Call `list_files`.
-      3. Call `publish_files` with `files=[{"as": "charts.json", "path": "<abs path to charts.json>"}]`, `mode="patch"` and `base_version` = that version.
+      3. Call `publish_files` with `files=[{"as": "charts.json", "path": "<abs path to charts.json>"}, {"as": "details.json", "path": "<abs path to details.json written by calls.py>"}]`, `mode="patch"` and `base_version` = that version. `details.json` holds the real numbers and sources the "Why" column shows.
 
       Never send `index.html`.
 13. **News check.** For every **owned SELL** and the **top 3 BUYs**, run one WebSearch each. If there's company-specific news from the last 2 weeks, add one line to the final message: `News: ...`.

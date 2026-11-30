@@ -117,6 +117,18 @@ def main() -> None:
     Path(a.out).write_text(json.dumps(result, indent=1))
     doc = {"date": result["date"], "as_of": as_of, "spy": spy, "v": 2, "calls": [compact(c) for c in calls]}
     Path(a.out).with_name(Path(a.out).stem + "_doc.json").write_text(json.dumps(doc, separators=(",", ":")))
+    # Display-only details (real numbers + sources), published as an artifact file next to charts.json
+    import numpy as np
+    med = lambda k: (round(float(np.nanmedian([c[k] for c in calls if c.get(k) is not None])), 1)
+                     if any(c.get(k) is not None for c in calls) else None)
+    bs = [c["ratings_bhs"][0] / sum(c["ratings_bhs"]) * 100 for c in calls if c["ratings_bhs"] and sum(c["ratings_bhs"]) >= 5]
+    details = {"date": result["date"], "as_of": as_of,
+               "med": {"m12": med("mom_12_1_pct"), "tr": med("trend_pct"), "pe": med("pe"),
+                       "u": med("analyst_upside_pct"), "bs": round(float(np.median(bs)), 0) if bs else None, "rsi": med("rsi")},
+               "d": {c["symbol"]: {k: v for k, v in {"m12": c["mom_12_1_pct"], "tr": c["trend_pct"], "rsi": c["rsi"], "pe": c["pe"],
+                                                     "r": c["ratings_bhs"], "ud": c["ratings_updated"], "n": c["n_analysts"]}.items()
+                                   if v not in (None, [], "")} for c in calls}}
+    Path(a.out).with_name("details.json").write_text(json.dumps(details, separators=(",", ":")))
     print(result["summary"])
     if missing:
         print("no price history for:", ", ".join(missing))

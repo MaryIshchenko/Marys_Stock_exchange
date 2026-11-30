@@ -81,6 +81,11 @@ class Call:
     plan: str | None = None         # plain-language timing: hold how long / sell when
     review_by: str | None = None
     stop_pct: float | None = None   # suggested stop-loss distance for BUYs
+    # Raw inputs, so the dashboard can show real numbers and sources instead of "vs peers"
+    mom_12_1_pct: float | None = None
+    trend_pct: float | None = None
+    ratings_bhs: list = field(default_factory=list)   # [buy, hold, sell] analyst counts
+    ratings_updated: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -156,6 +161,8 @@ def score(
         feat.loc[t, "target"] = tgt if n >= MIN_ANALYSTS else np.nan
         feat.loc[t, "upside"] = (tgt / feat.loc[t, "price"] - 1) if (tgt and n >= MIN_ANALYSTS) else np.nan
         feat.loc[t, "buy_share"] = nb / n if n >= MIN_ANALYSTS else np.nan
+        feat.loc[t, "nb"], feat.loc[t, "nh"], feat.loc[t, "ns"] = nb, nh, ns
+        feat.loc[t, "rupd"] = str(upd)[:10] if (upd and n) else ""
 
     z = pd.DataFrame({c: _z(feat[c]) for c in ["rsi", "mom_1m", "mom_12_1", "trend", "value", "upside", "buy_share"]})
     z = z.fillna(0.0)  # missing factor = neutral
@@ -202,6 +209,10 @@ def score(
             earnings_soon=earnings_dates.get(t), reasons_for=pros, reasons_against=cons,
             p_week_base=round(p_base["week"], 3), p_month_base=round(p_base["month"], 3), p_year_base=round(p_base["year"], 3),
             themes=list(tl.get("themes", [])), horizon=h_star, plan=plan_txt, review_by=review, stop_pct=stop,
+            mom_12_1_pct=_r(f.get("mom_12_1") * 100 if pd.notna(f.get("mom_12_1")) else None, 1),
+            trend_pct=_r(f.get("trend") * 100 if pd.notna(f.get("trend")) else None, 1),
+            ratings_bhs=[int(f.get("nb") or 0), int(f.get("nh") or 0), int(f.get("ns") or 0)] if f.get("n_analysts") else [],
+            ratings_updated=(f.get("rupd") or None),
         ))
     order = {"SELL": 0, "BUY": 1, "AVOID": 2, "HOLD": 3}
     return sorted(calls, key=lambda c: (order[c.call], -abs((c.score_month + c.score_year) / 2)))
