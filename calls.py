@@ -46,7 +46,11 @@ def _fund(ex: dict) -> dict:
     return {"roe": pct(ex.get("roe")), "opm": pct(ex.get("opm")), "debt": pct(ex.get("debt")),
             "revg": pct(ex.get("revg")), "epsg": pct(ex.get("epsg")),
             "fcfy": round(100 / pf, 1) if pf and pf > 0 else None, "beta": ex.get("beta"),
-            "inst": pct(ex.get("inst")), "pcr": round(put / call, 2) if put and call else None}
+            "inst": pct(ex.get("inst")), "pcr": round(put / call, 2) if put and call else None,
+            "fpe": ex.get("fpe"), "peg": ex.get("peg"), "divy": pct(ex.get("divy")), "ins": pct(ex.get("insider")),
+            "sec": ex.get("sector"), "pol": ex.get("pol"),
+            "eps": [ex["eps_est"], ex["eps_act"], ex["eps_date"]] if "eps_act" in ex else None,
+            "surp": pct(ex.get("surp"))}
 
 
 def compact(c: dict) -> dict:
@@ -142,7 +146,7 @@ def main() -> None:
                                                      "r": c["ratings_bhs"], "ud": c["ratings_updated"], "n": c["n_analysts"],
                                                      **_fund(extra.get(c["symbol"]) or {})}.items()
                                    if v not in (None, [], "")} for c in calls}}
-    fk = ["roe", "opm", "debt", "revg", "epsg", "fcfy"]
+    fk = ["roe", "opm", "debt", "revg", "epsg", "fcfy", "fpe", "surp", "divy"]
     for k in fk:
         vals = [v[k] for v in details["d"].values() if k in v]
         details["med"][k] = round(float(np.median(vals)), 1) if vals else None
