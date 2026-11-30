@@ -653,5 +653,33 @@
     "stocks_positive_pct": 65.5
    }
   }
+ },
+ "orb15_tiktok": {
+  "date": "2026-11-30",
+  "rules": "first two 15-min candles = range; buy on 15-min close above range high (10:00-15:00); stop range low; target 1.0-2.0R; else sell 15:55; long only; 0.10% costs",
+  "data": "Sep 3 - Nov 27 2026, 60 days, 47 symbols, 5-min bars",
+  "R1.3": {
+   "trades": 1238,
+   "win_pct": 40.6,
+   "hit_target_pct": 5.5,
+   "hit_stop_pct": 12.4,
+   "avg_pct": -0.172,
+   "t": -4.47
+  },
+  "halves": {
+   "first": -0.152,
+   "second": -0.191
+  },
+  "SPY": {
+   "trades": 33,
+   "win_pct": 33.3,
+   "avg_pct": -0.132
+  },
+  "QQQ": {
+   "trades": 31,
+   "win_pct": 51.6,
+   "avg_pct": -0.085
+  },
+  "verdict": "fails: loses in both halves, at every target size; not added as a card"
  }
 }
