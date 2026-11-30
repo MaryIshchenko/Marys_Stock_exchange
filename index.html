@@ -633,7 +633,14 @@ function renderDT(){
       <td class="n" data-l="${x.status === 'open' ? 'Now' : 'Sold'}">$${num(x.exit ?? x.last ?? x.entry,2)}<br><span class="tag2">${esc(x.status === 'open' ? 'open' : x.status + ' ' + (x.exit_at||''))}</span></td>
       <td class="n" data-l="P&amp;L"><b class="${(x.pnl||0) >= 0 ? 'pos' : 'neg'}">${money(x.pnl||0)}</b></td></tr>`).join('');
     const sig = (today.signals||[]).filter(x => !(today.trades||[]).some(t => t.s === x.s)).slice(0, 12);
-    $('dtToday').innerHTML = `<h3 class="sub">Today (${esc(today.date)}, updated ${esc(today.updated||'')}${today.final ? ', final' : ''})</h3>
+    const cards = (today.cards||[]).filter(c => c.shares >= 1);
+    const cardHtml = cards.length ? `<h3 class="sub">Trade cards for your $500 account (you decide)</h3><div class="tlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${cards.map(c => `<article class="tcard" style="border-left-color:var(--blue,#2563eb)">
+      <h3><span class="tag">CARD ${c.n}</span> <button class="symbtn" style="font-size:19px" data-chart="${esc(c.s)}">${esc(c.s)}</button> <span class="tag2">${esc(c.at)}</span></h3>
+      <div><b>BUY ${c.shares} at $${num(c.limit,2)}</b> (costs $${num(c.cost_usd,0)})</div>
+      <div>Stop <b class="neg">$${num(c.stop,2)}</b> (risk $${num(c.risk_usd,2)}) &middot; Target <b class="pos">$${num(c.target,2)}</b> (gain $${num(c.reward_usd,2)})</div>
+      <div class="meta">${esc(c.why)}</div>
+      <div class="cplan">To trade it: tell Claude <b>"buy ${c.n}"</b>. You see the exact order before anything is placed.</div></article>`).join('')}</div>` : (today.cards_blocked ? `<p class="meta">No more cards today: ${esc(today.cards_blocked)}.</p>` : '');
+    $('dtToday').innerHTML = cardHtml + `<h3 class="sub">Today (${esc(today.date)}, updated ${esc(today.updated||'')}${today.final ? ', final' : ''})</h3>
       <div style="font-size:18px"><b class="${pnl >= 0 ? 'pos' : 'neg'}">${money(pnl)}</b> of the $${tgt} goal</div>${bar}
       ${rows ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Stock</th><th>Setup</th><th class="n">Bought</th><th class="n">Stop</th><th class="n">Now / sold</th><th class="n">P&amp;L</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No setups have fired yet today.</div>'}
       ${sig.length ? `<p class="meta">Other signals today (not taken: limit of ${today.max_trades||5} trades or 1 per stock): ${sig.map(x => esc(x.s) + ' (' + esc(SETUP_NAME[x.setup]||x.setup) + ')').join(', ')}.</p>` : ''}`;

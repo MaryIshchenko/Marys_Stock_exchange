@@ -22,6 +22,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from stock_calls.cards import make_card, allowed
+
 from stock_calls.intraday import COST, load_bars
 
 SIZE = 1000.0       # paper dollars per trade
@@ -84,6 +86,7 @@ def main():
     ap.add_argument("--now", required=True)
     ap.add_argument("--backtest", default="data/intraday_backtest.json")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--live", help="json list of today's real trades from live/<date> (for the daily loss limits)")
     a = ap.parse_args()
     now = pd.Timestamp(a.now).tz_localize("America/New_York") if pd.Timestamp(a.now).tzinfo is None else pd.Timestamp(a.now)
     today = now.date()
@@ -98,6 +101,9 @@ def main():
     state = json.loads(Path(a.state).read_text()) if a.state and Path(a.state).exists() else {}
     trades = state.get("trades", [])
     taken = {x["s"] for x in trades}  # one paper trade per stock per day
+    cards = state.get("cards", [])
+    live = json.loads(Path(a.live).read_text()) if a.live and Path(a.live).exists() else []
+    blocked = ""
     spy = bars.get("SPY")
     rec = lambda k: {lab: [bt[lab]["setups"][k]["win_pct"], bt[lab]["setups"][k]["avg_pct"], bt[lab]["setups"][k]["trades"]]
                      for lab in ("5min", "hour") if k in bt[lab]["setups"]}
@@ -120,6 +126,14 @@ def main():
             trades.append({"s": s, "setup": x["setup"], "signal_at": x["at"], "entry_at": now.strftime("%H:%M"), "entry": round(px, 2),
                            "stop": x["stop"], "shares": round(SIZE / px, 4), "status": "open"})
             taken.add(s)
+            ok, why_not = allowed(cards, live, now.strftime("%H:%M"))
+            if ok:
+                c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"))
+                if c["shares"] < 1:
+                    c["n"] = 0
+                cards.append(c)
+            elif not blocked:
+                blocked = why_not
     # 2) mark to market, stops, close at 4pm
     final = now.time() >= t("16:00")
     for tr in trades:
@@ -140,7 +154,7 @@ def main():
         px_out = tr.get("exit", tr.get("last", tr["entry"]))
         tr["pnl"] = round(SIZE * (px_out / tr["entry"] - 1) - SIZE * COST, 2)
     day_pnl = round(sum(x.get("pnl", 0) for x in trades), 2)
-    doc = {"date": str(today), "updated": now.strftime("%H:%M"), "final": final, "size": SIZE, "target": TARGET,
+    doc = {"date": str(today), "updated": now.strftime("%H:%M"), "final": final, "cards": cards, "cards_blocked": blocked, "size": SIZE, "target": TARGET,
            "max_trades": MAX_TRADES, "trades": trades, "signals": signals[:25], "pnl": day_pnl,
            "verdict": bt.get("verdict")}
     Path(a.out).write_text(json.dumps(doc, indent=1))
