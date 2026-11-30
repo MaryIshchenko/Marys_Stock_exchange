@@ -178,6 +178,7 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
 
   <nav class="nav" role="tablist" aria-label="Sections">
     <button role="tab" data-go="cash">Cash flow</button>
+    <button role="tab" data-go="mine">My stocks</button>
     <button role="tab" data-go="day">Day trades</button>
     <button role="tab" data-go="swing">Swing</button>
     <button role="tab" data-go="ideas">Ideas</button>
@@ -237,6 +238,19 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <div id="swBt"></div>
     <div id="swPlan"><div class="empty">The first plan comes with tomorrow's 8am report.</div></div>
     <div id="swPos"></div>
+  </section>
+
+
+  <section data-page="mine">
+    <h2>My stocks <span class="tag">MAIN ACCOUNT · READ-ONLY</span></h2>
+    <p class="page-intro">What you own now, with an estimated sell plan for each. These are estimates, not predictions. Nothing here is ever sold automatically.</p>
+    <div class="cf" id="hTop"></div>
+    <div id="hList"><div class="empty">The morning run fills this in.</div></div>
+    <details class="explain" style="margin-top:12px"><summary>How the numbers are estimated</summary><div class="exp">
+      <p><b>Sell zone:</b> where the price would be after a typical good month for that stock (one normal month of movement up). Roughly a 1-in-6 chance of getting there within a month.</p>
+      <p><b>Rethink below:</b> a drop bigger than that stock's normal ups and downs (1.5 months of normal movement down). Not an automatic sell: a moment to ask whether the reason you bought still holds.</p>
+      <p><b>Analyst target:</b> average 12-month price target from Robinhood's analyst consensus. Analysts are often too optimistic, so treat it as the hopeful case.</p>
+      <p><b>Plan:</b> from the model's weekly call. "Trade" holdings were bought for a 1-4 week move.</p></div></details>
   </section>
 
   <section data-page="day">
@@ -947,7 +961,7 @@ document.addEventListener('keydown', e => {
 renderCalls();
 
 // ---------- pages ----------
-const PAGES = ['cash','day','swing','ideas','lab','pairs','report'];
+const PAGES = ['cash','mine','day','swing','ideas','lab','pairs','report'];
 function go(pg, jump){
   if(!PAGES.includes(pg)) pg = 'cash';
   document.querySelectorAll('[data-page]').forEach(el => el.hidden = el.dataset.page !== pg);
@@ -1006,6 +1020,31 @@ function renderCash(){
   }</tbody></table></div>` : '<div class="empty">No real trades yet.</div>';
 }
 
+
+// ---------- my stocks ----------
+let holdDoc = null;
+function renderHold(){
+  const d = holdDoc; if(!d || !$('hList')) return;
+  const it = d.items || [];
+  const val = it.reduce((a,x) => a + x.value, 0), pnl = it.reduce((a,x) => a + x.pnl, 0);
+  const sells = it.filter(x => x.kind === 'sell' || x.kind === 'profit').length;
+  $('hTop').innerHTML = `
+    <div class="panel"><div class="k">Value</div><div class="v">$${Math.round(val).toLocaleString()}</div><div class="s">${it.length} stocks · as of ${esc(d.date)}</div></div>
+    <div class="panel"><div class="k">Gain / loss</div><div class="v">${usd(pnl)}</div><div class="s">vs what you paid · not sold, so not cash yet</div></div>
+    <div class="panel"><div class="k">Action now</div><div class="v">${sells}</div><div class="s">${sells === 1 ? 'stock flagged' : 'stocks flagged'} to sell</div></div>`;
+  const badge = k => ({sell:'<span class="cl SELL">SELL</span>', profit:'<span class="cl SELL">TAKE PROFIT</span>', trade:'<span class="tag2">TRADE</span>', hold:'<span class="cl HOLD">HOLD</span>'}[k] || '');
+  const p2 = v => v >= 100 ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : v >= 1 ? v.toFixed(2) : v.toFixed(3);
+  $('hList').innerHTML = `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th class="n">Paid → now</th><th class="n">Gain / loss</th><th>Plan</th><th class="n">Sell zone</th><th class="n">Rethink below</th><th class="n">Analyst target</th></tr></thead><tbody>${
+    it.map(x => `<tr><td><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button> ${badge(x.kind)}<br><span class="meta">${x.shares} sh · $${Math.round(x.value).toLocaleString()}</span></td>
+      <td class="n">$${p2(x.cost)} → <b>$${p2(x.px)}</b></td>
+      <td class="n">${usd(x.pnl)}${typeof x.pnl_pct === 'number' ? `<br><span class="meta">${x.pnl_pct > 0 ? '+' : ''}${x.pnl_pct}%</span>` : ''}</td>
+      <td style="white-space:normal;min-width:16ch">${esc(x.when)}</td>
+      <td class="n"><span class="pos">$${p2(x.zone)}</span><br><span class="meta">+${x.zone_pct}%</span></td>
+      <td class="n"><span class="neg">$${p2(x.rethink)}</span></td>
+      <td class="n">${x.target ? `$${p2(x.target)}<br><span class="meta">${x.target_pct > 0 ? '+' : ''}${x.target_pct}%${x.target_pct > 150 ? ' · very hopeful' : ''}</span>` : '–'}</td></tr>`).join('')
+  }</tbody></table></div>`;
+}
+
 render();
 (typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(d => {
   db = d;
@@ -1034,6 +1073,7 @@ render();
   }, fail);
   db.doc('lab/latest').onSnapshot(s => { labDoc = s.exists ? s.data() : null; renderLab(); }, fail);
   db.doc('research/latest').onSnapshot(s => { resDoc = s.exists ? s.data() : null; renderResearch(); }, fail);
+  db.doc('holdings/latest').onSnapshot(s => { holdDoc = s.exists ? s.data() : null; renderHold(); }, fail);
   db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); renderCash(); }, fail);
   db.collection('live').orderBy('date', 'desc').limit(60).onSnapshot(snap => { liveDays = snap.docs.map(d => d.data()); renderCash(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);

@@ -169,6 +169,10 @@ Signals, not advice. You decide every trade.
 - If `run.json.changes` is empty, the whole final message is: `No changes.`
 - Otherwise, list only the changes, one line each, with the dashboard link. Lead with the most urgent change (CLOSE first).
 
+## My stocks sell plan (daily run only)
+
+Read-only. `get_equity_positions` for the main account (535232698) -> `pos_main.json`; `get_equity_quotes` for those symbols -> `{SYM: last price}` in `quotes_main.json`; `get_equity_historicals` for those symbols, `interval` day, `start_time` one year ago, `end_time` tomorrow's date; `get_equity_analyst_ratings` for those symbols -> `ratings_main.json`. Run `python3 -m stock_calls.sellplan pos_main.json <historicals file> ratings_main.json <today's calls doc json> <today> holdings_doc.json quotes_main.json` and `set` `holdings/latest` to the result. Symbols bought as short trades are listed in `TRADES` in `stock_calls/sellplan.py` (with their buy date). In the email's YOUR STOCKS block, list only holdings whose plan says sell / take profit, or that are within 3% of their sell zone or below their rethink level.
+
 ## Live prices (every run, daily and intraday)
 
 1. Take the symbols from the latest `calls/<date>` document (`calls[].s`), plus `SPY`.
