@@ -130,6 +130,14 @@ Signals, not advice. You decide every trade.
 - If `run.json.changes` is empty, the whole final message is: `No changes.`
 - Otherwise, list only the changes, one line each, with the dashboard link. Lead with the most urgent change (CLOSE first).
 
+## Live prices (every run, daily and intraday)
+
+1. Take the symbols from the latest `calls/<date>` document (`calls[].s`), plus `SPY`.
+2. Run one `preview_scan` with filter `{"expression":"symbol","predicate":"PREDICATE_ANY_OF","values":<symbols>}` and column `% Change`. Each result row has `Last` and `% Change`, where `% Change` is a fraction: 0.0213 means +2.13%.
+3. `set` `prices/latest` = `{"at": now ISO, "q": {SYM: [Last, round(%Change*100, 2)]}}`.
+
+The dashboard shows the price, today's move, and the change since the call. Symbols the scanner doesn't know (PBR.A, TTE) fall back to the call's price.
+
 ## Intraday radar alerts
 
 In an intraday run, if oil news is dramatic (Brent moves more than 4% since the last close, a major attack, or a deal announcement), say so in the final message. Name the radar theme and the affected stocks Mary owns or has open ideas in. Don't rewrite the radar document intraday; the next morning run does that.
