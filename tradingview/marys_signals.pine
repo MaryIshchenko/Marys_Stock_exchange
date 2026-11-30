@@ -1,0 +1,93 @@
+//@version=6
+// Mary's Stock Exchange - chart signals (DAILY charts)
+// Only rules that survived our backtests (2021-2026, 87 large US stocks, after costs):
+//   1) FVG BUY  - price comes back into a bullish fair value gap. Long only.
+//                 +0.22% per trade beyond the market and the stock's own trend, ~4 days held,
+//                 positive in both halves of the test, but the edge shrank in the second half.
+//   2) DIP BUY  - the swing desk rule: 2-day RSI under 10 (sharp short dip). Exit when the close
+//                 gets back above the 5-day average or after 5 days.
+// Tested and dropped: CRT (candle range theory), short trades, everything on 5-minute charts.
+// Signals print only on CLOSED bars, so arrows never move or disappear later (no repainting).
+// Research aid, not financial advice. Nothing here is 100% - expect plenty of losing trades.
+indicator("Mary's Stock Exchange signals", overlay = true, max_boxes_count = 100, max_lines_count = 200, max_labels_count = 200)
+
+// ---------- inputs ----------
+showFvg   = input.bool(true, "Show FVG BUY signals")
+showDip   = input.bool(true, "Show DIP BUY / SELL signals")
+gapMinAtr = input.float(0.25, "Minimum gap size (x ATR 14)", minval = 0.0, step = 0.05)
+waitBars  = input.int(5, "Bars to wait for price to return to the gap", minval = 1)
+rr        = input.float(2.0, "Target = risk x", minval = 0.5, step = 0.5)
+useBos    = input.bool(false, "Only gaps that also broke the last swing high (BOS)")
+swingLen  = input.int(3, "Swing length for BOS", minval = 1)
+dipLevel  = input.float(10.0, "DIP BUY: 2-day RSI below", minval = 1.0)
+
+// ---------- shared ----------
+atr = ta.atr(14)
+confirmed = barstate.isconfirmed
+
+// ---------- BOS: last confirmed swing high (known only swingLen bars after the pivot) ----------
+ph = ta.pivothigh(high, swingLen, swingLen)
+var float lastSwingHigh = na
+if not na(ph)
+    lastSwingHigh := ph
+bosOk = not useBos or (not na(lastSwingHigh[1]) and (close > lastSwingHigh[1] or close[1] > lastSwingHigh[2]))
+
+// ---------- FVG BUY ----------
+var float gapTop = na
+var float gapBottom = na
+var int gapBar = na
+var box gapBox = na
+
+bullGap = low > high[2] and (low - high[2]) >= gapMinAtr * atr and bosOk
+if showFvg and confirmed and bullGap
+    gapTop := high[2]
+    gapBottom := low[2]
+    gapBar := bar_index
+    gapBox := box.new(bar_index - 2, gapTop, bar_index + waitBars, gapBottom, border_color = color.new(color.teal, 40), bgcolor = color.new(color.teal, 85))
+
+fvgBuy = false
+if showFvg and confirmed and not na(gapBar) and bar_index > gapBar
+    if bar_index - gapBar > waitBars
+        gapBar := na
+    else if low <= gapTop
+        fvgBuy := true
+        risk = gapTop - gapBottom
+        target = gapTop + rr * risk
+        line.new(bar_index, gapTop, bar_index + 10, gapTop, color = color.gray, style = line.style_dotted)
+        line.new(bar_index, gapBottom, bar_index + 10, gapBottom, color = color.red, width = 2)
+        line.new(bar_index, target, bar_index + 10, target, color = color.green, width = 2)
+        label.new(bar_index, low, "FVG BUY\nentry " + str.tostring(gapTop, format.mintick) + "\nstop " + str.tostring(gapBottom, format.mintick) + "\ntarget " + str.tostring(target, format.mintick), style = label.style_label_up, color = color.teal, textcolor = color.white, size = size.small)
+        gapBar := na
+
+// ---------- DIP BUY / SELL (swing desk) ----------
+r2 = ta.rsi(close, 2)
+ma5 = ta.sma(close, 5)
+drop5 = (close / close[5] - 1) * 100
+var bool inDip = false
+var int dipBar = na
+dipBuy = false
+dipSell = false
+if showDip and confirmed
+    if not inDip and r2 < dipLevel and close > 5
+        dipBuy := true
+        inDip := true
+        dipBar := bar_index
+    else if inDip and bar_index > dipBar and (close > ma5 or bar_index - dipBar >= 5)
+        dipSell := true
+        inDip := false
+
+plotshape(dipBuy, "DIP BUY", shape.triangleup, location.belowbar, color.new(color.blue, 0), text = "DIP\nBUY", textcolor = color.blue, size = size.small)
+plotshape(dipSell, "DIP SELL", shape.triangledown, location.abovebar, color.new(color.orange, 0), text = "SELL", textcolor = color.orange, size = size.small)
+
+// ---------- alerts (TradingView: Alerts > Create alert > this indicator) ----------
+alertcondition(fvgBuy, "FVG BUY", "{{ticker}}: price is back in a bullish fair value gap (daily). Check stop/target on the chart.")
+alertcondition(dipBuy, "DIP BUY", "{{ticker}}: 2-day RSI under 10, swing-desk dip. Buy-next-open setup.")
+alertcondition(dipSell, "DIP SELL", "{{ticker}}: swing-desk exit (close above 5-day average or 5 days held).")
+
+// ---------- info box ----------
+var table info = table.new(position.top_right, 1, 4, bgcolor = color.new(color.black, 20), border_width = 1)
+if barstate.islast
+    table.cell(info, 0, 0, "Mary's signals", text_color = color.white, text_size = size.small)
+    table.cell(info, 0, 1, timeframe.isdaily ? "Daily chart: tested setting" : "NOT a daily chart: signals untested here", text_color = timeframe.isdaily ? color.lime : color.red, text_size = size.tiny)
+    table.cell(info, 0, 2, "FVG BUY: ~4-day trades, small edge in 2021-26", text_color = color.white, text_size = size.tiny)
+    table.cell(info, 0, 3, "2-day RSI " + str.tostring(r2, "#.0") + " | 5-day " + str.tostring(drop5, "#.0") + "%", text_color = color.white, text_size = size.tiny)
