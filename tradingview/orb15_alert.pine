@@ -1,0 +1,54 @@
+//@version=6
+// Mary's Stock Exchange - 15-minute Opening Range Breakout (long only) with alerts.
+// Use on a 15-minute chart of a US stock or ETF (regular hours).
+// Range = high/low of the first two 15-min candles (9:30-10:00 New York).
+// BUY alert = the first 15-min candle between 10:00 and 15:00 that CLOSES above the range high.
+// Stop = range low (or a max-% stop if the range is too wide). Target = entry + R x risk.
+// Backtest (Sep-Nov 2026, 47 stocks): this setup LOST money on average (41% wins). Paper/tiny size only.
+indicator("MSE ORB 15", overlay = true)
+
+rMult    = input.float(1.5, "Target = R x risk", step = 0.1)
+maxStopP = input.float(1.0, "Max stop distance %", step = 0.1, tooltip = "If the range is wider than this, the stop is placed this % below entry instead")
+showBg   = input.bool(true, "Shade the opening range")
+
+tz = "America/New_York"
+inRange  = not na(time(timeframe.period, "0930-1000", tz))
+inTrade  = not na(time(timeframe.period, "1000-1500", tz))
+newDay   = ta.change(time("D")) != 0
+
+var float hi = na
+var float lo = na
+var bool  done = false
+var float entry = na
+var float stop  = na
+var float tgt   = na
+
+if newDay
+    hi := na
+    lo := na
+    done := false
+    entry := na
+    stop := na
+    tgt := na
+
+if inRange
+    hi := na(hi) ? high : math.max(hi, high)
+    lo := na(lo) ? low  : math.min(lo, low)
+
+buy = barstate.isconfirmed and inTrade and not done and not na(hi) and close > hi
+if buy
+    done := true
+    entry := close
+    stop := math.max(lo, close * (1 - maxStopP / 100))
+    tgt := close + rMult * (close - stop)
+
+plot(hi, "Range high", color.blue, 2, plot.style_linebr)
+plot(lo, "Range low",  color.blue, 2, plot.style_linebr)
+plot(done ? stop : na, "Stop",   color.red,   1, plot.style_linebr)
+plot(done ? tgt  : na, "Target", color.green, 1, plot.style_linebr)
+bgcolor(showBg and inRange ? color.new(color.blue, 90) : na)
+plotshape(buy, "BUY", shape.labelup, location.belowbar, color.green, text = "ORB BUY", textcolor = color.white, size = size.small)
+
+alertcondition(buy, "ORB BUY", "ORB BUY {{ticker}} at {{close}} - range high broken on a 15-min close. Ask Claude for a card: 'orb {{ticker}}'")
+if buy
+    alert("ORB BUY " + syminfo.ticker + " at " + str.tostring(close) + " | stop " + str.tostring(stop, "#.##") + " | target " + str.tostring(tgt, "#.##"), alert.freq_once_per_bar_close)

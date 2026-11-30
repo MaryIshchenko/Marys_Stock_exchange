@@ -27,3 +27,7 @@ Set by Mary on 2026-11-30. Rules live in `data/trade_rules.json`. Read both befo
 ## Never
 - Never raise the budget, risk per trade, or the number of trades without Mary changing `trade_rules.json` herself in chat.
 - Never place, change or cancel anything in a scheduled run. Scheduled runs only make cards and send them.
+
+## Exits are GTC
+Exit (stop + target) orders are placed as GTC (good till cancelled) so a trade carried overnight stays protected.
+No-AI reminders (`.github/workflows/reminders.yml`) push a generic 9:35 / 3:05 note to Mary's phone via ntfy; they contain no trade details.

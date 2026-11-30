@@ -1,0 +1,21 @@
+name: reminders (no AI)
+on:
+  schedule:
+    - cron: "5 19,20 * * 1-5"    # 3:05 PM New York (EDT/EST); script checks the NY hour
+    - cron: "35 13,14 * * 1-5"   # 9:35 AM New York
+  workflow_dispatch:
+    inputs:
+      slot: {description: "open or close", default: "close"}
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: send
+        run: |
+          H=$(TZ=America/New_York date +%H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then S="${{ inputs.slot }}"
+          elif [ "$H" = "15" ]; then S=close
+          elif [ "$H" = "09" ]; then S=open
+          else exit 0; fi
+          python3 tools/reminders.py "$S"

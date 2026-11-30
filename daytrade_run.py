@@ -33,7 +33,10 @@ DAYTRADE_LIST = ["NVDA", "AMD", "TSLA", "META", "AMZN", "AAPL", "MSFT", "GOOGL",
                  "SMCI", "CRWV", "XOM", "OXY", "VLO", "MPC", "PBR", "NU", "TSM", "CRDO", "VRT", "GEV", "CEG",
                  "LLY", "COST", "BABA", "COIN", "PLTR", "HOOD", "SOFI", "MSTR",
                  # stable, slow-moving names (added Nov 30, 2026 to measure them live)
-                 "KO", "PEP", "PG", "CL", "JNJ", "MRK", "MCD", "WMT", "KDP", "MDLZ", "V", "MA"]
+                 "KO", "PEP", "PG", "CL", "JNJ", "MRK", "MCD", "WMT", "KDP", "MDLZ", "V", "MA",
+                 # cheaper liquid names ($5-25, 8M+ shares/day, $3B+ value) so the $100 account gets more cards (added Nov 30, 2026)
+                 "F", "T", "AAL", "RIVN", "SNAP", "PINS", "LYFT", "DKNG", "KEY", "HBAN", "PCG", "VALE", "NOK",
+                 "RKT", "CLF", "HL", "CDE", "IREN", "RIOT", "APLD", "HIMS", "PATH", "NCLH", "CPNG", "TTD", "VICI"]
 RANK = ["dip_noon", "gap_go", "gap_rev", "orb"]  # by combined backtest record
 TEXT = {
     "gap_go": "Gapped up 2%+ and held above the open for the first 30 minutes",
