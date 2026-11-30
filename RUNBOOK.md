@@ -98,7 +98,7 @@ The universe is built fresh each day. Use read-only tools only.
     - For each upcoming symbol not yet in `data/eps_history.txt`, call `get_earnings_results` and add a line `SYM am|pm DATE EST ACT|DATE EST ACT|...` with its reported quarters.
     - Also append to `data/eps_history.txt` any report from step 10c that isn't there yet (same format), then commit + push `data/eps_history.txt`.
     - Run `preview_scan` for the upcoming symbols with column `IV30` = `atmIv30Day`; write `iv.json` = `{SYM: value}`.
-    - Run `python3 earnings_run.py --prices <step 9 history files> --upcoming upcoming.json --iv iv.json --calls calls.json --out preearn.json`, then `set` `preearn/latest` = `preearn.json` without its `summary` key. Put its `summary` in the email right after the TURNAROUND WATCH block.
+    - Run `python3 earnings_run.py --prices <step 9 history files> --upcoming upcoming.json --iv iv.json --out preearn.json`, then `set` `preearn/latest` = `preearn.json` without its `summary` key. Put its `summary` in the email right after the TURNAROUND WATCH block.
 11. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run:
 
     `python3 calls.py --prices <files> --inputs inputs.json --radar radar_state.json --quality quality.json --turnaround turnaround.json --out calls.json`
