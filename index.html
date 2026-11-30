@@ -95,6 +95,29 @@ td.n,th.n{text-align:right}
 .whyl .src{display:block;text-indent:0;font-size:12px;color:var(--mute)}
 .whyl .pro::before{content:"+ ";font-weight:700;color:var(--green)}.whyl .con::before{content:"\2212  ";font-weight:700;color:var(--red)}
 .datacard{font-size:13.5px;max-width:900px}.datacard td{white-space:normal;vertical-align:top}.datacard td:first-child{white-space:nowrap}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--mute)}
+.card.BUY{border-left-color:var(--green)}.card.SELL,.card.AVOID{border-left-color:var(--red)}.card.WATCH{border-left-color:var(--line)}
+.card.open{grid-column:1/-1}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ch .nm{font-family:"Inter Tight";font-weight:700;font-size:20px;line-height:1.1}
+.ch .px{text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.ch .px small{display:block;font-size:12px;font-weight:400}
+.cplan{font-size:14px;line-height:1.4}
+.codds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.codds div{font-size:12px;color:var(--mute)}.codds b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.codds b.up{color:var(--green)}.codds b.dn{color:var(--red)}
+.reasons{display:flex;flex-wrap:wrap;gap:6px}
+.rs{font-size:12.5px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);white-space:nowrap}
+.rs.pro{border-color:var(--green)}.rs.pro::before{content:"+ ";font-weight:700;color:var(--green)}
+.rs.con{border-color:var(--red)}.rs.con::before{content:"\2212  ";font-weight:700;color:var(--red)}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.more{all:unset;cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.more:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.cdetail{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:14px}
+@media(min-width:900px){.cdetail{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.cdetail h4{font-family:"Inter Tight";font-size:15px;margin:0 0 6px}
 h3.sub{font-family:"Inter Tight";font-size:18px;margin:22px 0 8px}
 .symbtn{all:unset;cursor:pointer;font-family:"Inter Tight";font-weight:700;font-size:16px;text-decoration:underline dotted;text-underline-offset:3px;min-height:24px}
 .symbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -179,19 +202,13 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
         </ul>
       </div>
     </details>
-    <p class="meta" style="margin:0 0 10px">Tap a stock's name to see its chart and all of its data.</p>
+    <p class="meta" style="margin:0 0 10px">Tap "Chart &amp; all data" on any card to see its chart, every reason with sources, and the full data table.</p>
     <h3 class="sub">Stocks you own <span class="meta" id="nOwned"></span></h3>
     <div class="tabs" id="tabsOwned" role="tablist" aria-label="Your stocks by call"></div>
-    <div class="panel scroll"><table class="calls stack">
-      <thead><tr><th>Stock</th><th class="n">Price</th><th>Call</th><th>Plan</th><th>Odds of beating the S&amp;P 500 <span class="tag2">(see "How to read")</span></th><th class="n">Analyst target</th><th>Why</th></tr></thead>
-      <tbody id="callsOwned"><tr><td colspan="7" class="empty">Waiting for the first run.</td></tr></tbody>
-    </table></div>
+    <div class="cards" id="callsOwned"><div class="empty">Waiting for the first run.</div></div>
     <h3 class="sub">New ideas <span class="meta" id="nNewIdeas"></span></h3>
     <div class="tabs" id="tabsNew" role="tablist" aria-label="New ideas by call"></div>
-    <div class="panel scroll"><table class="calls stack">
-      <thead><tr><th>Stock</th><th class="n">Price</th><th>Call</th><th>Plan</th><th>Odds of beating the S&amp;P 500 <span class="tag2">(see "How to read")</span></th><th class="n">Analyst target</th><th>Why</th></tr></thead>
-      <tbody id="callsNew"><tr><td colspan="7" class="empty">Waiting for the first run.</td></tr></tbody>
-    </table></div>
+    <div class="cards" id="callsNew"><div class="empty">Waiting for the first run.</div></div>
   </section>
 
   <section>
@@ -418,6 +435,46 @@ function callOf(c){
   if(own && k === 'WATCH') k = 'HOLD';
   return k;
 }
+
+const SHORT = {
+  'mom_12_1+':'Strong 12-month trend','mom_12_1-':'Weak 12-month trend',
+  'trend+':'Above 200-day average','trend-':'Below 200-day average (downtrend)',
+  'value+':'Cheap vs peers','value-':'Expensive vs peers',
+  'quality+':'Very profitable, low debt','quality-':'Weak profits or high debt',
+  'growth+':'Sales & profits growing fast','growth-':'Sales & profits shrinking or slow',
+  'upside+':'Analysts see big upside','upside-':'Little analyst upside',
+  'buy_share+':'Most analysts say Buy','buy_share-':'Few analysts say Buy',
+  'rsi+':'Overheated short-term','rsi-':'Oversold short-term',
+  'mom_1m+':'Strong last month','mom_1m-':'Weak last month'
+};
+function cardHtml(c){
+  const call = callOf(c), sym = esc(c.symbol), open = openChart === c.symbol;
+  const tags = (c.groups||[]).filter(g => g !== 'owned').map(g => esc((GROUPS.find(x=>x[0]===g)||[0,String(g).startsWith('sp_')?'S&P idea':g])[1])).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
+  const q = quotes && quotes.q && Array.isArray(quotes.q[c.symbol]) ? quotes.q[c.symbol] : null;
+  const last = q && typeof q[0] === 'number' ? q[0] : (typeof c.price === 'number' ? c.price : null);
+  const fmtP = v => '$' + (v < 10 ? v.toFixed(2) : v.toLocaleString(undefined,{maximumFractionDigits:2}));
+  const day = q && typeof q[1] === 'number' ? `<small class="${q[1]>=0?'pos':'neg'}">${sgn(q[1])} today</small>` : '<small class="tag2">last close</small>';
+  const since = (q && typeof c.price === 'number' && c.price > 0) ? (last / c.price - 1) * 100 : null;
+  const sinceTxt = since === null ? '' : `<small>${sgn(since)} since call</small>`;
+  const od = (lbl, p) => { if(typeof p !== 'number') return `<div>${lbl}<b>–</b></div>`; const v = Math.round(p*100); return `<div>${lbl}<b class="${v>=53?'up':v<=47?'dn':''}">${v}%</b></div>`; };
+  const pros = (c.rf||[]).map(x => SHORT[x] ? `<span class="rs pro">${SHORT[x]}</span>` : '').join('');
+  const cons = (c.ra||[]).map(x => SHORT[x] ? `<span class="rs con">${SHORT[x]}</span>` : '').join('');
+  const extra = [];
+  if(c.earnings_soon) extra.push(`<span class="rs">Earnings ${esc(c.earnings_soon)}</span>`);
+  (c.themes||[]).forEach(x => { const id=String(x).replace(/[+-]$/,''), sign=String(x).slice(-1); const t=(radarDoc&&radarDoc.themes&&radarDoc.themes[id])||{}; extra.push(`<span class="rs ${sign==='+'?'pro':'con'}">Radar: ${esc(t.title||({hormuz_oil_risk:'Iran / Hormuz oil risk',el_nino_winter:'El Niño mild winter',atlantic_hurricanes:'Hurricane season',brazil_el_nino:'El Niño in Brazil'}[id])||id)}</span>`); });
+  patterns.filter(p => p.symbol === c.symbol).forEach(p => extra.push(`<span class="pat">${esc(PATNAME[p.type]||p.type)}</span>`));
+  const tgt = (typeof c.analyst_target === 'number') ? `Analyst target ${fmtP(c.analyst_target)} (${c.analyst_upside_pct>0?'+':''}${num(c.analyst_upside_pct,0)}%)` : 'No recent analyst target';
+  const detail = open ? `<div class="cdetail"><div><h4>Price, last 6 months</h4>${svgChart(c.symbol)}</div><div><h4>Every reason, with numbers and sources</h4>${whyHtml(c) || '<div class="meta">No details yet.</div>'}</div><div style="grid-column:1/-1"><h4>All data for ${sym}</h4>${dataCard(c.symbol)}</div></div>` : '';
+  return `<article class="card ${call}${open?' open':''}" data-sym="${sym}">
+    <div class="ch"><div><div class="nm">${sym} <span class="cl ${call}">${call}</span></div><div class="tag2" style="margin-top:4px">${tags}</div></div>
+      <div class="px">${last === null ? '–' : fmtP(last)}${day}${sinceTxt}</div></div>
+    <div class="cplan">${planText(Object.assign({}, c, {call}))}</div>
+    <div><div class="tag2" style="margin-bottom:4px">Odds of beating the S&amp;P 500</div><div class="codds">${od('1 week',c.p_week)}${od('1 month',c.p_month)}${od('1 year',c.p_year)}</div></div>
+    <div class="reasons">${(call==='SELL'||call==='AVOID') ? cons+pros : pros+cons}${extra.join('')}</div>
+    <div class="cfoot"><span>${tgt}</span><button class="more" data-chart="${sym}" aria-expanded="${open}">${open?'Hide details':'Chart & all data'}</button></div>
+    ${detail}
+  </article>`;
+}
 function renderCalls(){
   $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
   if(!callDay || !Array.isArray(callDay.calls)){ return; }
@@ -440,9 +497,8 @@ function renderCalls(){
   const ownShown = tabOwned === 'all' ? own : own.filter(c => callOf(c) === tabOwned);
   const newShown = tabNew === 'all' ? fresh : fresh.filter(c => callOf(c) === tabNew);
   const emptyMsg = (t, base) => t === 'all' ? base : `No ${({BUY:'Buy',HOLD:'Hold',SELL:'Sell',AVOID:'Avoid',WATCH:'Watch'}[t]||'')} calls here today.`;
-  $('callsOwned').innerHTML = ownShown.length ? ownShown.map(rowHtml).join('') : `<tr><td colspan="7" class="empty">${emptyMsg(tabOwned,'None of your stocks in this group.')}</td></tr>`;
-  $('callsNew').innerHTML = newShown.length ? newShown.map(rowHtml).join('') : `<tr><td colspan="7" class="empty">${emptyMsg(tabNew,'No new ideas in this group today.')}</td></tr>`;
-  if(openChart) showChart(openChart, false);
+  $('callsOwned').innerHTML = ownShown.length ? ownShown.map(cardHtml).join('') : `<div class="empty">${emptyMsg(tabOwned,'None of your stocks in this group.')}</div>`;
+  $('callsNew').innerHTML = newShown.length ? newShown.map(cardHtml).join('') : `<div class="empty">${emptyMsg(tabNew,'No new ideas in this group today.')}</div>`;
 }
 function rowHtml(c){ {
     const call = callOf(c);
@@ -560,21 +616,15 @@ function dataCard(sym){
   </tbody></table></div>`;
 }
 function showChart(sym, toggle){
-  document.querySelectorAll('tr.chartrow').forEach(r => r.remove());
-  document.querySelectorAll('button[data-chart][aria-expanded]').forEach(b => b.setAttribute('aria-expanded','false'));
-  if(toggle && openChart === sym){ openChart = null; return; }
-  openChart = sym;
-  const row = document.querySelector(`tr[data-sym="${CSS.escape(sym)}"]`);
-  if(!row){ return; }
-  row.querySelector('button[data-chart]')?.setAttribute('aria-expanded','true');
-  row.insertAdjacentHTML('afterend', `<tr class="chartrow"><td colspan="7">${svgChart(sym)}${dataCard(sym)}</td></tr>`);
+  if(toggle && openChart === sym){ openChart = null; } else { openChart = sym; }
+  renderCalls();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-chart]'); if(!b) return;
   const sym = b.dataset.chart;
-  if(!document.querySelector(`tr[data-sym="${CSS.escape(sym)}"]`)){ filt = 'all'; renderCalls(); }
+  if(!document.querySelector(`.card[data-sym="${CSS.escape(sym)}"]`)){ filt = 'all'; tabOwned = 'all'; tabNew = 'all'; }
   showChart(sym, true);
-  document.querySelector(`tr[data-sym="${CSS.escape(sym)}"]`)?.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  document.querySelector(`.card[data-sym="${CSS.escape(sym)}"]`)?.scrollIntoView({block:'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 });
 (typeof fetch === 'function' ? fetch('details.json') : Promise.reject()).then(r => r.ok ? r.json() : null).then(j => { if(j && j.d){ details = j; renderCalls(); } }).catch(() => {});
 (typeof fetch === 'function' ? fetch('charts.json') : Promise.reject()).then(r => r.ok ? r.json() : null).then(j => { if(j && typeof j === 'object'){ charts = j; if(openChart) showChart(openChart, false); } }).catch(() => {});
