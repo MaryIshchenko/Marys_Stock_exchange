@@ -183,6 +183,12 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
   </section>
 
   <section>
+    <h2>Before earnings</h2>
+    <p class="meta" style="margin-top:-6px">Stocks you follow that report in the next 3 weeks: how often they beat analysts' estimates, how the stock reacted, and how big a move the options market expects.</p>
+    <div id="preearn"><div class="empty">The morning run fills this in.</div></div>
+  </section>
+
+  <section>
     <h2>Event radar</h2>
     <p class="meta" style="margin-top:-6px">Real-world events the system watches: weather, wars, storms. Each one nudges the calls for the stocks it affects, and the scoreboard checks whether those nudges actually help.</p>
     <div class="strips" id="radar"><div class="empty">The morning run fills this in.</div></div>
@@ -360,10 +366,13 @@ function planText(c){
   const r = c.review_by ? 'Friday ' + esc(c.review_by) : 'Friday';
   if(c.call === 'BUY'){
     const t = turnDoc && String(c.turn||'').endsWith(':buy') ? (turnDoc.items||[]).find(x => x.s === c.symbol) : null;
-    if(t) return `<b>Potential turnaround.</b> ${esc(t.plan)}.`;
+    const pe = preDoc && (preDoc.items||[]).find(x => x.s === c.symbol);
+    const peTxt = pe ? ` <b>Earnings ${esc(pe.date)}</b> is inside this window (options price ±${num(pe.move,0)}%); consider selling before it.` : '';
+    if(t) return `<b>Potential turnaround.</b> ${esc(t.plan)}.` + peTxt;
     let p = `Buy, hold <b>${c.horizon === 'week' ? 'about 1 week' : '1-4 weeks'}</b>. Re-check ${r}.`;
     if(typeof c.stop_pct === 'number') p += ` Exit if down ${num(c.stop_pct,0)}%.`;
     if(c.earnings_soon) p = `Wait until after earnings (${esc(c.earnings_soon)}). ` + p;
+    else if(pe) p += peTxt;
     return p;
   }
   if(c.call === 'SELL') return (c.horizon === 'week' ? `<b>Sell by ${r}.</b>` : '<b>Sell within the next 2 weeks.</b>') + (c.earnings_soon ? ` Earnings ${esc(c.earnings_soon)}: big move possible.` : '');
@@ -536,6 +545,26 @@ function renderTurn(){
     ${row('Any stock, any day (baseline)', b.base)}${Object.entries(b.setups).map(([k,v]) => row(k, v)).join('')}</tbody></table></div>
     <p><b>What this means:</b> no chart signal on its own beat a coin flip by much. The averages are positive because a few big winners pull them up, but most cases slightly lagged the S&amp;P 500. Splitting the 4 years in half, the results also flipped between halves. So chart signals alone are not enough, which is why a BUY here also needs business facts. Those facts can't be tested on past data yet, so the live scoreboard is the real test. Two more caveats: the list only has today's stocks (ones that went bust are missing, which flatters results), and trading costs aren't included.</p>
     <p>The price-based parts of the main model also showed no edge (top-ranked stocks beat the S&amp;P 500 ${Math.round(b.model['MODEL week score'].week.top_hit_pct)}% of weeks), so the odds on each card are kept close to 50%.</p>`;
+}
+
+let preDoc = null;
+function renderPre(){
+  const el = $('preearn'); if(!el) return;
+  const d = preDoc;
+  if(!d || !Array.isArray(d.items)){ el.innerHTML = '<div class="empty">The morning run fills this in.</div>'; return; }
+  if(!d.items.length){ el.innerHTML = '<div class="empty">None of your stocks report in the next 3 weeks.</div>'; return; }
+  const f = d.findings || {};
+  const own = s => callDay && (callDay.calls||[]).map(expand).some(c => c.symbol === s && (c.groups||[]).includes('owned'));
+  el.innerHTML = `<div class="scroll panel"><table class="stack bt"><thead><tr><th>Stock</th><th>Reports</th><th class="n">Beat estimate</th><th class="n">Avg surprise</th><th class="n">Rose next day</th><th class="n">Options expect</th><th>What it means</th></tr></thead><tbody>
+    ${d.items.map(x => `<tr><td data-l="Stock"><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button>${own(x.s) ? ' <span class="tag">YOU OWN</span>' : ''}${x.risk === 'high' ? ' <span class="cl SELL">MISS RISK</span>' : ''}</td>
+      <td data-l="Reports">${esc(x.date)} ${x.timing === 'am' ? 'before open' : x.timing === 'pm' ? 'after close' : ''}<br><span class="tag2">in ${x.days} trading day${x.days === 1 ? '' : 's'}</span></td>
+      <td class="n" data-l="Beat estimate">${esc(x.beats || '–')}</td>
+      <td class="n" data-l="Avg surprise">${x.avg_surp != null ? sgn(x.avg_surp) : '–'}</td>
+      <td class="n" data-l="Rose next day">${esc(x.react_up || '–')}${x.react_avg != null ? `<br><span class="tag2">avg move ±${num(x.react_avg,1)}%</span>` : ''}</td>
+      <td class="n" data-l="Options expect">${x.move != null ? '±' + num(x.move,1) + '%' : '–'}</td>
+      <td data-l="What it means" style="white-space:normal;min-width:260px">${esc(x.read)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="meta"><b>What our data showed</b> (${f.n || ''} recent reports from 25 large stocks): companies that beat 3 times in a row beat again ${f.beat_after_3}% of the time, but a beat moved the stock up only ${f.up_after_beat}% of the time, because the market already expects it. After a miss, stocks rose only ${f.up_after_miss}% of the time. So this table mostly helps you <b>avoid</b> surprises: don't buy right before a report, and think about trimming stocks with a weak beat record. Sources: Robinhood earnings data and options prices.</p>`;
 }
 function renderCalls(){
   const gcount = k => !callDay || !Array.isArray(callDay.calls) ? '' : callDay.calls.map(expand).filter(c => { const g = c.groups || []; return k === 'all' || (k === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(k)); }).length;
@@ -740,6 +769,7 @@ render();
   db.doc('patterns/latest').onSnapshot(s => {
     const d = s.exists ? s.data() : null; patterns = d && Array.isArray(d.alerts) ? d.alerts : []; patternsAt = d ? d.date : null; renderPatterns(); renderCalls();
   }, fail);
+  db.doc('preearn/latest').onSnapshot(s => { preDoc = s.exists ? s.data() : null; renderPre(); renderCalls(); }, fail);
   db.doc('turnaround/latest').onSnapshot(s => { turnDoc = s.exists ? s.data() : null; renderTurn(); renderCalls(); }, fail);
   db.doc('scoreboard/latest').onSnapshot(s => { board = s.exists ? s.data() : null; renderBoard(); }, fail);
   db.collection('opinions').orderBy('at', 'desc').limit(100).onSnapshot(snap => {
