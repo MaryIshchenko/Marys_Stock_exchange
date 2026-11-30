@@ -132,7 +132,7 @@ def main():
             taken.add(s)
             ok, why_not = allowed(cards, live, now.strftime("%H:%M"))
             if ok:
-                c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"), cash=args.cash)
+                c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"), cash=a.cash)
                 if c["shares"] < 1:
                     c["n"] = 0
                 cards.append(c)
