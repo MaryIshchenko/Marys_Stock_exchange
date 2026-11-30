@@ -1,6 +1,6 @@
-# pairs-scanner
+# Mary's Stock Exchange
 
-Finds stock pairs that historically move together (cointegrated) and flags the ones whose gap is unusually wide right now.
+Personal trading research desk. Module 1: pairs scanner. Finds stock pairs that historically move together (cointegrated) and flags the ones whose gap is unusually wide right now.
 
 ## Setup
 
