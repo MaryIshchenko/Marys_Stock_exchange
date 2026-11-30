@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mary's Stock Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trading desk's control panel — terse, factual, nothing decorative.
+   IDEA: a status board on a steel panel; each pair is a lit strip.
+   PICTURE: the big paper P&L readout beside the stack of open-pair strips.
+   COLOUR and TYPE: steel panel, black ink, alarm red for actions; Inter Tight + Inter.
+   LAYOUT: readout left (~40%), strips right; stacks under 760px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0c0d,#eef1f3);
+--mute:light-dark(#4d565e,#9aa4ad);--line:light-dark(#b9c1c8,#2c3237);--red:#e8251a;--green:light-dark(#0a7a3d,#3ccf7a);
+--amber:light-dark(#9a5b00,#f2b13c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4vw,44px);text-wrap:balance}
+h2{font-size:22px;margin-bottom:12px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+.meta{color:var(--mute);font-size:14px}
+.tag{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;margin-left:8px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.readout .big{font-size:clamp(48px,7vw,76px);font-variant-numeric:tabular-nums}
+.readout .lbl{font-size:14px;color:var(--mute);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.stats b{display:block;font-family:"Inter Tight";font-size:28px;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.strips{display:grid;gap:10px}
+.strip{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:8px}
+.strip.act{border-left-color:var(--red)}
+.strip.hold{border-left-color:var(--green)}
+.strip.wait{border-left-color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.pair{font-family:"Inter Tight";font-size:22px;font-weight:700}
+.legs{font-size:14px;color:var(--mute)}
+.rec{font-family:"Inter Tight";font-weight:700;font-size:15px;padding:3px 10px;border-radius:3px;white-space:nowrap}
+.rec.CLOSE,.rec.OPEN{background:var(--red);color:#fff}
+.rec.HOLD{background:var(--green);color:#fff}
+.rec.ADD,.rec.WAIT{background:var(--amber);color:#fff}
+.note{font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nums b{color:var(--ink);font-weight:600;white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.empty{color:var(--mute);font-size:15px;padding:14px 0}
+section+section{margin-top:36px}
+.report{white-space:pre-wrap;font-size:15px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right}
+#banner{display:none;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:4px;margin-bottom:18px;font-size:14px}
+.disclaim{font-size:13px;color:var(--mute);margin-top:40px;max-width:70ch}
+@media(prefers-reduced-motion:no-preference){.strip{transition:border-color .3s}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calls td{vertical-align:top;white-space:normal}
+.calls td.sym{font-family:"Inter Tight";font-weight:700;font-size:16px;white-space:nowrap}
+.tag2{display:inline-block;font-size:12px;color:var(--mute);margin-right:6px;white-space:nowrap}
+.cl{font-family:"Inter Tight";font-weight:700;font-size:13px;padding:2px 8px;border-radius:3px;white-space:nowrap;color:#fff}
+.cl.BUY{background:var(--green)}.cl.SELL{background:var(--red)}.cl.AVOID{background:var(--amber)}.cl.HOLD{background:var(--mute)}.cl.WATCH{background:transparent;color:var(--ink);border:1px solid var(--mute)}
+.odds{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:2px 6px;align-items:center;font-size:12px;min-width:150px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:4px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ink)}
+.bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px dashed var(--mute)}
+.why{font-size:14px;max-width:46ch}
+.st{font-family:"Inter Tight";font-weight:700;font-size:15px;padding:3px 10px;border-radius:3px;white-space:nowrap;color:#fff;background:var(--mute)}.st.up{background:var(--green)}.st.down{background:var(--red)}
+.src a{color:var(--ink);font-size:13px;margin-right:12px;overflow-wrap:anywhere}
+.plan{font-size:14px;max-width:30ch}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin:0 0 10px;border-bottom:2px solid var(--line)}
+.tab{all:unset;cursor:pointer;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.tab .cnt{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--line);color:var(--ink)}
+.tab.BUY[aria-selected=true]{border-bottom-color:var(--green)}.tab.SELL[aria-selected=true],.tab.AVOID[aria-selected=true]{border-bottom-color:var(--red)}
+.explain summary{font-family:"Inter Tight";font-size:17px}
+.exp{font-size:15px;max-width:75ch}.exp p{margin:8px 0}.exp ul{margin:4px 0 0;padding-left:20px}.exp li{margin:4px 0}
+.whyl{list-style:none;margin:0;padding:0;font-size:13.5px;max-width:52ch}.whyl li{margin:0 0 5px;padding-left:16px;text-indent:-16px}
+.whyl .src{display:block;text-indent:0;font-size:12px;color:var(--mute)}
+.whyl .pro::before{content:"+ ";font-weight:700;color:var(--green)}.whyl .con::before{content:"\2212  ";font-weight:700;color:var(--red)}
+.datacard{font-size:13.5px;max-width:900px}.datacard td{white-space:normal;vertical-align:top}.datacard td:first-child{white-space:nowrap}
+h3.sub{font-family:"Inter Tight";font-size:18px;margin:22px 0 8px}
+.symbtn{all:unset;cursor:pointer;font-family:"Inter Tight";font-weight:700;font-size:16px;text-decoration:underline dotted;text-underline-offset:3px;min-height:24px}
+.symbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.chart{width:100%;height:auto;display:block;max-width:820px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.pat{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid var(--ink);margin-top:4px;white-space:nowrap}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
+.score b{display:block;font-family:"Inter Tight";font-size:26px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.form input,.form select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="band">
+  <div class="top">
+    <h1>Mary&#39;s Stock Exchange <span class="tag">PAPER</span></h1>
+    <div class="meta" id="lastrun">Waiting for the first scan</div>
+  </div>
+  <div id="banner" role="status"></div>
+
+  <div class="grid">
+    <div class="panel readout">
+      <div class="big" id="pnl">0.0%</div>
+      <div class="lbl">Paper P&amp;L, open + closed pairs (equal weight)</div>
+      <div class="stats">
+        <div><b id="nOpen">0</b><span>open</span></div>
+        <div><b id="nNew">0</b><span>need answer</span></div>
+        <div><b id="nClosed">0</b><span>closed</span></div>
+      </div>
+    </div>
+    <div>
+      <section>
+        <h2>Needs your answer</h2>
+        <div class="strips" id="proposed"><div class="empty">Nothing new. The 8am report adds ideas here.</div></div>
+      </section>
+      <section>
+        <h2>Open pairs</h2>
+        <div class="strips" id="open"><div class="empty">No open pairs. Tap “I took it” on an idea to start tracking it.</div></div>
+      </section>
+    </div>
+  </div>
+
+
+  <section>
+    <h2>Event radar</h2>
+    <p class="meta" style="margin-top:-6px">Real-world events the system watches: weather, wars, storms. Each one nudges the calls for the stocks it affects, and the scoreboard checks whether those nudges actually help.</p>
+    <div class="strips" id="radar"><div class="empty">The morning run fills this in.</div></div>
+  </section>
+
+  <section>
+    <h2>Chart patterns</h2>
+    <p class="meta" style="margin-top:-6px">Stocks that kept falling and then turned up, gapped up on news, or are on a losing streak. Each pattern shows what happened after the same setup in that stock's own past: how often it was higher 5 trading days later.</p>
+    <div class="strips" id="patterns"><div class="empty">The morning run fills this in.</div></div>
+  </section>
+
+  <section>
+    <h2>Stock calls</h2>
+    <div class="meta" id="callsMeta">No calls yet. The 8am report adds them.</div>
+    <div class="chips" id="chips" role="group" aria-label="Filter stock calls"></div>
+    <details class="panel explain" style="margin-bottom:14px">
+      <summary>How to read this table</summary>
+      <div class="exp">
+        <p><b>Calls.</b> For stocks you own: <b>Buy</b> (add more), <b>Hold</b> (keep, no action) or <b>Sell</b>. For new ideas: <b>Buy</b>, <b>Watch</b> (not compelling yet, still tracked) or <b>Avoid</b> (scores among the worst; don't buy).</p>
+        <p><b>Odds of beating the S&amp;P 500</b> is the model's estimate of the chance that the stock does better than the S&amp;P 500 (SPY) over the next week, month or year. "Better" means the stock's return, including dividends, is higher than SPY's over the same period. 50% is a coin flip. 56% means the model leans toward it, but it still expects to be wrong 44% of the time.</p>
+        <p><b>How it's measured:</b> the model ranks every stock it covers on its measurements (trend, value, business quality, growth, analyst views and short-term overheating) (listed under "Why"), combines them into a score, and turns the score into odds. The odds are deliberately kept between 35% and 65%, because no one predicts single stocks better than that reliably. <b>These odds are not proven yet.</b> The Scoreboard grades every call when its time is up. After a few weeks it will show whether, for example, the "60%" calls really beat the S&amp;P about 60% of the time.</p>
+        <p><b>Being below an average is not a reason to expect a bounce.</b> When a stock trades below its 200-day average, it is in a downtrend, and the model counts that <i>against</i> the stock, because trends tend to continue for months. The same goes for analyst targets: a big gap to the target doesn't mean the price will close it, since analysts are optimistic on average. That's why no single number decides a call. Each call combines trend, value, business quality, growth and analyst views, and the data card shows every number.</p>
+        <p><b>"Why" compares each stock with the other ~100 stocks scored the same day.</b> "Typical" means the middle (median) stock. Above typical on a good measure is a reason for; below typical is a reason against.</p>
+        <p><b>Sources.</b></p>
+        <ul>
+          <li><b>Prices, momentum, 200-day average and RSI:</b> calculated from Robinhood daily price history (split- and dividend-adjusted) through your connected account.</li>
+          <li><b>Analyst targets and Buy/Hold/Sell counts:</b> Robinhood's analyst consensus, compiled from brokerage analysts. Each line shows the number of analysts and the last update; ratings older than a year are ignored.</li>
+          <li><b>P/E:</b> Robinhood's stock screener.</li>
+          <li><b>Earnings dates:</b> Robinhood's earnings calendar.</li>
+          <li><b>Event radar:</b> NOAA, news outlets and prediction markets. Each radar card links its sources.</li>
+          <li><b>Chart patterns:</b> calculated from the same price history.</li>
+        </ul>
+      </div>
+    </details>
+    <p class="meta" style="margin:0 0 10px">Tap a stock's name to see its chart and all of its data.</p>
+    <h3 class="sub">Stocks you own <span class="meta" id="nOwned"></span></h3>
+    <div class="tabs" id="tabsOwned" role="tablist" aria-label="Your stocks by call"></div>
+    <div class="panel scroll"><table class="calls stack">
+      <thead><tr><th>Stock</th><th class="n">Price</th><th>Call</th><th>Plan</th><th>Odds of beating the S&amp;P 500 <span class="tag2">(see "How to read")</span></th><th class="n">Analyst target</th><th>Why</th></tr></thead>
+      <tbody id="callsOwned"><tr><td colspan="7" class="empty">Waiting for the first run.</td></tr></tbody>
+    </table></div>
+    <h3 class="sub">New ideas <span class="meta" id="nNewIdeas"></span></h3>
+    <div class="tabs" id="tabsNew" role="tablist" aria-label="New ideas by call"></div>
+    <div class="panel scroll"><table class="calls stack">
+      <thead><tr><th>Stock</th><th class="n">Price</th><th>Call</th><th>Plan</th><th>Odds of beating the S&amp;P 500 <span class="tag2">(see "How to read")</span></th><th class="n">Analyst target</th><th>Why</th></tr></thead>
+      <tbody id="callsNew"><tr><td colspan="7" class="empty">Waiting for the first run.</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Scoreboard</h2>
+    <div class="panel">
+      <div class="score" id="score"><div class="empty">Calls get graded once their time is up: the first weekly grades arrive 5 trading days after the first call.</div></div>
+      <p class="meta">Hit rate counts a BUY right if the stock beat the S&amp;P 500, and a SELL or AVOID right if it lagged. Brier score measures how honest the odds are: 0.25 is a coin flip, and lower is better. "Without radar" shows the same calls with the event nudges removed; if it's lower, the radar is hurting.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Second opinions</h2>
+    <div class="panel">
+      <p class="meta" style="margin-top:0">Log someone else's call, such as your own or a family member's, and it gets graded exactly like the system's.</p>
+      <form class="form" id="opForm">
+        <label>Whose call<input id="opWho" required maxlength="40" autocomplete="off" placeholder="Name"></label>
+        <label>Ticker<input id="opSym" required maxlength="10" autocomplete="off" placeholder="PBR" style="text-transform:uppercase"></label>
+        <label>Call<select id="opCall"><option>BUY</option><option>HOLD</option><option>SELL</option></select></label>
+        <label>Horizon<select id="opH"><option value="week">1 week</option><option value="month" selected>1 month</option><option value="year">1 year</option></select></label>
+        <button class="primary" type="submit" id="opBtn">Log call</button>
+      </form>
+      <div class="scroll" style="margin-top:14px"><table class="stack">
+        <thead><tr><th>Date</th><th>Who</th><th>Stock</th><th>Call</th><th>Horizon</th><th>System said</th><th>Result</th></tr></thead>
+        <tbody id="ops"><tr><td colspan="7" class="empty">No opinions logged yet.</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Latest report</h2>
+    <div class="panel"><div class="report" id="report">No report yet.</div></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>Closed, skipped and expired</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Pair</th><th>Trade</th><th>Status</th><th class="n">Entry z</th><th class="n">P&amp;L</th><th>Closed</th></tr></thead>
+        <tbody id="closed"></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <p class="disclaim">Signals come from a statistical scanner, a factor model and a news check. The odds are uncalibrated until the scoreboard has graded enough calls. They are not financial advice. You make every trade decision yourself.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d=2) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '–';
+const pct = v => (typeof v === 'number' && isFinite(v)) ? `<span class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${v.toFixed(2)}%</span>` : '–';
+const when = s => { if(!s) return '–'; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); };
+const recCls = r => ({CLOSE:'act', OPEN:'act', HOLD:'hold', ADD:'wait', WAIT:'wait'}[r] || '');
+const allowed = new Set(['OPEN','HOLD','ADD','CLOSE','WAIT']);
+let db = null, positions = [], busy = new Set();
+
+function banner(msg){ const b = $('banner'); b.textContent = msg || ''; b.style.display = msg ? 'block' : 'none'; }
+
+function strip(p, kind){
+  const rec = allowed.has(p.recommendation) ? p.recommendation : '';
+  const cur = p.current || {}, ent = p.entry || p.proposed || {};
+  const id = esc(p._id);
+  const btns = kind === 'proposed'
+    ? `<button class="primary" data-a="took" data-id="${id}">I took it</button><button data-a="skipped" data-id="${id}">Skip</button>`
+    : `<button class="primary" data-a="closed" data-id="${id}">I closed it</button><button data-a="added" data-id="${id}">I added more</button>`;
+  return `<article class="strip ${recCls(rec)}">
+    <div class="row"><div><span class="pair">${esc(p.pair)}</span> <span class="legs">long ${esc(p.long)} · short ${esc(p.short)}</span></div>
+      ${rec ? `<span class="rec ${rec}">${rec}</span>` : ''}</div>
+    ${p.rec_note ? `<div class="note">${esc(p.rec_note)}</div>` : ''}
+    <div class="nums">
+      <span>z now <b>${num(cur.z)}</b></span>
+      <span>${kind==='proposed'?'z at signal':'entry z'} <b>${num(ent.z)}</b></span>
+      ${kind==='open' ? `<span>paper P&amp;L <b>${pct(p.pnl_pct)}</b></span><span>since <b>${when(p.opened_at)}</b></span>` : ''}
+      <span>updated <b>${when(p.rec_at || cur.at)}</b></span>
+    </div>
+    <div class="btns">${btns}</div>
+  </article>`;
+}
+
+function render(){
+  const by = s => positions.filter(p => p.status === s);
+  const prop = by('proposed'), open = by('open'), done = positions.filter(p => ['closed','skipped','expired'].includes(p.status));
+  $('proposed').innerHTML = prop.length ? prop.map(p => strip(p,'proposed')).join('') : '<div class="empty">Nothing new. The 8am report adds ideas here.</div>';
+  $('open').innerHTML = open.length ? open.map(p => strip(p,'open')).join('') : '<div class="empty">No open pairs. Tap “I took it” on an idea to start tracking it.</div>';
+  $('closed').innerHTML = done.length ? done.map(p => `<tr><td>${esc(p.pair)}</td><td>long ${esc(p.long)} / short ${esc(p.short)}</td><td>${esc(p.status)}</td><td class="n">${num((p.entry||p.proposed||{}).z)}</td><td class="n">${p.status==='closed'?pct(p.pnl_pct):'–'}</td><td>${when(p.closed_at || p.user_action_at)}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">None yet.</td></tr>';
+  const counted = positions.filter(p => (p.status === 'open' || p.status === 'closed') && typeof p.pnl_pct === 'number');
+  const avg = counted.length ? counted.reduce((s,p) => s + p.pnl_pct, 0) / counted.length : 0;
+  $('pnl').textContent = `${avg>=0?'+':''}${avg.toFixed(1)}%`;
+  $('pnl').className = 'big ' + (counted.length ? (avg>=0?'pos':'neg') : '');
+  $('nOpen').textContent = open.length; $('nNew').textContent = prop.length; $('nClosed').textContent = by('closed').length;
+  document.querySelectorAll('button[data-id]').forEach(b => { b.disabled = !db || busy.has(b.dataset.id); });
+}
+
+async function act(id, action){
+  const p = positions.find(x => x._id === id); if(!p || !db || busy.has(id)) return;
+  const now = new Date().toISOString();
+  const patch = {user_action: action, user_action_at: now};
+  if(action === 'took'){ patch.status = 'open'; patch.opened_at = now; patch.entry = p.proposed || p.current || {}; }
+  if(action === 'skipped'){ patch.status = 'skipped'; }
+  if(action === 'closed'){ patch.status = 'closed'; patch.closed_at = now; patch.exit = p.current || {}; }
+  if(action === 'added'){ patch.adds = (Array.isArray(p.adds) ? p.adds : []).concat([{at: now, z: (p.current||{}).z ?? null}]).slice(-20); }
+  busy.add(id); render();
+  try { await db.doc('positions/' + id).update(patch); banner(''); }
+  catch(e){ banner(e && e.code === 'invalid_argument' ? 'You can view this desk but not change it.' : 'Could not save that. Try again in a moment.'); }
+  finally { busy.delete(id); render(); }
+}
+
+document.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if(b) act(b.dataset.id, b.dataset.a); });
+
+
+const GROUPS = [['all','All'],['watchlist','Watchlist'],['oil','Oil'],['brazil','Brazil'],['emerging','Emerging'],['themes','Radar themes'],['sp','S&P ideas']];
+const WORDS = {'mom_12_1+':'strong 12-month momentum','mom_12_1-':'weak 12-month momentum','mom_1m+':'big run-up this month','mom_1m-':'sold off this month',
+  'trend+':'above its 200-day average','trend-':'below its 200-day average','rsi+':'overbought (RSI high)','rsi-':'oversold (RSI low)',
+  'value+':'cheap on earnings vs peers','value-':'expensive on earnings vs peers','upside+':'more analyst upside than peers','upside-':'less analyst upside than peers',
+  'buy_share+':'more Buy ratings than peers','buy_share-':'fewer Buy ratings than peers'};
+const HZ = {week:'1 week', month:'1 month', year:'1 year'};
+let tabOwned = 'all', tabNew = 'all';
+try { tabOwned = localStorage.getItem('mse-tab-owned') || 'all'; tabNew = localStorage.getItem('mse-tab-new') || 'all'; } catch(e) {}
+let details = null;
+let radarDoc = null, quotes = null, patterns = [], charts = null, openChart = null;
+const PATNAME = {turnaround:'Turnaround', news_bounce:'News bounce', losing_streak:'Losing streak', losing_weeks:'Losing weeks', weekday_pattern:'Weekday pattern'};
+const sgn = v => (v>0?'+':'') + v.toFixed(1) + '%';
+function expand(c){
+  if(!c || c.symbol) return c;
+  const w = a => (Array.isArray(a)?a:[]).map(x => WORDS[x] || String(x));
+  return {symbol:c.s, call:c.c, groups:c.g, price:c.px, p_week:c.w, p_month:c.m, p_year:c.y, p_month_base:c.mb,
+    analyst_target:c.t, analyst_upside_pct:c.u, earnings_soon:c.e, reasons_for:w(c.rf), reasons_against:w(c.ra), rf:(Array.isArray(c.rf)?c.rf:[]), ra:(Array.isArray(c.ra)?c.ra:[]),
+    themes:(Array.isArray(c.th)?c.th:[]), horizon:c.h, review_by:c.r, stop_pct:c.st};
+}
+function planText(c){
+  const r = c.review_by ? esc(c.review_by) : 'next month', h = HZ[c.horizon] || '1 month';
+  if(c.call === 'BUY'){
+    let t = `Buy, hold at least <b>${h}</b>. Next check ${r}.`;
+    if(typeof c.stop_pct === 'number') t += ` Exit if down ${num(c.stop_pct,0)}%.`;
+    if(c.earnings_soon) t = `Wait until after earnings (${esc(c.earnings_soon)}). ` + t;
+    return t;
+  }
+  if(c.call === 'SELL') return ({week:'<b>Sell by end of this week.</b>', month:'<b>Sell within the month</b> (no rush).', year:'<b>Plan to exit</b>; weak long-term outlook.'}[c.horizon] || '<b>Sell.</b>') + (c.earnings_soon ? ` Earnings ${esc(c.earnings_soon)}: big move possible.` : '');
+  if(c.call === 'AVOID') return `Don't buy. Re-check ${r}.`;
+  if(c.call === 'WATCH') return `Not compelling yet; watching. Re-check ${r}.`;
+  return `No action. Re-check ${r}.`;
+}
+function renderRadar(){
+  const th = radarDoc && radarDoc.themes; if(!th || typeof th !== 'object') return;
+  const ids = Object.keys(th);
+  $('radar').innerHTML = ids.map(id => {
+    const t = th[id] || {}, st = Number(t.state) || 0;
+    const cls = st > 0 ? 'up' : st < 0 ? 'down' : '';
+    const lbl = st === 0 ? 'Dormant' : (st > 0 ? 'Active' : 'Reversing') + ` ${st > 0 ? '+' : ''}${st}`;
+    const src = (Array.isArray(t.sources)?t.sources:[]).filter(u => /^https:\/\//.test(String(u))).map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener">Source ${i+1}</a>`).join('');
+    const tick = (Array.isArray(t.tickers)?t.tickers:[]).map(esc).join(', ');
+    return `<article class="strip ${st>0?'hold':st<0?'act':''}">
+      <div class="row"><span class="pair" style="font-size:18px">${esc(t.title || id)}</span><span class="st ${cls}">${esc(lbl)} · ${esc(t.confidence || 'low')} confidence</span></div>
+      <div class="note">${esc(t.summary || '')}</div>
+      ${t.why ? `<div class="meta">${esc(t.why)}</div>` : ''}
+      ${tick ? `<div class="nums"><span>Affects <b>${tick}</b></span></div>` : ''}
+      ${src ? `<div class="src">${src}</div>` : ''}
+    </article>`;
+  }).join('') || '<div class="empty">No themes yet.</div>';
+  if(radarDoc.date) $('radar').insertAdjacentHTML('beforeend', `<div class="meta">Radar as of ${esc(radarDoc.date)}</div>`);
+}
+const CALLS_OK = new Set(['BUY','HOLD','SELL','AVOID','WATCH']);
+let callDay = null, filt = 'all', board = null, opinions = [];
+try { filt = localStorage.getItem('mse-filter') || 'all'; } catch(e) {}
+
+function oddsRow(lbl, p){
+  const v = (typeof p === 'number' && isFinite(p)) ? p : 0.5;
+  return `<span>${lbl}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></span><span>${Math.round(v*100)}%</span>`;
+}
+
+const pc = v => (typeof v === 'number' ? (v>0?'+':'') + v.toFixed(1) + '%' : '–');
+const SRC_PX = 'Source: Robinhood daily price history';
+function factLine(code, c){
+  const k = String(code).replace(/[+-]$/,''), d = (details && details.d && details.d[c.symbol]) || {}, m = (details && details.med) || {};
+  const typ = (v, f) => (v === null || v === undefined) ? '' : ` (typical stock: ${f(v)})`;
+  switch(k){
+    case 'mom_12_1': return d.m12 !== undefined ? [`12-month move, not counting the last month: ${pc(d.m12)}${typ(m.m12, pc)}`, SRC_PX] : null;
+    case 'trend': return d.tr !== undefined ? [`Price vs its 200-day average: ${pc(d.tr)}${typ(m.tr, pc)}`, SRC_PX] : null;
+    case 'rsi': return d.rsi !== undefined ? [`RSI ${Math.round(d.rsi)} (above 70 = overheated, below 30 = oversold)`, SRC_PX] : null;
+    case 'mom_1m': return [`Move over the last month`, SRC_PX];
+    case 'value': {
+      const parts = [];
+      if(d.pe !== undefined) parts.push(`P/E ${num(d.pe,1)}${typ(m.pe, v => num(v,1))}`);
+      if(d.fcfy !== undefined) parts.push(`free-cash-flow yield ${num(d.fcfy,1)}%${typ(m.fcfy, v => num(v,1)+'%')}`);
+      return parts.length ? [`Valuation: ${parts.join('; ')}. Lower P/E and higher cash yield = cheaper`, 'Source: Robinhood stock screener'] : null;
+    }
+    case 'quality': {
+      const parts = [];
+      if(d.roe !== undefined) parts.push(`return on equity ${num(d.roe,0)}%${typ(m.roe, v => num(v,0)+'%')}`);
+      if(d.opm !== undefined) parts.push(`operating margin ${num(d.opm,0)}%${typ(m.opm, v => num(v,0)+'%')}`);
+      if(d.debt !== undefined) parts.push(`long-term debt ${num(d.debt,0)}% of capital${typ(m.debt, v => num(v,0)+'%')}`);
+      return parts.length ? [`Business quality: ${parts.join('; ')}`, 'Source: Robinhood stock screener (latest company reports)'] : null;
+    }
+    case 'growth': {
+      const parts = [];
+      if(d.revg !== undefined) parts.push(`revenue ${pc(d.revg)} vs a year ago${typ(m.revg, pc)}`);
+      if(d.epsg !== undefined) parts.push(`earnings per share ${pc(d.epsg)}${typ(m.epsg, pc)}`);
+      return parts.length ? [`Growth, latest quarter: ${parts.join('; ')}`, 'Source: Robinhood stock screener (latest quarterly report)'] : null;
+    }
+    case 'upside': {
+      if(typeof c.analyst_target !== 'number') return null;
+      return [`Analysts' average price target $${c.analyst_target.toLocaleString()}, ${pc(c.analyst_upside_pct)} from the price at the call${typ(m.u, pc)}`,
+              `Source: Robinhood analyst consensus${d.n ? `, ${d.n} analysts` : ''}${d.ud ? `, updated ${esc(d.ud)}` : ''}`];
+    }
+    case 'buy_share': {
+      const r = Array.isArray(d.r) ? d.r : null; if(!r) return null; const tot = r[0]+r[1]+r[2]; if(!tot) return null;
+      return [`${r[0]} Buy / ${r[1]} Hold / ${r[2]} Sell ratings = ${Math.round(r[0]/tot*100)}% Buy${typ(m.bs, v => Math.round(v)+'%')}`,
+              `Source: Robinhood analyst consensus${d.ud ? `, updated ${esc(d.ud)}` : ''}`];
+    }
+  }
+  return null;
+}
+function whyHtml(c){
+  if(!details) return null;
+  const li = (code, cls) => { const f = factLine(code, c); return f ? `<li class="${cls}">${esc(f[0])}<span class="src">${esc(f[1])}</span></li>` : ''; };
+  const items = (c.rf||[]).map(x => li(x,'pro')).join('') + (c.ra||[]).map(x => li(x,'con')).join('');
+  return items ? `<ul class="whyl">${items}</ul>` : null;
+}
+function callOf(c){
+  const own = (c.groups||[]).includes('owned');
+  let k = CALLS_OK.has(c.call) ? c.call : 'HOLD';
+  if(!own && k === 'HOLD') k = 'WATCH';
+  if(own && k === 'WATCH') k = 'HOLD';
+  return k;
+}
+function renderCalls(){
+  $('chips').innerHTML = GROUPS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
+  if(!callDay || !Array.isArray(callDay.calls)){ return; }
+  $('callsMeta').textContent = `Calls made ${callDay.date} on prices through ${callDay.as_of || callDay.date}: ${callDay.calls.length} stocks scored. ` + (quotes && quotes.at ? `Prices updated ${when(quotes.at)} (refreshed hourly during market hours).` : '');
+  const rows = callDay.calls.map(expand).filter(c => {
+    const g = Array.isArray(c.groups) ? c.groups : [];
+    return filt === 'all' || (filt === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(filt));
+  });
+  const isOwned = c => (c.groups||[]).includes('owned');
+  const own = rows.filter(isOwned), fresh = rows.filter(c => !isOwned(c));
+  $('nOwned').textContent = `(${own.length})`; $('nNewIdeas').textContent = `(${fresh.length})`;
+  const tabsHtml = (list, kinds, cur, which) => [['all','All']].concat(kinds.map(k => [k, {BUY:'Buy',HOLD:'Hold',SELL:'Sell',AVOID:'Avoid',WATCH:'Watch'}[k]])).map(([k,l]) => {
+    const n = k === 'all' ? list.length : list.filter(c => callOf(c) === k).length;
+    return `<button class="tab ${k}" role="tab" data-tab="${which}" data-k="${k}" aria-selected="${k===cur}">${l} <span class="cnt">${n}</span></button>`;
+  }).join('');
+  if(!['all','BUY','HOLD','SELL'].includes(tabOwned)) tabOwned = 'all';
+  if(!['all','BUY','WATCH','AVOID'].includes(tabNew)) tabNew = 'all';
+  $('tabsOwned').innerHTML = tabsHtml(own, ['BUY','HOLD','SELL'], tabOwned, 'owned');
+  $('tabsNew').innerHTML = tabsHtml(fresh, ['BUY','WATCH','AVOID'], tabNew, 'new');
+  const ownShown = tabOwned === 'all' ? own : own.filter(c => callOf(c) === tabOwned);
+  const newShown = tabNew === 'all' ? fresh : fresh.filter(c => callOf(c) === tabNew);
+  const emptyMsg = (t, base) => t === 'all' ? base : `No ${({BUY:'Buy',HOLD:'Hold',SELL:'Sell',AVOID:'Avoid',WATCH:'Watch'}[t]||'')} calls here today.`;
+  $('callsOwned').innerHTML = ownShown.length ? ownShown.map(rowHtml).join('') : `<tr><td colspan="7" class="empty">${emptyMsg(tabOwned,'None of your stocks in this group.')}</td></tr>`;
+  $('callsNew').innerHTML = newShown.length ? newShown.map(rowHtml).join('') : `<tr><td colspan="7" class="empty">${emptyMsg(tabNew,'No new ideas in this group today.')}</td></tr>`;
+  if(openChart) showChart(openChart, false);
+}
+function rowHtml(c){ {
+    const call = callOf(c);
+    const why = (call === 'BUY' || call === 'HOLD' || call === 'WATCH' ? (c.reasons_for||[]) : (c.reasons_against||[])).slice(0,2).map(esc).join('; ');
+    const risk = call === 'BUY' ? (c.reasons_against||[]).slice(0,1).map(x => ' Risk: ' + esc(x) + '.').join('') : '';
+    const tags = (c.groups||[]).filter(g => g !== 'owned').map(g => `<span class="tag2">${esc((GROUPS.find(x=>x[0]===g)||[0,g.startsWith('sp_')?'S&P idea':g])[1])}</span>`).join('');
+    const tgt = (typeof c.analyst_target === 'number') ? `$${c.analyst_target.toLocaleString()}<br><span class="tag2">${c.analyst_upside_pct>0?'+':''}${num(c.analyst_upside_pct,0)}%</span>` : '–';
+    const earn = c.earnings_soon ? ` <b>Earnings ${esc(c.earnings_soon)}.</b>` : '';
+    const radar = (c.themes||[]).map(x => {const id=String(x).replace(/[+-]$/,''), sign=String(x).slice(-1); const t=(radarDoc&&radarDoc.themes&&radarDoc.themes[id])||{}; return ` Radar: ${esc(t.title||id)} (${sign==='+'?'helps':'hurts'}).`;}).join('');
+    const q = quotes && quotes.q && Array.isArray(quotes.q[c.symbol]) ? quotes.q[c.symbol] : null;
+    const last = q && typeof q[0] === 'number' ? q[0] : (typeof c.price === 'number' ? c.price : null);
+    const dayChg = q && typeof q[1] === 'number' ? `<span class="${q[1]>=0?'pos':'neg'}">${sgn(q[1])} today</span>` : '<span class="tag2">last close</span>';
+    const since = (q && typeof c.price === 'number' && c.price > 0) ? (last / c.price - 1) * 100 : null;
+    const sinceTxt = since === null ? '' : `<br><span class="tag2">${sgn(since)} since call</span>`;
+    const priceCell = last === null ? '–' : `$${last < 10 ? last.toFixed(2) : last.toLocaleString(undefined,{maximumFractionDigits:2})}<br>${dayChg}${sinceTxt}`;
+    const pats = patterns.filter(p => p.symbol === c.symbol).map(p => `<br><span class="pat">${esc(PATNAME[p.type]||p.type)}</span>`).join('');
+    return `<tr data-sym="${esc(c.symbol)}"><td class="sym"><button class="symbtn" data-chart="${esc(c.symbol)}" aria-expanded="${openChart===c.symbol}">${esc(c.symbol)}</button><br>${tags}</td><td class="n">${priceCell}</td><td><span class="cl ${call}">${call}</span></td><td class="plan">${planText(Object.assign({}, c, {call}))}</td>
+      <td><div class="odds">${oddsRow('Wk',c.p_week)}${oddsRow('Mo',c.p_month)}${oddsRow('Yr',c.p_year)}</div></td>
+      <td class="n">${tgt}</td><td class="why">${whyHtml(c) || ((why || '–') + '.' + risk)}${earn}${radar}${pats}</td></tr>`;
+}}
+function renderBoard(){
+  const h = board && board.by_horizon;
+  if(!h || !Object.keys(h).length) return;
+  $('score').innerHTML = ['week','month','year'].map(k => {
+    const x = h[k]; const lbl = {week:'1 week',month:'1 month',year:'1 year'}[k];
+    if(!x) return `<div><b>–</b><span class="meta">${lbl}: not graded yet</span></div>`;
+    return `<div><b>${x.hit_rate == null ? '–' : Math.round(x.hit_rate*100)+'%'}</b><span class="meta">${lbl} hit rate over ${x.n_directional} calls · Brier ${x.brier ?? '–'} (without radar ${x.brier_no_radar ?? '–'})</span></div>`;
+  }).join('');
+}
+function renderOps(){
+  $('ops').innerHTML = opinions.length ? opinions.map(o => `<tr><td>${esc(o.date)}</td><td>${esc(o.who)}</td><td>${esc(o.symbol)}</td><td>${esc(o.call)}</td><td>${esc(o.horizon)}</td><td>${esc(o.system_call || '–')}</td><td>${o.result ? esc(o.result) : 'pending'}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="empty">No opinions logged yet.</td></tr>';
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('button[data-f]'); if(!c) return;
+  filt = c.dataset.f; try { localStorage.setItem('mse-filter', filt); } catch(err) {}
+  renderCalls();
+});
+$('opForm').addEventListener('submit', async e => {
+  e.preventDefault(); if(!db) return;
+  const who = $('opWho').value.trim(), sym = $('opSym').value.trim().toUpperCase().replace(/[^A-Z.]/g,'');
+  if(!who || !sym) return;
+  const sys = callDay && (callDay.calls||[]).find(c => c.symbol === sym);
+  const today = new Date().toISOString().slice(0,10);
+  $('opBtn').disabled = true;
+  try {
+    await db.collection('opinions').add({who, symbol: sym, call: $('opCall').value, horizon: $('opH').value, date: today,
+      at: new Date().toISOString(), system_call: sys ? sys.call : null});
+    $('opSym').value = ''; banner('');
+  } catch(err){ banner('Could not save that opinion. Try again in a moment.'); }
+  finally { $('opBtn').disabled = false; }
+});
+
+function histText(h){
+  if(!h) return '';
+  if(h.up_pct === null || h.up_pct === undefined) return `Too few past cases to judge (${Number(h.n)||0}).`;
+  return `In this stock's past, after the same setup it was higher 5 trading days later ${Math.round(h.up_pct)}% of the time (${h.n} cases, average ${h.avg_pct>0?'+':''}${num(h.avg_pct,1)}%).`;
+}
+function renderPatterns(){
+  if(!patterns.length){ $('patterns').innerHTML = '<div class="empty">No patterns firing today.</div>'; return; }
+  $('patterns').innerHTML = patterns.map(p => {
+    const up = p.type === 'turnaround' || p.type === 'news_bounce';
+    return `<article class="strip ${up?'hold':p.type.startsWith('losing')?'act':''}">
+      <div class="row"><span><span class="pair" style="font-size:18px"><button class="symbtn" style="font-size:18px" data-chart="${esc(p.symbol)}">${esc(p.symbol)}</button></span> ${p.owned?'<span class="tag">YOU OWN</span>':''}</span><span class="st ${up?'up':'down'}">${esc(PATNAME[p.type]||p.type)}</span></div>
+      <div class="note">${esc(p.text)}${p.news ? ' News: ' + esc(p.news) : ''}</div>
+      ${p.history ? `<div class="meta">${histText(p.history)}</div>` : ''}
+    </article>`;
+  }).join('') + (patternsAt ? `<div class="meta">Patterns as of ${esc(patternsAt)}</div>` : '');
+}
+let patternsAt = null;
+function svgChart(sym){
+  const d = charts && charts[sym]; if(!d || !Array.isArray(d.c)) return '<div class="empty">No chart data yet.</div>';
+  const W = 760, H = 220, L = 46, R = 10, T = 10, B = 24, n = d.c.length;
+  const vals = [].concat(d.c, d.m50 || [], d.m200 || []).filter(v => typeof v === 'number');
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const x = i => L + (W - L - R) * i / Math.max(1, n - 1), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const path = arr => { let s = '', pen = false; (arr||[]).forEach((v,i) => { if(typeof v !== 'number'){ pen = false; return; } s += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; }); return s; };
+  const ticks = [0, 0.5, 1].map(f => lo + (hi - lo) * f);
+  const fmt = v => v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString();
+  const call = callDay && (callDay.calls||[]).map(expand).find(c => c.symbol === sym);
+  const ref = call && typeof call.price === 'number' && call.price >= lo && call.price <= hi ? `<line x1="${L}" x2="${W-R}" y1="${y(call.price)}" y2="${y(call.price)}" stroke="var(--amber)" stroke-dasharray="4 4"/><text x="${W-R}" y="${y(call.price)-4}" text-anchor="end" font-size="11" fill="var(--amber)">price at call</text>` : '';
+  const marks = patterns.filter(p => p.symbol === sym && p.date).map(p => { const i = d.dates.indexOf(String(p.date).slice(5)); if(i < 0 || typeof d.c[i] !== 'number') return ''; return `<circle cx="${x(i)}" cy="${y(d.c[i])}" r="6" fill="none" stroke="var(--green)" stroke-width="2.5"/>`; }).join('');
+  const lbls = [0, Math.floor(n/2), n-1].map(i => `<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="11" fill="var(--mute)">${esc(d.dates[i]||'')}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sym)} price, last 6 months">
+    ${ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`).join('')}
+    ${ref}
+    <path d="${path(d.m200)}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 3"/>
+    <path d="${path(d.m50)}" fill="none" stroke="var(--amber)" stroke-width="1.5"/>
+    <path d="${path(d.c)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    ${marks}${lbls}</svg>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Price</span><span><i style="background:var(--amber)"></i>50-day average</span><span><i style="background:var(--mute)"></i>200-day average</span>${marks ? '<span><i style="background:var(--green);height:8px;width:8px;border-radius:50%"></i>Pattern fired</span>' : ''}</div>`;
+}
+
+function dataCard(sym){
+  const d = (details && details.d && details.d[sym]) || null, m = (details && details.med) || {};
+  if(!d) return '';
+  const row = (label, val, typ, note) => val === undefined || val === null ? '' : `<tr><td>${label}</td><td class="n"><b>${val}</b></td><td class="n">${typ ?? '–'}</td><td>${note}</td></tr>`;
+  const P = v => pc(v), N1 = v => num(v,1), N0 = v => Math.round(v) + '%';
+  const r = Array.isArray(d.r) && (d.r[0]+d.r[1]+d.r[2]) ? `${d.r[0]} / ${d.r[1]} / ${d.r[2]}` : null;
+  return `<div class="scroll" style="margin-top:10px"><table class="datacard"><thead><tr><th>Data point</th><th class="n">${esc(sym)}</th><th class="n">Typical</th><th>What it tells you · source</th></tr></thead><tbody>
+    ${row('12-month move (skip last month)', d.m12 !== undefined ? P(d.m12) : null, m.m12 != null ? P(m.m12) : null, 'Trend strength. Stocks that rose tend to keep rising for months · price history')}
+    ${row('Price vs 200-day average', d.tr !== undefined ? P(d.tr) : null, m.tr != null ? P(m.tr) : null, 'Below average = downtrend. Being low is <b>not</b> a reason to expect a bounce · price history')}
+    ${row('RSI (14 days)', d.rsi !== undefined ? Math.round(d.rsi) : null, m.rsi != null ? Math.round(m.rsi) : null, 'Above 70 overheated, below 30 oversold; short-term only · price history')}
+    ${row('P/E', d.pe !== undefined ? N1(d.pe) : null, m.pe != null ? N1(m.pe) : null, 'Price ÷ yearly earnings; lower = cheaper · screener')}
+    ${row('Free-cash-flow yield', d.fcfy !== undefined ? N1(d.fcfy) + '%' : null, m.fcfy != null ? N1(m.fcfy) + '%' : null, 'Cash the business generates per $100 of stock · screener')}
+    ${row('Return on equity', d.roe !== undefined ? N0(d.roe) : null, m.roe != null ? N0(m.roe) : null, 'Profit per $ of shareholder money; higher = better business · screener')}
+    ${row('Operating margin', d.opm !== undefined ? N0(d.opm) : null, m.opm != null ? N0(m.opm) : null, 'Profit per $ of sales · screener')}
+    ${row('Long-term debt / capital', d.debt !== undefined ? N0(d.debt) : null, m.debt != null ? N0(m.debt) : null, 'Lower = safer balance sheet · screener')}
+    ${row('Revenue growth (quarter, y/y)', d.revg !== undefined ? P(d.revg) : null, m.revg != null ? P(m.revg) : null, 'Is the business growing? · screener')}
+    ${row('EPS growth (quarter, y/y)', d.epsg !== undefined ? P(d.epsg) : null, m.epsg != null ? P(m.epsg) : null, 'Are profits growing? Very large numbers often mean last year was weak · screener')}
+    ${row('Analysts Buy / Hold / Sell', r, m.bs != null ? Math.round(m.bs) + '% Buy' : null, `Brokerage analysts are usually optimistic; treat targets as a soft signal · analyst consensus${d.ud ? ', updated ' + esc(d.ud) : ''}`)}
+    ${row('Beta (volatility vs market)', d.beta !== undefined ? num(d.beta,2) : null, '1.00', 'Above 1 swings more than the market; above 2 = keep positions small · screener')}
+    ${row('Owned by institutions', d.inst !== undefined ? N0(d.inst) : null, null, 'Share of stock held by funds and banks · screener')}
+    ${row('Options put/call ratio (1 month)', d.pcr !== undefined ? num(d.pcr,2) : null, null, 'Above 1 = more bets on a fall than a rise; a mood gauge, not a forecast · options volume')}
+  </tbody></table></div>`;
+}
+function showChart(sym, toggle){
+  document.querySelectorAll('tr.chartrow').forEach(r => r.remove());
+  document.querySelectorAll('button[data-chart][aria-expanded]').forEach(b => b.setAttribute('aria-expanded','false'));
+  if(toggle && openChart === sym){ openChart = null; return; }
+  openChart = sym;
+  const row = document.querySelector(`tr[data-sym="${CSS.escape(sym)}"]`);
+  if(!row){ return; }
+  row.querySelector('button[data-chart]')?.setAttribute('aria-expanded','true');
+  row.insertAdjacentHTML('afterend', `<tr class="chartrow"><td colspan="7">${svgChart(sym)}${dataCard(sym)}</td></tr>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-chart]'); if(!b) return;
+  const sym = b.dataset.chart;
+  if(!document.querySelector(`tr[data-sym="${CSS.escape(sym)}"]`)){ filt = 'all'; renderCalls(); }
+  showChart(sym, true);
+  document.querySelector(`tr[data-sym="${CSS.escape(sym)}"]`)?.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
+(typeof fetch === 'function' ? fetch('details.json') : Promise.reject()).then(r => r.ok ? r.json() : null).then(j => { if(j && j.d){ details = j; renderCalls(); } }).catch(() => {});
+(typeof fetch === 'function' ? fetch('charts.json') : Promise.reject()).then(r => r.ok ? r.json() : null).then(j => { if(j && typeof j === 'object'){ charts = j; if(openChart) showChart(openChart, false); } }).catch(() => {});
+//.then(r => r.ok ? r.json() : null).then(j => { if(j && typeof j === 'object'){ charts = j; if(openChart) showChart(openChart, false); } }).catch(() => {});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button[data-tab]'); if(!t) return;
+  if(t.dataset.tab === 'owned'){ tabOwned = t.dataset.k; try { localStorage.setItem('mse-tab-owned', tabOwned); } catch(err) {} }
+  else { tabNew = t.dataset.k; try { localStorage.setItem('mse-tab-new', tabNew); } catch(err) {} }
+  openChart = null; renderCalls();
+  document.querySelector(`button[data-tab="${t.dataset.tab}"][data-k="${t.dataset.k}"]`)?.focus();
+});
+document.addEventListener('keydown', e => {
+  const t = e.target.closest && e.target.closest('button[data-tab]'); if(!t || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const all = [...t.parentElement.querySelectorAll('button[data-tab]')], i = all.indexOf(t);
+  all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length].click();
+});
+renderCalls();
+
+render();
+(typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(d => {
+  db = d;
+  if(!db){ banner('Sign in to claude.ai to see your desk.'); return; }
+  const t = setTimeout(() => banner('Can’t reach your data yet. It may be out of date.'), 10000);
+  const done = snap => { if(!snap.metadata.fromCache){ clearTimeout(t); banner(''); } };
+  const fail = () => { clearTimeout(t); banner('Lost connection to your data. Reload to retry.'); };
+  db.collection('positions').orderBy('rec_at', 'desc').onSnapshot(snap => {
+    positions = snap.docs.map(d => Object.assign({_id: d.id}, d.data())); render(); done(snap);
+  }, fail);
+  db.collection('reports').orderBy('at', 'desc').limit(1).onSnapshot(snap => {
+    const r = snap.docs[0] && snap.docs[0].data(); if(r) $('report').textContent = String(r.summary || ''); done(snap);
+  }, fail);
+  db.collection('calls').orderBy('date', 'desc').limit(1).onSnapshot(snap => {
+    callDay = snap.docs[0] ? snap.docs[0].data() : null; renderCalls(); done(snap);
+  }, fail);
+  db.collection('radar').orderBy('date', 'desc').limit(1).onSnapshot(snap => {
+    radarDoc = snap.docs[0] ? snap.docs[0].data() : null; renderRadar(); renderCalls(); done(snap);
+  }, fail);
+  db.doc('prices/latest').onSnapshot(s => {
+    quotes = s.exists ? s.data() : null; renderCalls();
+    if(quotes && quotes.at) $('callsMeta').dataset.px = `Prices as of ${when(quotes.at)}.`;
+  }, fail);
+  db.doc('patterns/latest').onSnapshot(s => {
+    const d = s.exists ? s.data() : null; patterns = d && Array.isArray(d.alerts) ? d.alerts : []; patternsAt = d ? d.date : null; renderPatterns(); renderCalls();
+  }, fail);
+  db.doc('scoreboard/latest').onSnapshot(s => { board = s.exists ? s.data() : null; renderBoard(); }, fail);
+  db.collection('opinions').orderBy('at', 'desc').limit(100).onSnapshot(snap => {
+    opinions = snap.docs.map(d => d.data()); renderOps();
+  }, fail);
+  db.doc('meta/status').onSnapshot(s => {
+    const m = s.exists ? s.data() : null;
+    if(m && m.last_run) $('lastrun').textContent = `Last ${m.last_kind === 'intraday' ? 'check' : 'report'}: ${when(m.last_run)}`;
+  }, fail);
+  render();
+});
+}
+</script>
+</body>
+</html>

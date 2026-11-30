@@ -28,8 +28,10 @@ import pandas as pd
 
 WEIGHTS = {
     "week": {"rsi": -0.5, "mom_1m": -0.2, "trend": 0.3},
-    "month": {"mom_12_1": 0.45, "trend": 0.25, "upside": 0.2, "rsi": -0.1},
-    "year": {"value": 0.35, "mom_12_1": 0.3, "upside": 0.2, "buy_share": 0.15},
+    # month: trend-following plus business momentum (growth); analysts count, but less
+    "month": {"mom_12_1": 0.35, "trend": 0.2, "growth": 0.2, "upside": 0.15, "rsi": -0.1},
+    # year: what the business is worth and how good it is matter most
+    "year": {"value": 0.25, "quality": 0.25, "mom_12_1": 0.2, "growth": 0.1, "upside": 0.1, "buy_share": 0.1},
 }
 PROB_SLOPE = {"week": 0.04, "month": 0.06, "year": 0.07}
 PROB_CLIP = {"week": (0.40, 0.60), "month": (0.35, 0.65), "year": (0.35, 0.65)}
@@ -50,6 +52,8 @@ LABELS = {
     # Factors are ranked against the other stocks scored that day, so wording is relative.
     "upside": ("more analyst upside than peers", "less analyst upside than peers"),
     "buy_share": ("more Buy ratings than peers", "fewer Buy ratings than peers"),
+    "quality": ("more profitable, less debt than peers", "less profitable or more debt than peers"),
+    "growth": ("sales and earnings growing faster than peers", "sales and earnings growing slower than peers"),
 }
 
 
@@ -86,6 +90,7 @@ class Call:
     trend_pct: float | None = None
     ratings_bhs: list = field(default_factory=list)   # [buy, hold, sell] analyst counts
     ratings_updated: str | None = None
+    beta: float | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -137,19 +142,27 @@ def score(
     earnings_dates: dict | None = None,
     tilts: dict | None = None,
     today: pd.Timestamp | None = None,
+    extra: dict | None = None,
 ) -> list[Call]:
+    """extra: {ticker: {roe, opm, debt, revg, epsg, pfcf, beta, ...}} from the Robinhood screener."""
     """prices: daily closes (columns = tickers). fundamentals/ratings: {ticker: robinhood dict}.
     groups: {ticker: [labels]}. earnings_dates: {ticker: 'YYYY-MM-DD'} for reports in the next 7 days.
     """
     earnings_dates = earnings_dates or {}
     tilts = tilts or {}
+    extra = extra or {}
     today = (today or pd.Timestamp.today()).normalize()
     feat = price_features(prices)
     for t in feat.index:
         fu = fundamentals.get(t) or {}
         pe = _num(fu.get("pe_ratio"))
         feat.loc[t, "pe"] = pe
-        feat.loc[t, "value"] = 1 / pe if pe and pe > 0 else np.nan  # earnings yield
+        feat.loc[t, "ey"] = 1 / pe if pe and pe > 0 else np.nan  # earnings yield
+        ex = extra.get(t) or {}
+        pf = _num(ex.get("pfcf"))
+        feat.loc[t, "fcfy"] = 1 / pf if pf and pf > 0 else np.nan  # free-cash-flow yield
+        for k in ("roe", "opm", "debt", "revg", "epsg", "beta"):
+            feat.loc[t, k] = _num(ex.get(k)) if _num(ex.get(k)) is not None else np.nan
         r = (ratings.get(t) or {})
         upd = r.get("updated_at")
         if upd and (pd.Timestamp.now(tz="UTC") - pd.Timestamp(upd)).days > 365:
@@ -164,8 +177,16 @@ def score(
         feat.loc[t, "nb"], feat.loc[t, "nh"], feat.loc[t, "ns"] = nb, nh, ns
         feat.loc[t, "rupd"] = str(upd)[:10] if (upd and n) else ""
 
-    z = pd.DataFrame({c: _z(feat[c]) for c in ["rsi", "mom_1m", "mom_12_1", "trend", "value", "upside", "buy_share"]})
-    z = z.fillna(0.0)  # missing factor = neutral
+    for c in ("ey", "fcfy", "roe", "opm", "debt", "revg", "epsg", "beta"):
+        if c not in feat.columns:
+            feat[c] = np.nan
+    zz = {c: _z(feat[c]) for c in ["rsi", "mom_1m", "mom_12_1", "trend", "upside", "buy_share",
+                                   "ey", "fcfy", "roe", "opm", "debt", "revg", "epsg"]}
+    # Composite factors: average of whichever parts a stock has (funds have none -> neutral)
+    zz["value"] = pd.concat([zz["ey"], zz["fcfy"]], axis=1).mean(axis=1)
+    zz["quality"] = pd.concat([zz["roe"], zz["opm"], -zz["debt"]], axis=1).mean(axis=1)
+    zz["growth"] = pd.concat([zz["revg"], zz["epsg"]], axis=1).mean(axis=1)
+    z = pd.DataFrame(zz).fillna(0.0)  # missing factor = neutral
 
     calls = []
     for t in feat.index:
@@ -199,7 +220,8 @@ def score(
         cons = [words(k) for k, v in reversed(ranked) if v < -0.1][:2]
 
         f = feat.loc[t]
-        h_star, plan_txt, review, stop = plan_for(call, p, f.get("vol_d"), earnings_dates.get(t), today)
+        h_star, plan_txt, review, stop = plan_for(call, p, f.get("vol_d"), earnings_dates.get(t), today,
+                                                  float(f["beta"]) if pd.notna(f.get("beta")) else None)
         calls.append(Call(
             symbol=t, call=call, owned=is_owned, groups=sorted(groups.get(t, [])), price=round(f["price"], 2),
             p_week=round(p["week"], 3), p_month=round(p["month"], 3), p_year=round(p["year"], 3),
@@ -213,12 +235,13 @@ def score(
             trend_pct=_r(f.get("trend") * 100 if pd.notna(f.get("trend")) else None, 1),
             ratings_bhs=[int(f.get("nb") or 0), int(f.get("nh") or 0), int(f.get("ns") or 0)] if f.get("n_analysts") else [],
             ratings_updated=(f.get("rupd") or None),
+            beta=_r(f.get("beta"), 2) if pd.notna(f.get("beta")) else None,
         ))
     order = {"SELL": 0, "BUY": 1, "AVOID": 2, "HOLD": 3, "WATCH": 4}
     return sorted(calls, key=lambda c: (order[c.call], -abs((c.score_month + c.score_year) / 2)))
 
 
-def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestamp):
+def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestamp, beta: float | None = None):
     """Turn a call into timing: which horizon carries the signal, how long to hold or how
     fast to exit, when to re-check, and (for BUYs) a stop-loss distance.
 
@@ -244,6 +267,8 @@ def plan_for(call: str, p: dict, vol_d, earnings: str | None, today: pd.Timestam
             txt += f"; exit if it falls {stop:.0f}% from your entry"
         if earnings:
             txt = f"Wait until after earnings ({earnings}), then: " + txt[0].lower() + txt[1:]
+        if beta and beta >= 2:
+            txt += "; very volatile (beta " + f"{beta:.1f}" + "): keep the position small"
     elif call == "SELL":
         txt = {"week": "Sell by the end of this week", "month": "Sell within the month (no rush)",
                "year": "Plan to exit; weak long-term outlook"}[h]

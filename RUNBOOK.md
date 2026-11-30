@@ -168,3 +168,12 @@ In an intraday run, if oil news is dramatic (Brent moves more than 4% since the 
 
 - **US market holiday.** If quotes show no trades today (`has_traded` false, or every `venue_last_trade_time` is before today), an intraday run's whole final message is `Market closed.` and it writes nothing.
 - **A tool fails twice.** Write nothing. The final message is `Run failed: <one line why>`.
+
+### Step 10b — Business fundamentals (quality, growth, cash yield)
+Run `preview_scan` with filter `symbol ANY_OF <all covered symbols>` (max 200 rows) and these columns:
+ROE `fundamental.returnOnEquity`, OpMargin `fundamental.operatingMargin`, LTDebtCap `fundamental.longTermDebtTotalCapitalRatio`,
+RevGrowthQ `fundamental.quarterlyRevenueGrowth`, EpsGrowthQ `fundamental.quarterlyEpsGrowth`, PFCF `fundamental.pfcfRatio`,
+Beta `fundamental.beta`, InstPct `fundamental.institutionPercentOwned`,
+PutAvg `optionsPutVolumeAvg(timePeriod="1mo", candlePeriod="1d")`, CallAvg `optionsCallVolumeAvg(timePeriod="1mo", candlePeriod="1d")`.
+(ROE and OpMargin come back labeled "Return on equity" / "Operating margin".) Write `quality.json` as
+`{SYM: {roe, opm, debt, revg, epsg, pfcf, beta, inst, put, call}}` (raw decimals; omit blanks) and pass `--quality quality.json` to calls.py in step 11.

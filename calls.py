@@ -38,6 +38,17 @@ _CODE = {txt: f"{k}{'+' if i == 0 else '-'}" for k, pair in LABELS.items() for i
 _THEME_CODE = {th["title"]: tid for tid, th in THEMES.items()}
 
 
+def _fund(ex: dict) -> dict:
+    """Screener fundamentals in display units (percent), for the dashboard's "Why" lines."""
+    pct = lambda v: None if v is None else round(v * 100, 1)
+    pf = ex.get("pfcf")
+    put, call = ex.get("put"), ex.get("call")
+    return {"roe": pct(ex.get("roe")), "opm": pct(ex.get("opm")), "debt": pct(ex.get("debt")),
+            "revg": pct(ex.get("revg")), "epsg": pct(ex.get("epsg")),
+            "fcfy": round(100 / pf, 1) if pf and pf > 0 else None, "beta": ex.get("beta"),
+            "inst": pct(ex.get("inst")), "pcr": round(put / call, 2) if put and call else None}
+
+
 def compact(c: dict) -> dict:
     """Short-key form of a call for the dashboard database (the page expands it)."""
     d = {"s": c["symbol"], "c": c["call"], "g": c["groups"], "px": c["price"],
@@ -95,6 +106,7 @@ def main() -> None:
     ap.add_argument("--inputs", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--radar", help="radar_state.json written by the daily run (optional)")
+    ap.add_argument("--quality", help="quality.json: screener fundamentals per symbol (optional)")
     a = ap.parse_args()
 
     inp = json.loads(Path(a.inputs).read_text())
@@ -103,8 +115,9 @@ def main() -> None:
     missing = sorted(set(inp["groups"]) - set(px.columns))
     radar = json.loads(Path(a.radar).read_text()) if a.radar else {}
     tilts = build_tilts(radar)
+    extra = json.loads(Path(a.quality).read_text()) if a.quality else {}
     calls = [c.as_dict() for c in score(px[universe], inp["fundamentals"], inp["ratings"],
-                                        set(inp["owned"]), inp["groups"], inp.get("earnings"), tilts)]
+                                        set(inp["owned"]), inp["groups"], inp.get("earnings"), tilts, extra=extra)]
     for c in calls:
         sec = (inp["fundamentals"].get(c["symbol"]) or {}).get("sector")
         c["sector"] = SECTORS.get(str(sec), None)
@@ -126,8 +139,13 @@ def main() -> None:
                "med": {"m12": med("mom_12_1_pct"), "tr": med("trend_pct"), "pe": med("pe"),
                        "u": med("analyst_upside_pct"), "bs": round(float(np.median(bs)), 0) if bs else None, "rsi": med("rsi")},
                "d": {c["symbol"]: {k: v for k, v in {"m12": c["mom_12_1_pct"], "tr": c["trend_pct"], "rsi": c["rsi"], "pe": c["pe"],
-                                                     "r": c["ratings_bhs"], "ud": c["ratings_updated"], "n": c["n_analysts"]}.items()
+                                                     "r": c["ratings_bhs"], "ud": c["ratings_updated"], "n": c["n_analysts"],
+                                                     **_fund(extra.get(c["symbol"]) or {})}.items()
                                    if v not in (None, [], "")} for c in calls}}
+    fk = ["roe", "opm", "debt", "revg", "epsg", "fcfy"]
+    for k in fk:
+        vals = [v[k] for v in details["d"].values() if k in v]
+        details["med"][k] = round(float(np.median(vals)), 1) if vals else None
     Path(a.out).with_name("details.json").write_text(json.dumps(details, separators=(",", ":")))
     print(result["summary"])
     if missing:
