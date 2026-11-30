@@ -3,3 +3,7 @@ __pycache__/
 data/
 *.json
 output/
+prices.json
+positions.json
+quotes.json
+run*.json
