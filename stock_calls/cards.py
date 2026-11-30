@@ -5,18 +5,19 @@ from pathlib import Path
 
 RULES = json.loads((Path(__file__).resolve().parent.parent / "data" / "trade_rules.json").read_text())
 
-def make_card(n, s, setup, text, entry, stop, now_hhmm, rules=RULES):
+def make_card(n, s, setup, text, entry, stop, now_hhmm, rules=RULES, cash=None):
+    budget = rules["budget"] if cash is None else max(0.0, min(rules["budget"], cash))
     if stop is None or stop >= entry:
         stop = round(entry * 0.985, 2)  # no natural stop: 1.5% below entry
     risk_ps = round(entry - stop, 2)
     if risk_ps < entry * 0.0035:  # OCO legs must be >= 0.25% from market; keep some room
         risk_ps = round(entry * 0.0035, 2); stop = round(entry - risk_ps, 2)
     target = round(entry + rules["reward_to_risk"] * risk_ps, 2)
-    shares = math.floor(min(rules["budget"] / entry, rules["risk_per_trade"] / risk_ps))
+    shares = math.floor(min(budget / entry, rules["risk_per_trade"] / risk_ps))
     card = {"n": n, "s": s, "setup": setup, "why": text, "at": now_hhmm, "side": "buy", "limit": round(entry, 2),
             "stop": stop, "target": target, "shares": shares, "risk_usd": round(shares * risk_ps, 2),
             "reward_usd": round(shares * (target - entry), 2), "cost_usd": round(shares * entry, 2),
-            "status": "suggested" if shares >= 1 else "too pricey for the $%d budget" % rules["budget"]}
+            "status": "suggested" if shares >= 1 else "too pricey for the $%.0f cash left" % budget}
     return card
 
 def allowed(cards_today, live_today, now_hhmm, rules=RULES):

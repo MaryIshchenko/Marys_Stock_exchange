@@ -89,6 +89,7 @@ def main():
     ap.add_argument("--now", required=True)
     ap.add_argument("--backtest", default="data/intraday_backtest.json")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--cash", type=float, help="cash / buying power left in the MCP account right now (cards are sized to it)")
     ap.add_argument("--live", help="json list of today's real trades from live/<date> (for the daily loss limits)")
     a = ap.parse_args()
     now = pd.Timestamp(a.now).tz_localize("America/New_York") if pd.Timestamp(a.now).tzinfo is None else pd.Timestamp(a.now)
@@ -131,7 +132,7 @@ def main():
             taken.add(s)
             ok, why_not = allowed(cards, live, now.strftime("%H:%M"))
             if ok:
-                c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"))
+                c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"), cash=args.cash)
                 if c["shares"] < 1:
                     c["n"] = 0
                 cards.append(c)

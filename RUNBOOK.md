@@ -185,7 +185,7 @@ After step 1 of the day-trade desk below (today's 5-minute bars, which cover `DA
 
 1. **Bars.** Call `get_equity_historicals` once with `symbols` = `DAYTRADE_LIST` from `daytrade_run.py` plus `SPY`, `interval` = `5minute`, `start_time` = the previous trading day at 13:30Z (so yesterday's close is included), no `end_time`. If the call is rejected as too large, split the symbols in two calls. Save the response file(s).
 2. **State.** `db_get` `daytrades/<today>`. If it exists, write its data to `dt_state.json` and keep its `version`.
-3. **Run.** `db_get` `live/<today>` and write its `trades` list to `live_today.json` (or `[]`). Then `python3 daytrade_run.py --bars <files> --state dt_state.json --live live_today.json --now "<today>T<HH:MM New York time>" --out dt_today.json`.
+3. **Run.** `db_get` `live/<today>` and write its `trades` list to `live_today.json` (or `[]`). Read the MCP account's cash with `get_accounts` (read-only; account in `data/trade_rules.json`, use its buying power / cash available) as CASH. Then `python3 daytrade_run.py --bars <files> --state dt_state.json --live live_today.json --cash CASH --now "<today>T<HH:MM New York time>" --out dt_today.json`.
 4. **Save.** `set` `daytrades/<today>` = `dt_today.json` (use `ifVersion` if it existed).
 5a. **Trade cards (real account, Mary decides).** For every new card in `dt_today.json.cards` with `status` "suggested", the push must start with:
     `CARD <n>: BUY <shares> <SYM> at $<limit> (stop $<stop>, target $<target>; risk $<risk_usd>, gain $<reward_usd>). <why>. Reply "buy <n>" in Claude to place it.`
