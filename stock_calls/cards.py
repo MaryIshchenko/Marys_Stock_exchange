@@ -27,7 +27,11 @@ def allowed(cards_today, live_today, now_hhmm, rules=RULES):
         return False, "max %d cards today" % rules["max_cards_per_day"]
     closed = [t for t in live_today if t.get("pnl") is not None]
     if sum(1 for t in closed if t["pnl"] < 0) >= rules["max_losses_per_day"]:
-        return False, "2 losing trades today: done for the day"
+        return False, "%d losing trades today: done for the day" % rules["max_losses_per_day"]
     if sum(t["pnl"] for t in closed) <= -rules["max_loss_per_day"]:
         return False, "daily loss limit reached"
+    if rules.get("daily_goal") and sum(t["pnl"] for t in closed) >= rules["daily_goal"]:
+        return False, "daily goal of $%d reached: done for the day" % rules["daily_goal"]
+    if rules.get("one_position_at_a_time") and any(t.get("pnl") is None for t in live_today):
+        return False, "a real trade is still open (one at a time with the $%d budget)" % rules["budget"]
     return True, ""
