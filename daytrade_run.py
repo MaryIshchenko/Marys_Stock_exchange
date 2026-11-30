@@ -29,7 +29,9 @@ MAX_TRADES = 5      # per day
 TARGET = 50.0       # daily goal in dollars
 DAYTRADE_LIST = ["NVDA", "AMD", "TSLA", "META", "AMZN", "AAPL", "MSFT", "GOOGL", "AVGO", "MU", "ORCL", "NFLX",
                  "SMCI", "CRWV", "XOM", "OXY", "VLO", "MPC", "PBR", "NU", "TSM", "CRDO", "VRT", "GEV", "CEG",
-                 "LLY", "COST", "BABA", "COIN", "PLTR", "HOOD", "SOFI", "MSTR"]
+                 "LLY", "COST", "BABA", "COIN", "PLTR", "HOOD", "SOFI", "MSTR",
+                 # stable, slow-moving names (added Nov 30, 2026 to measure them live)
+                 "KO", "PEP", "PG", "CL", "JNJ", "MRK", "MCD", "WMT", "KDP", "MDLZ", "V", "MA"]
 RANK = ["dip_noon", "gap_go", "gap_rev", "orb"]  # by combined backtest record
 TEXT = {
     "gap_go": "Gapped up 2%+ and held above the open for the first 30 minutes",

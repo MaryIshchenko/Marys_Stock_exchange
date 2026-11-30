@@ -145,3 +145,33 @@ def summarize(t: pd.DataFrame, n_days: int) -> dict:
                   "worst_day_pct": round(float(daily.min() * 100), 2), "best_day_pct": round(float(daily.max() * 100), 2),
                   "green_days_pct": round(float((daily > 0).mean() * 100), 1)}
     return out
+
+
+def pair_trades(a: pd.DataFrame, b: pd.DataFrame, enter: float = 0.01, exit_: float = 0.0025, cost: float = 0.0005) -> list[tuple]:
+    """Intraday pairs, long only: during 10:00-15:00, when one stock lags its partner by more
+    than `enter` since the open, buy the laggard at the next bar's open; sell when the gap
+    closes to within `exit_` or at the close. One trade per day per pair."""
+    out = []
+    for d, ga in a.groupby(a.index.date):
+        gb = b[b.index.date == d]
+        j = ga.index.intersection(gb.index)
+        if len(j) < 10:
+            continue
+        A, B = ga.loc[j], gb.loc[j]
+        spread = np.log(A["close"] / A["open"].iloc[0]) - np.log(B["close"] / B["open"].iloc[0])
+        times = pd.Series(j.time, index=j)
+        ok = (times >= _t("10:00")) & (times < _t("15:00"))
+        sig = spread[ok & (spread.abs() > enter)]
+        if sig.empty:
+            continue
+        ts = sig.index[0]
+        i = j.get_loc(ts)
+        if i + 1 >= len(j):
+            continue
+        lag, lead = (A, B) if sig.iloc[0] < 0 else (B, A)
+        entry = lag["open"].iloc[i + 1]
+        after = spread.iloc[i + 1:]
+        closed = after[after.abs() <= exit_]
+        exit_px = lag["close"].loc[closed.index[0]] if len(closed) else lag["close"].iloc[-1]
+        out.append((d, "A" if lag is A else "B", float(exit_px / entry - 1 - cost)))
+    return out

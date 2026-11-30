@@ -99,6 +99,7 @@ The universe is built fresh each day. Use read-only tools only.
     - Also append to `data/eps_history.txt` any report from step 10c that isn't there yet (same format), then commit + push `data/eps_history.txt`.
     - Run `preview_scan` for the upcoming symbols with column `IV30` = `atmIv30Day`; write `iv.json` = `{SYM: value}`.
     - Run `python3 earnings_run.py --prices <step 9 history files> --upcoming upcoming.json --iv iv.json --out preearn.json`, then `set` `preearn/latest` = `preearn.json` without its `summary` key. Put its `summary` in the email right after the TURNAROUND WATCH block.
+10h. **Holiday calendar.** Read `data/holidays.json`. If a window starts within the next 5 trading days or is running today, add a `HOLIDAY CALENDAR` block to the email: window name and dates, then its "usually beat" stocks as `<SYM> beat the S&P 500 in X of Y years, avg +Z%`, then "usually lagged" names. End the block with: `About as many patterns as luck alone would produce; watch, don't bet big.` Re-run the study each January 2nd (`stock_calls/holidays.py`: fetch 10+ years of daily split-adjusted bars for the stocks in `data/holidays.json` plus SPY and XRT, run `study()` and `summarize()`, rebuild `data/holidays.json`, commit + push, `set` `holidays/latest`).
 11. **Score.** Write `inputs.json = {"ratings","fundamentals","owned","groups","earnings"}`, then run:
 
     `python3 calls.py --prices <files> --inputs inputs.json --radar radar_state.json --quality quality.json --turnaround turnaround.json --out calls.json`

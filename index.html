@@ -203,6 +203,12 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
   </section>
 
   <section>
+    <h2>Holiday calendar</h2>
+    <p class="meta" style="margin-top:-6px">Do some stocks beat the S&amp;P 500 around the same holiday every year? Checked year by year since 2016 for 35 stores, travel, candy, shipping and drink stocks. Bars show each year: green = beat the S&amp;P 500 in that window, red = lagged it.</p>
+    <div id="hol"><div class="empty">Loading.</div></div>
+  </section>
+
+  <section>
     <h2>Event radar</h2>
     <p class="meta" style="margin-top:-6px">Real-world events the system watches: weather, wars, storms. Each one nudges the calls for the stocks it affects, and the scoreboard checks whether those nudges actually help.</p>
     <div class="strips" id="radar"><div class="empty">The morning run fills this in.</div></div>
@@ -593,6 +599,7 @@ function renderDT(){
       <details class="explain"><summary>Every setup we tested (after 0.10% trading costs)</summary><div class="exp"><div class="scroll"><table class="bt"><thead><tr><th>Setup</th><th class="n" colspan="3">5-minute bars, ${esc((bt['5min']||{}).period||'')}</th><th class="n" colspan="3">Hourly bars, ${esc((bt.hour||{}).period||'')}</th></tr>
       <tr><th></th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg / trade</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg / trade</th></tr></thead><tbody>
       ${['gap_go','gap_rev','orb','dip_noon','leaders','last_30','open_close'].map(k => row(k, s5[k], sh[k])).join('')}</tbody></table></div>
+      ${r.stable ? `<p><b>Stable stocks only</b> (KO, PEP, PG, WMT, V, MA and 6 more): they move only about 1.3-1.8% from low to high on a typical day, so after costs there is very little left. Buying at the open and selling at the close: ${r.stable.oc}. The only setup with a positive result was "gap down, green start" (${r.stable.gr}), but it fired just 15 times in 3 months, too few to trust. <b>Coke/Pepsi-style pairs during the day</b> (buy the one that fell behind its partner by 1%, sell when they line up again), tested on 10 months of 30-minute bars: ${r.stable.pairs}. None made money. These stocks are now on the live paper desk so we keep measuring.</p>` : ''}
       <p><b>How to read it:</b> "Avg / trade" is the average gain or loss per trade after costs. To make $50 a day at +0.1% per trade you would need $50,000 in trades every day; at the averages above, most setups lose money. The one that worked for most of 2026 (buying a stock-specific dip at noon) lost money in September to November, when the whole market was falling.</p>
       <p>Data: Robinhood 5-minute and hourly price bars for 33 actively traded stocks (big tech, chips, oil, Brazil, crypto-linked). Research: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101">Chague, De-Losso &amp; Giovannetti, "Day Trading for a Living?"</a> found 97% of persistent day traders in Brazil lost money.</p></div></details>`;
   }
@@ -620,6 +627,23 @@ function renderDT(){
         <div class="dtbars" role="img" aria-label="Daily paper P&L">${done.map(d => `<i title="${esc(d.date)}: ${money(d.pnl||0)}" style="height:${Math.max(2, Math.abs(d.pnl||0)/mx*90)}px;background:${(d.pnl||0)>=0?'var(--green)':'var(--red)'}"></i>`).join('')}</div>`;
     }
   }
+}
+
+let holDoc = null;
+function renderHol(){
+  const el = $('hol'); if(!el || !holDoc) return;
+  const d = holDoc, today = new Date().toISOString().slice(0,10);
+  const yrs = by => { const ks = Object.keys(by||{}).sort(); const mx = Math.max(5, ...ks.map(k => Math.abs(by[k])));
+    return `<span style="display:inline-flex;align-items:center;gap:2px;height:28px;vertical-align:middle" title="${ks.map(k => k + ': ' + (by[k]>0?'+':'') + by[k] + '%').join(', ')}">${ks.map(k => `<i style="display:block;width:5px;height:${Math.max(2, Math.abs(by[k])/mx*28)}px;background:${by[k]>0?'var(--green)':'var(--red)'};align-self:${by[k]>0?'flex-end':'flex-start'}"></i>`).join('')}</span>`; };
+  const line = (x, good) => `<tr><td><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button>${x.strong ? ' <span class="tag2">consistent</span>' : ''}</td><td class="n">${esc(x.beat)}</td><td class="n">${sgn(x.avg)}</td><td class="n">${esc(x.early)} · ${esc(x.late)}</td><td>${yrs(x.by_year)}</td></tr>`;
+  const card = w => { const live = w.start <= today && today <= w.end;
+    const head = `<h3 class="sub" style="margin-top:6px">${esc(w.window)} ${live ? '<span class="cl BUY">NOW</span>' : ''}</h3><div class="meta">${esc(w.start)} to ${esc(w.end)} · about ${esc(w.who)}</div>`;
+    if(!w.winners.length && !w.losers.length) return `<article class="tcard WATCH">${head}<div>No stock showed a reliable pattern here.</div></article>`;
+    const tbl = (list, title) => list.length ? `<div><b>${title}</b><div class="scroll"><table class="bt"><thead><tr><th>Stock</th><th class="n">Years beat</th><th class="n">Avg vs S&amp;P</th><th class="n">Early · recent years</th><th>Each year</th></tr></thead><tbody>${list.map(x => line(x)).join('')}</tbody></table></div></div>` : '';
+    return `<article class="tcard ${w.winners.length ? '' : 'WATCH'}">${head}${tbl(w.winners, 'Usually beat the S&P 500')}${tbl(w.losers, 'Usually lagged')}</article>`; };
+  el.innerHTML = `<div class="warnbox"><b>Read with care.</b> We checked ${d.combos} stock-and-holiday combinations. By pure luck, about ${Math.round(d.chance_each)} would beat the S&amp;P 500 in 8 of 10 years, and about as many would lag it. We found ${d.found_winners} that beat and ${d.found_losers} that lagged, which is about what luck alone produces. So most of these "patterns" are probably coincidence. The few with the strongest record (high in both early and recent years, like ULTA in the Santa rally, 9 of 10 years) are worth watching, not betting the house on. A beat in 8 of 10 years still means losing 2 of 10.</div>
+    <div class="tlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr))">${d.windows.map(card).join('')}</div>
+    <p class="meta">Source: Robinhood daily prices (split-adjusted), ${esc(d.years)}. "Avg vs S&amp;P" = average extra return over the S&amp;P 500 in that window. Valentine's Day showed nothing, not even for chocolate makers (HSY, MDLZ).</p>`;
 }
 function renderCalls(){
   const gcount = k => !callDay || !Array.isArray(callDay.calls) ? '' : callDay.calls.map(expand).filter(c => { const g = c.groups || []; return k === 'all' || (k === 'sp' ? g.some(x => String(x).startsWith('sp_')) : g.includes(k)); }).length;
@@ -826,6 +850,7 @@ render();
   }, fail);
   db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); }, fail);
   db.doc('daytrade_meta/replay').onSnapshot(s => { dtReplay = s.exists ? s.data() : null; renderDT(); }, fail);
+  db.doc('holidays/latest').onSnapshot(s => { holDoc = s.exists ? s.data() : null; renderHol(); }, fail);
   db.doc('preearn/latest').onSnapshot(s => { preDoc = s.exists ? s.data() : null; renderPre(); renderCalls(); }, fail);
   db.doc('turnaround/latest').onSnapshot(s => { turnDoc = s.exists ? s.data() : null; renderTurn(); renderCalls(); }, fail);
   db.doc('scoreboard/latest').onSnapshot(s => { board = s.exists ? s.data() : null; renderBoard(); }, fail);
