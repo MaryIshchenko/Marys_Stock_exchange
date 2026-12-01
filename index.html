@@ -241,6 +241,9 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <h3 class="sub">Overnight &amp; bounce desks <span class="tag">PAPER · NEW DEC 1</span></h3>
     <p class="meta" style="margin-top:-4px">Two patterns from the event study, tested live with pretend money. <b>Overnight:</b> every day, buy MU, AMD, TSLA, AVGO, NVDA at the close and sell at the next open ($1,000 each). <b>Bounce:</b> when the S&amp;P 500 closes down 2%+, buy NVDA and AMZN at that close and sell the next day's close. Costs are taken off every trade. Updated each morning.</p>
     <div id="nightly"><div class="empty">The first results come with the Dec 3 morning report.</div></div>
+    <h3 class="sub">Copy-insiders desk <span class="tag">PAPER · NEW DEC 1</span></h3>
+    <p class="meta" style="margin-top:-4px">When 3 or more company insiders buy their own company's stock ($100,000+ in total, company worth $300M+), buy $500 at the next open and sell about 6 months later. Research: insider <i>buying</i> has predicted better-than-average returns over 6–12 months, though the edge has shrunk. The buy list comes from the script on Mary's Mac.</p>
+    <div id="insider"><div class="empty">Starts once the Mac script is running (it collects the insider buy list each morning).</div></div>
     <h3 class="sub">Quant portfolio <span class="tag">PAPER · NEW DEC 1</span></h3>
     <p class="meta" style="margin-top:-4px">Seven signals (momentum, last week's reversal, near 52-week high, calm stocks, trend, same-month history, overnight drift) combined into one score for each S&amp;P 500 stock. Each signal only counts as much as it has worked in the past 5 years. Every week it holds the top 20 equally. Long only, no borrowing, costs included.</p>
     <div id="quant"><div class="empty">Starts once the nightly data has run (first weekday evening after setup).</div></div>
@@ -795,6 +798,18 @@ function renderNightly(){
     (rows ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Desk</th><th>Stock</th><th>Held</th><th class="n">Paper buy → sell</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="meta" style="margin-top:8px">No live paper trades yet: the first overnight trade opens at today\'s close and shows up in the morning report two days later.</div>') +
     `<p class="meta" style="font-size:12px">Prices as of ${esc(d.as_of || '')}. Paper only: nothing is bought for you.</p>`;
 }
+let insDoc = null;
+function renderInsider(){
+  const el = $('insider'); if(!el || !insDoc) return;
+  const S = insDoc.summary || {}, T = (insDoc.trades || []).filter(t => t.status === 'open' || t.status === 'closed').slice(-12).reverse();
+  const rows = T.map(t => `<tr><td><b>${esc(t.s)}</b></td><td>${esc(t.signal)} · ${t.insiders ?? '–'} insiders, ${money(t.value || 0)}</td><td class="n">$${num(t.buy,2)} → $${num(t.status === 'open' ? t.last : t.sell,2)}</td><td>${t.status === 'open' ? `sell in ${t.sell_due_in_days} days` : 'sold ' + esc(t.out)}</td><td class="n ${t.usd >= 0 ? 'pos' : 'neg'}">${money(t.usd)}</td></tr>`).join('');
+  el.innerHTML = `<div class="cf" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="panel"><div class="k">Total so far</div><div class="v ${(S.total_usd||0) >= 0 ? 'pos' : 'neg'}">${money(S.total_usd || 0)}</div><div class="s">${S.open || 0} open · ${S.closed || 0} closed${S.win_pct_closed != null ? ` · ${S.win_pct_closed}% winners` : ''}</div></div>
+      <div class="panel"><div class="k">Money in use</div><div class="v">${money(S.invested_usd || 0)}</div><div class="s">$500 per copied buy</div></div></div>` +
+    (rows ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th>Insider buy</th><th class="n">Paper buy → now</th><th>When</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : `<div class="meta" style="margin-top:8px">${insDoc.source_ok ? 'No cluster buys have qualified yet.' : "Waiting for the insider list from the Mac script."}</div>`) +
+    `<p class="meta" style="font-size:12px">Rules: ${esc(insDoc.rules || '')}. Paper only: nothing is bought for you.</p>`;
+}
 let quantDoc = null;
 const SIGNAL_NAME = {momentum:'12-month momentum', reversal:"last week's reversal", near_high:'near 52-week high', low_vol:'calm stocks', trend:'above 200-day average', season:'same-month history', overnight:'overnight drift'};
 function renderQuant(){
@@ -1219,6 +1234,7 @@ render();
   db.doc('public/latest').onSnapshot(s => { pubDoc = s.exists ? s.data() : null; renderPublic(); }, fail);
   db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); renderCash(); }, fail);
   db.doc('nightly/latest').onSnapshot(s => { nightDoc = s.exists ? s.data() : null; renderNightly(); }, fail);
+  db.doc('insider/latest').onSnapshot(s => { insDoc = s.exists ? s.data() : null; renderInsider(); }, fail);
   db.doc('quant/latest').onSnapshot(s => { quantDoc = s.exists ? s.data() : null; renderQuant(); }, fail);
   db.collection('live').orderBy('date', 'desc').limit(60).onSnapshot(snap => { liveDays = snap.docs.map(d => d.data()); renderCash(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);
