@@ -40,3 +40,9 @@ Optional phone ping: `NTFY_TOPIC=<your topic> ./local/start.sh` also sends a sho
 
 - A site that doesn't answer is skipped for that day; the morning report falls back to its own lookups.
 - If `git push` fails, the file is pushed on the next run; nothing breaks.
+
+## Kalshi logger (read-only)
+`kalshi_log.py` saves Kalshi's 15-minute Bitcoin market prices every minute (24/7, while the Mac is awake and
+`start.sh` is running) into `data/local/kalshi/`, and pushes once a day around 7:00. It never trades and needs no
+Kalshi account. After 2-3 weeks, `python3 -m stock_calls.kalshi_check --out kalshi_check.json` shows whether any
+price level wins more often than it costs (after fees). Test it now with `python3 local/kalshi_log.py --once`.
