@@ -790,8 +790,8 @@ function renderNightly(){
       <div class="s">${v.trades || 0} trades since ${esc(d.start)}${v.win_pct != null ? ` · ${v.win_pct}% winners` : ''}</div>
       <div class="s" style="margin-top:6px">Same rules over the last ~15 months: ${money(l.total_usd || 0)} (${l.trades || 0} trades, ${l.win_pct ?? '–'}% winners)</div>
       <div class="s">Study: ${esc(v.study || l.study || '')}</div></div>`; };
-  const rows = (d.recent || []).slice(-8).reverse().map(t => `<tr><td>${esc(t.desk)}</td><td><b>${esc(t.s)}</b></td><td>${esc(t.in)} → ${esc(t.out)}</td><td class="n">$${num(t.buy,2)} → $${num(t.sell,2)}</td><td class="n ${t.usd >= 0 ? 'pos' : 'neg'}">${money(t.usd)}</td></tr>`).join('');
-  el.innerHTML = `<div class="cf" style="grid-template-columns:repeat(2,minmax(0,1fr))">${box('overnight','Overnight desk')}${box('bounce','Bounce desk')}</div>` +
+  const rows = (d.recent || []).slice(-12).reverse().map(t => `<tr><td>${esc(t.desk === 'calm_night' ? 'calm night' : t.desk)}</td><td><b>${esc(t.s)}</b></td><td>${esc(t.in)} → ${esc(t.out)}</td><td class="n">$${num(t.buy,2)} → $${num(t.sell,2)}</td><td class="n ${t.usd >= 0 ? 'pos' : 'neg'}">${money(t.usd)}</td></tr>`).join('');
+  el.innerHTML = `<div class="cf" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${box('overnight','Overnight desk (tech)')}${box('calm_night','Calm night desk (gold, silver, calm stocks)')}${box('bounce','Bounce desk')}</div>` +
     (rows ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Desk</th><th>Stock</th><th>Held</th><th class="n">Paper buy → sell</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="meta" style="margin-top:8px">No live paper trades yet: the first overnight trade opens at today\'s close and shows up in the morning report two days later.</div>') +
     `<p class="meta" style="font-size:12px">Prices as of ${esc(d.as_of || '')}. Paper only: nothing is bought for you.</p>`;
 }
