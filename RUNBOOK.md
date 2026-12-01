@@ -198,7 +198,8 @@ After step 1 of the day-trade desk below (today's 5-minute bars, which cover `DA
 3. **Run.** `db_get` `live/<today>` and write its `trades` list to `live_today.json` (or `[]`). Read the MCP account's cash with `get_accounts` (read-only; account in `data/trade_rules.json`, use its buying power / cash available) as CASH. Then `python3 daytrade_run.py --bars <files> --state dt_state.json --live live_today.json --cash CASH --now "<today>T<HH:MM New York time>" --out dt_today.json`.
 4. **Save.** `set` `daytrades/<today>` = `dt_today.json` (use `ifVersion` if it existed).
 5a. **Trade cards (real account, Mary decides).** For every new card in `dt_today.json.cards` with `status` "suggested", the push must start with:
-    `CARD <n>: BUY <shares> <SYM> at $<limit> (stop $<stop>, target $<target>; risk $<risk_usd>, gain $<reward_usd>). <why>. Reply "buy <n>" in Claude to place it.`
+    `CARD <n>: BUY <shares> <SYM> at $<limit> (stop $<stop>, target $<target>; risk $<risk_usd>, gain $<reward_usd>). Setup: <setup_name>, win chance ~<win_pct>% (<tested> past trades; last 3 months <recent_win_pct>%), average <+/-$ev_usd> per card. <why>. Reply "buy <n>" in Claude to place it.`
+    (Take `setup_name`, `win_pct`, `tested`, `recent_win_pct` and `ev_usd` from the card; leave that part out if the card has no `win_pct`.)
     Never place, change or cancel orders in a scheduled run (see ORDERS.md). If `cards_blocked` is set, one line: `No more cards today: <reason>.`
 5. **Message.** Add one line to the intraday final message only if a paper trade opened, stopped out, or (at the 16:05 run) the day closed: `Day trades (paper): <SYM setup bought/stopped/sold @ price>; day P&L $X of $50 goal.` A day-trade line alone counts as a change (don't send "No changes.").
 6. Never place, review or cancel a real order, whatever the numbers say. Real trading needs Mary's explicit go-ahead and a separate setup.

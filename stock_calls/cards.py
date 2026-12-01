@@ -4,6 +4,25 @@ import json, math
 from pathlib import Path
 
 RULES = json.loads((Path(__file__).resolve().parent.parent / "data" / "trade_rules.json").read_text())
+try:
+    BT = json.loads((Path(__file__).resolve().parent.parent / "data" / "intraday_backtest.json").read_text())
+except Exception:
+    BT = {}
+SETUP_NAME = {"gap_go": "Gap up and hold", "gap_rev": "Gap down, green start", "orb": "Opening-range breakout",
+              "dip_noon": "Noon dip", "leaders": "Morning leaders", "last_30": "Last 30 minutes", "open_close": "Buy open, sell close"}
+
+
+def odds(setup):
+    """Backtest record for a setup: win chance over all tested trades, and over the most recent sample.
+    '5min' = Sep-Nov 2026 (5-minute bars), 'hour' = Jan-Sep 2026 (hourly bars)."""
+    recs = [(BT.get(k, {}).get("setups") or {}).get(setup) for k in ("5min", "hour")]
+    recs = [r for r in recs if r]
+    if not recs: return None
+    n = sum(r["trades"] for r in recs)
+    win = sum(r["win_pct"] * r["trades"] for r in recs) / n
+    recent = (BT.get("5min", {}).get("setups") or {}).get(setup)
+    return {"win_pct": round(win), "trades": n, "recent_win_pct": round(recent["win_pct"]) if recent else None,
+            "recent_trades": recent["trades"] if recent else None}
 
 def make_card(n, s, setup, text, entry, stop, now_hhmm, rules=RULES, cash=None):
     budget = rules["budget"] if cash is None else max(0.0, min(rules["budget"], cash))
@@ -17,7 +36,13 @@ def make_card(n, s, setup, text, entry, stop, now_hhmm, rules=RULES, cash=None):
     card = {"n": n, "s": s, "setup": setup, "why": text, "at": now_hhmm, "side": "buy", "limit": round(entry, 2),
             "stop": stop, "target": target, "shares": shares, "risk_usd": round(shares * risk_ps, 2),
             "reward_usd": round(shares * (target - entry), 2), "cost_usd": round(shares * entry, 2),
-            "status": "suggested" if shares >= 1 else "too pricey for the $%.0f cash left" % budget}
+            "status": "suggested" if shares >= 1 else "too pricey for the $%.0f cash left" % budget,
+            "setup_name": SETUP_NAME.get(setup, setup)}
+    o = odds(setup)
+    if o:
+        p = o["win_pct"] / 100
+        card.update(win_pct=o["win_pct"], tested=o["trades"], recent_win_pct=o["recent_win_pct"], recent_tested=o["recent_trades"],
+                    ev_usd=round(p * card["reward_usd"] - (1 - p) * card["risk_usd"], 2))
     return card
 
 def allowed(cards_today, live_today, now_hhmm, rules=RULES):

@@ -694,6 +694,7 @@ function renderDT(){
       <div><b>BUY ${c.shares} at $${num(c.limit,2)}</b> (costs $${num(c.cost_usd,0)})</div>
       <div>Stop <b class="neg">$${num(c.stop,2)}</b> (risk $${num(c.risk_usd,2)}) &middot; Target <b class="pos">$${num(c.target,2)}</b> (gain $${num(c.reward_usd,2)})</div>
       <div class="meta">${esc(c.why)}</div>
+      <div><b>Setup:</b> ${esc(c.setup_name || SETUP_NAME[c.setup] || c.setup)}${typeof c.win_pct === 'number' ? ` &middot; <b>Win chance ~${c.win_pct}%</b> <span class="meta">(${c.tested} past trades${typeof c.recent_win_pct === 'number' ? `; last 3 months ${c.recent_win_pct}%` : ''})</span><br><span class="meta">Average result per card like this: <b class="${c.ev_usd >= 0 ? 'pos' : 'neg'}">${c.ev_usd >= 0 ? '+' : '−'}$${num(Math.abs(c.ev_usd),2)}</b> (break-even needs ~${Math.round(100 * c.risk_usd / ((c.risk_usd + c.reward_usd) || 1))}%)</span>` : ''}</div>
       <div class="cplan">To trade it: tell Claude <b>"buy ${c.n}"</b>. You see the exact order before anything is placed.</div></article>`).join('')}</div>` : (today.cards_blocked ? `<p class="meta">No more cards today: ${esc(today.cards_blocked)}.</p>` : '');
     $('dtToday').innerHTML = cardHtml + `<h3 class="sub">Today (${esc(today.date)}, updated ${esc(today.updated||'')}${today.final ? ', final' : ''})</h3>
       <div style="font-size:18px"><b class="${pnl >= 0 ? 'pos' : 'neg'}">${money(pnl)}</b> of the $${tgt} goal</div>${bar}
