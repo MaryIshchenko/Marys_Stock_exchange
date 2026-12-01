@@ -8,3 +8,4 @@ run*.json
 # working files from runs (data/ is tracked on purpose: rules, backtests and logs the scheduled runs need)
 /*.json
 !package.json
+local/.state.json

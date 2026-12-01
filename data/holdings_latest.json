@@ -1,0 +1,510 @@
+{
+ "date": "2026-12-01",
+ "account": "main (read-only)",
+ "items": [
+  {
+   "s": "UNCY",
+   "method": "options",
+   "events": [],
+   "news": "",
+   "sources": [],
+   "shares": 539.7393,
+   "cost": 4.78,
+   "px": 3.99,
+   "value": 2153.56,
+   "pnl": -426.39,
+   "pnl_pct": -16.5,
+   "call": "HOLD",
+   "zone": 5.54,
+   "zone_pct": 38.9,
+   "rethink": 1.66,
+   "target": 26.3,
+   "target_pct": 559.1,
+   "zone_vs_cost": 15.9,
+   "breakeven_pct": 19.8,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain)",
+   "kind": "hold"
+  },
+  {
+   "s": "SONY",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-02-05",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Raised its full-year profit forecast Nov 5 (games, movies, music); GTA VI launch Nov 19 lifted PlayStation.",
+   "sources": [
+    "https://tickerspark.ai/market/sony-group-corporation-sony-rises-7-on-profit-boost-1793890885685",
+    "https://investinglive.com/stocks/gta-vi-lifts-sony-shares-as-playstation-takes-three-quarters-of-17-million-sales/"
+   ],
+   "shares": 19.0262,
+   "cost": 24.44,
+   "px": 27.82,
+   "value": 529.21,
+   "pnl": 64.21,
+   "pnl_pct": 13.8,
+   "call": "HOLD",
+   "zone": 29.94,
+   "zone_pct": 7.7,
+   "rethink": 24.62,
+   "target": 32.21,
+   "target_pct": 15.8,
+   "zone_vs_cost": 22.5,
+   "breakeven_pct": -12.1,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain)",
+   "kind": "hold"
+  },
+  {
+   "s": "PBR.A",
+   "method": "history",
+   "events": [
+    {
+     "date": "2026-12-23",
+     "what": "Dividend record date for ADR holders (paid Mar 1 and Mar 29)",
+     "kind": "dividend"
+    },
+    {
+     "date": "2027-03-05",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Q3 profit up 21.5%; raised 2026 production and cash-flow forecasts; new dividend declared.",
+   "sources": [
+    "https://brazilenergyinsight.com/2026/11/11/petrobras-informs-about-shareholder-remuneration-9/",
+    "https://oilprice.com/Company-News/Petrobras-Q3-Profit-Rises-22-as-Oil-Production-Hits-New-Record.html"
+   ],
+   "shares": 28.7799,
+   "cost": 14.06,
+   "px": 14.96,
+   "value": 430.69,
+   "pnl": 26.05,
+   "pnl_pct": 6.4,
+   "call": "BUY",
+   "zone": 16.37,
+   "zone_pct": 9.4,
+   "rethink": 12.86,
+   "target": 21.53,
+   "target_pct": 43.9,
+   "zone_vs_cost": 16.4,
+   "breakeven_pct": -6.0,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain). Keep it through Dec 23 to collect the dividend",
+   "kind": "hold"
+  },
+  {
+   "s": "ORCL",
+   "method": "options",
+   "events": [
+    {
+     "date": "2026-12-14",
+     "what": "Earnings (after close)",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Big AI cloud backlog, but heavy borrowing and reliance on OpenAI worry investors; S&P cut its credit rating to BBB- this year.",
+   "sources": [
+    "https://www.streetinsider.com/dr/quote.php?q=ORCL",
+    "https://www.nasdaq.com/articles/why-oracle-stock-just-jumped"
+   ],
+   "shares": 3.2637,
+   "cost": 145.5,
+   "px": 110.41,
+   "value": 360.34,
+   "pnl": -114.53,
+   "pnl_pct": -24.1,
+   "call": "HOLD",
+   "zone": 135.11,
+   "zone_pct": 22.4,
+   "rethink": 73.35,
+   "target": 244.11,
+   "target_pct": 121.1,
+   "zone_vs_cost": -7.1,
+   "breakeven_pct": 31.8,
+   "when": "Hold. Still below what you paid: getting back to $145.50 needs +32%. Re-check Dec 4. Earnings Dec 14: expect a big move; decide before it whether to hold through it",
+   "kind": "hold"
+  },
+  {
+   "s": "TNYA",
+   "method": "options",
+   "events": [],
+   "news": "",
+   "sources": [],
+   "shares": 899.0,
+   "cost": 0.71,
+   "px": 0.4,
+   "value": 356.45,
+   "pnl": -281.84,
+   "pnl_pct": -44.2,
+   "call": "HOLD",
+   "zone": 0.53,
+   "zone_pct": 34.6,
+   "rethink": 0.19,
+   "target": 3.67,
+   "target_pct": 824.8,
+   "zone_vs_cost": -25.4,
+   "breakeven_pct": 79.1,
+   "when": "Hold. Still below what you paid: getting back to $0.71 needs +79%. Re-check Dec 4",
+   "kind": "hold"
+  },
+  {
+   "s": "CRWV",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-02-26",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Jumped about 22% on Nov 23 as AI cloud names rallied; very jumpy stock with a large backlog but big interest costs.",
+   "sources": [
+    "https://pages.m1.com/invest/stocks/CRWV"
+   ],
+   "shares": 6.0404,
+   "cost": 40.73,
+   "px": 48.02,
+   "value": 290.09,
+   "pnl": 44.06,
+   "pnl_pct": 17.9,
+   "call": "HOLD",
+   "zone": 61.17,
+   "zone_pct": 27.4,
+   "rethink": 28.31,
+   "target": 111.59,
+   "target_pct": 132.4,
+   "zone_vs_cost": 50.2,
+   "breakeven_pct": -15.2,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain)",
+   "kind": "hold"
+  },
+  {
+   "s": "MU",
+   "method": "options",
+   "events": [
+    {
+     "date": "2026-12-17",
+     "what": "Earnings (after close)",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Memory prices and AI demand drive it; earnings day moves are usually large.",
+   "sources": [],
+   "shares": 0.2947,
+   "cost": 927.88,
+   "px": 690.34,
+   "value": 203.44,
+   "pnl": -70.0,
+   "pnl_pct": -25.6,
+   "call": "BUY",
+   "zone": 835.27,
+   "zone_pct": 21.0,
+   "rethink": 472.94,
+   "target": 1583.3,
+   "target_pct": 129.4,
+   "zone_vs_cost": -10.0,
+   "breakeven_pct": 34.4,
+   "when": "Hold. Still below what you paid: getting back to $927.88 needs +34%. Re-check Dec 4. Earnings Dec 17: expect a big move; decide before it whether to hold through it",
+   "kind": "hold"
+  },
+  {
+   "s": "AVGO",
+   "method": "options",
+   "events": [
+    {
+     "date": "2026-12-09",
+     "what": "Earnings (after close)",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Reports Dec 9; the stock trades mostly on its AI chip business, so guidance on AI sales is what moves it.",
+   "sources": [
+    "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026"
+   ],
+   "shares": 0.569,
+   "cost": 351.78,
+   "px": 324.08,
+   "value": 184.42,
+   "pnl": -15.76,
+   "pnl_pct": -7.9,
+   "call": "HOLD",
+   "zone": 363.74,
+   "zone_pct": 12.2,
+   "rethink": 264.59,
+   "target": 520.36,
+   "target_pct": 60.6,
+   "zone_vs_cost": 3.4,
+   "breakeven_pct": 8.5,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain). Earnings Dec 9: expect a big move; decide before it whether to hold through it",
+   "kind": "hold"
+  },
+  {
+   "s": "GEV",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-01-28",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Gas turbine and grid demand from AI data centers is the story; no company event before late January.",
+   "sources": [],
+   "shares": 0.2272,
+   "cost": 982.46,
+   "px": 774.86,
+   "value": 176.06,
+   "pnl": -47.17,
+   "pnl_pct": -21.1,
+   "call": "HOLD",
+   "zone": 896.51,
+   "zone_pct": 15.7,
+   "rethink": 592.39,
+   "target": 1124.13,
+   "target_pct": 45.1,
+   "zone_vs_cost": -8.7,
+   "breakeven_pct": 26.8,
+   "when": "Hold. Still below what you paid: getting back to $982.46 needs +27%. Re-check Dec 4",
+   "kind": "hold"
+  },
+  {
+   "s": "BRAZ",
+   "method": "history",
+   "events": [],
+   "news": "",
+   "sources": [],
+   "shares": 5.0,
+   "cost": 26.03,
+   "px": 28.1,
+   "value": 140.48,
+   "pnl": 10.33,
+   "pnl_pct": 7.9,
+   "call": "HOLD",
+   "zone": 31.14,
+   "zone_pct": 10.8,
+   "rethink": 23.54,
+   "target": null,
+   "target_pct": null,
+   "zone_vs_cost": 19.6,
+   "breakeven_pct": -7.4,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain)",
+   "kind": "hold"
+  },
+  {
+   "s": "GOOGL",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-02-04",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Fell about 12% after Q3 results (Oct 29) on slower search ad growth and big AI spending; a shareholder class action was filed Nov 13.",
+   "sources": [
+    "https://stockstory.org/us/stocks/nasdaq/googl/news/why-up-down/alphabet-googl-stock-is-up-what-you-need-to-know-2",
+    "https://stockanalysis.com/stocks/googl/?r=1104a"
+   ],
+   "shares": 0.4761,
+   "cost": 337.86,
+   "px": 294.92,
+   "value": 140.4,
+   "pnl": -20.44,
+   "pnl_pct": -12.7,
+   "call": "HOLD",
+   "zone": 321.56,
+   "zone_pct": 9.0,
+   "rethink": 254.95,
+   "target": 388.93,
+   "target_pct": 31.9,
+   "zone_vs_cost": -4.8,
+   "breakeven_pct": 14.6,
+   "when": "Hold. Still below what you paid: getting back to $337.86 needs +15%. Re-check Dec 4",
+   "kind": "hold"
+  },
+  {
+   "s": "KEEL",
+   "method": "options",
+   "events": [],
+   "news": "",
+   "sources": [],
+   "shares": 80.7979,
+   "cost": 3.22,
+   "px": 1.52,
+   "value": 122.81,
+   "pnl": -137.36,
+   "pnl_pct": -52.8,
+   "call": "SELL",
+   "zone": 2.03,
+   "zone_pct": 33.5,
+   "rethink": 0.76,
+   "target": 4.96,
+   "target_pct": 226.6,
+   "zone_vs_cost": -37.0,
+   "breakeven_pct": 111.8,
+   "when": "Model says sell: consider selling within ~2 weeks",
+   "kind": "sell"
+  },
+  {
+   "s": "NU",
+   "method": "options",
+   "events": [
+    {
+     "date": "2026-12-08",
+     "what": "Investor Day",
+     "kind": "company"
+    },
+    {
+     "date": "2027-02-25",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Record Q3 profit (Nov 12) but late payments are rising; insiders have been selling.",
+   "sources": [
+    "https://finchannel.com/?p=141437",
+    "https://www.marketbeat.com/instant-alerts/price-nu-nyse-nu-shares-down-22-heres-what-happened-2026-11-19/",
+    "https://stockanalysis.com/quote/bcba/NUD/"
+   ],
+   "shares": 8.0532,
+   "cost": 12.42,
+   "px": 12.97,
+   "value": 104.49,
+   "pnl": 4.47,
+   "pnl_pct": 4.5,
+   "call": "HOLD",
+   "zone": 14.58,
+   "zone_pct": 12.4,
+   "rethink": 10.57,
+   "target": 16.93,
+   "target_pct": 30.5,
+   "zone_vs_cost": 17.4,
+   "breakeven_pct": -4.3,
+   "when": "Hold. Re-check Dec 4; consider selling some in the sell zone (that would lock in a gain). Investor Day Dec 8 may move it",
+   "kind": "hold"
+  },
+  {
+   "s": "FRO",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-02-26",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Supertanker rates fell about 64% from their Oct 8 record by mid-November as the war-risk premium faded. Rates are still high, but the tailwind is shrinking.",
+   "sources": [
+    "https://gcaptain.com/supertanker-rates-plunge-more-than-60-from-record-highs/"
+   ],
+   "shares": 2.103,
+   "cost": 47.55,
+   "px": 48.33,
+   "value": 101.64,
+   "pnl": 1.64,
+   "pnl_pct": 1.6,
+   "call": "BUY",
+   "zone": 57.44,
+   "zone_pct": 18.8,
+   "rethink": 34.67,
+   "target": 54.38,
+   "target_pct": 12.5,
+   "zone_vs_cost": 20.8,
+   "breakeven_pct": -1.6,
+   "when": "Sell at the sell zone or by Dec 28, whichever comes first",
+   "kind": "trade"
+  },
+  {
+   "s": "STNG",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-02-12",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "Q4 bookings very strong (big product tankers about $181k/day), but tanker rates have started to cool from records.",
+   "sources": [
+    "https://gcaptain.com/scorpio-tankers-reports-181000-a-day-lr2-rates-as-middle-east-war-upends-oil-trade/",
+    "https://gcaptain.com/supertanker-rates-plunge-more-than-60-from-record-highs/"
+   ],
+   "shares": 1.2502,
+   "cost": 79.99,
+   "px": 81.05,
+   "value": 101.33,
+   "pnl": 1.33,
+   "pnl_pct": 1.3,
+   "call": "BUY",
+   "zone": 90.16,
+   "zone_pct": 11.2,
+   "rethink": 67.39,
+   "target": 109.54,
+   "target_pct": 35.1,
+   "zone_vs_cost": 12.7,
+   "breakeven_pct": -1.3,
+   "when": "Sell at the sell zone or by Dec 28, whichever comes first",
+   "kind": "trade"
+  },
+  {
+   "s": "XP",
+   "method": "options",
+   "events": [
+    {
+     "date": "2027-02-12",
+     "what": "Earnings",
+     "kind": "earnings"
+    }
+   ],
+   "news": "",
+   "sources": [],
+   "shares": 1.4261,
+   "cost": 14.27,
+   "px": 17.38,
+   "value": 24.79,
+   "pnl": 4.44,
+   "pnl_pct": 21.8,
+   "call": "SELL",
+   "zone": 19.98,
+   "zone_pct": 15.0,
+   "rethink": 13.48,
+   "target": 20.07,
+   "target_pct": 15.5,
+   "zone_vs_cost": 40.0,
+   "breakeven_pct": -17.9,
+   "when": "Model says sell: consider selling within ~2 weeks",
+   "kind": "sell"
+  },
+  {
+   "s": "MEDS",
+   "method": "history",
+   "events": [],
+   "news": "",
+   "sources": [],
+   "shares": 2.1211,
+   "cost": 70.72,
+   "px": 1.22,
+   "value": 2.59,
+   "pnl": -147.42,
+   "pnl_pct": -98.3,
+   "call": "SELL",
+   "zone": 1.65,
+   "zone_pct": 35.0,
+   "rethink": 0.58,
+   "target": null,
+   "target_pct": null,
+   "zone_vs_cost": -97.7,
+   "breakeven_pct": 5696.2,
+   "when": "Model says sell: consider selling within ~2 weeks",
+   "kind": "sell"
+  }
+ ],
+ "far_targets": [
+  "UNCY",
+  "TNYA",
+  "KEEL"
+ ],
+ "note": "Estimates, not predictions. Sell zone = price after a typical good month, from today (about a 1-in-6 chance within a month); for big stocks it comes from the options market's expected range. Rethink below = a drop bigger than normal noise. Analyst target = 12-month consensus."
+}
