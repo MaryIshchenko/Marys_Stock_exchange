@@ -1,8 +1,60 @@
 {
- "tests": 672,
- "raw_p05": 72,
- "expected_by_luck": 33.6,
+ "tests": 1383,
+ "raw_p05": 139,
+ "expected_by_luck": 69.2,
  "patterns": [
+  {
+   "family": "us_any_election",
+   "label": "Any US national election (day after)",
+   "s": "EWW",
+   "h": 1,
+   "n": 9,
+   "avg_pct": -1.85,
+   "same_sign_pct": 89,
+   "events": [
+    [
+     "2008-11-05",
+     -2.96
+    ],
+    [
+     "2010-11-03",
+     -0.3
+    ],
+    [
+     "2012-11-07",
+     -0.09
+    ],
+    [
+     "2014-11-05",
+     -0.59
+    ],
+    [
+     "2016-11-09",
+     -9.58
+    ],
+    [
+     "2018-11-07",
+     -1.79
+    ],
+    [
+     "2020-11-04",
+     -1.25
+    ],
+    [
+     "2022-11-09",
+     1.24
+    ],
+    [
+     "2024-11-06",
+     -1.33
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0,
+   "halves_agree": true,
+   "survives_fdr": true,
+   "pattern": true
+  },
   {
    "family": "brazil_first_round",
    "label": "Brazil presidential 1st round (Monday after)",
@@ -31,6 +83,54 @@
    ],
    "case_study": false,
    "p": 0.0,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_any_election",
+   "label": "Any Brazil presidential vote (Monday after)",
+   "s": "EWZ",
+   "h": 1,
+   "n": 8,
+   "avg_pct": 2.32,
+   "same_sign_pct": 75,
+   "events": [
+    [
+     "2010-10-04",
+     0.77
+    ],
+    [
+     "2010-11-01",
+     1.24
+    ],
+    [
+     "2014-10-06",
+     6.23
+    ],
+    [
+     "2014-10-27",
+     -5.25
+    ],
+    [
+     "2018-10-08",
+     6.74
+    ],
+    [
+     "2018-10-29",
+     -2.97
+    ],
+    [
+     "2022-10-03",
+     7.21
+    ],
+    [
+     "2022-10-31",
+     4.6
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0,
+   "halves_agree": true,
    "survives_fdr": true,
    "pattern": true
   },
@@ -83,85 +183,6 @@
    "pattern": true
   },
   {
-   "family": "brazil_first_round",
-   "label": "Brazil presidential 1st round (Monday after)",
-   "s": "EWZ",
-   "h": 1,
-   "n": 4,
-   "avg_pct": 5.24,
-   "same_sign_pct": 100,
-   "events": [
-    [
-     "2010-10-04",
-     0.77
-    ],
-    [
-     "2014-10-06",
-     6.23
-    ],
-    [
-     "2018-10-08",
-     6.74
-    ],
-    [
-     "2022-10-03",
-     7.21
-    ]
-   ],
-   "case_study": false,
-   "p": 0.0005,
-   "survives_fdr": true,
-   "pattern": true
-  },
-  {
-   "family": "mideast_oil_shock",
-   "label": "Middle East / war oil-supply shock",
-   "s": "ITA",
-   "h": 1,
-   "n": 8,
-   "avg_pct": 1.63,
-   "same_sign_pct": 100,
-   "events": [
-    [
-     "2019-09-16",
-     1.34
-    ],
-    [
-     "2020-01-03",
-     1.9
-    ],
-    [
-     "2022-02-24",
-     1.25
-    ],
-    [
-     "2023-10-09",
-     3.81
-    ],
-    [
-     "2024-04-15",
-     0.72
-    ],
-    [
-     "2024-10-01",
-     2.04
-    ],
-    [
-     "2025-06-13",
-     1.54
-    ],
-    [
-     "2025-06-23",
-     0.44
-    ]
-   ],
-   "case_study": false,
-   "p": 0.0005,
-   "halves_agree": true,
-   "survives_fdr": true,
-   "pattern": true
-  },
-  {
    "family": "mideast_oil_shock",
    "label": "Middle East / war oil-supply shock",
    "s": "LMT",
@@ -204,8 +225,167 @@
     ]
    ],
    "case_study": false,
-   "p": 0.0005,
+   "p": 0.0,
    "halves_agree": true,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_political_shock",
+   "label": "Brazil politics: shock / market-unfriendly turn",
+   "s": "EWZ",
+   "h": 1,
+   "n": 4,
+   "avg_pct": -7.06,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2017-05-18",
+     -16.73
+    ],
+    [
+     "2021-02-22",
+     -5.42
+    ],
+    [
+     "2021-03-08",
+     -5.41
+    ],
+    [
+     "2023-01-09",
+     -0.69
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_political_shock",
+   "label": "Brazil politics: shock / market-unfriendly turn",
+   "s": "PBR",
+   "h": 1,
+   "n": 4,
+   "avg_pct": -11.12,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2017-05-18",
+     -17.31
+    ],
+    [
+     "2021-02-22",
+     -20.23
+    ],
+    [
+     "2021-03-08",
+     -6.59
+    ],
+    [
+     "2023-01-09",
+     -0.33
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_political_shock",
+   "label": "Brazil politics: shock / market-unfriendly turn",
+   "s": "ITUB",
+   "h": 1,
+   "n": 4,
+   "avg_pct": -7.75,
+   "same_sign_pct": 75,
+   "events": [
+    [
+     "2017-05-18",
+     -18.84
+    ],
+    [
+     "2021-02-22",
+     -8.59
+    ],
+    [
+     "2021-03-08",
+     -4.46
+    ],
+    [
+     "2023-01-09",
+     0.89
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "us_president_election",
+   "label": "US presidential election (day after)",
+   "s": "EWW",
+   "h": 1,
+   "n": 5,
+   "avg_pct": -3.04,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2008-11-05",
+     -2.96
+    ],
+    [
+     "2012-11-07",
+     -0.09
+    ],
+    [
+     "2016-11-09",
+     -9.58
+    ],
+    [
+     "2020-11-04",
+     -1.25
+    ],
+    [
+     "2024-11-06",
+     -1.33
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0005,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_first_round",
+   "label": "Brazil presidential 1st round (Monday after)",
+   "s": "EWZ",
+   "h": 1,
+   "n": 4,
+   "avg_pct": 5.24,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2010-10-04",
+     0.77
+    ],
+    [
+     "2014-10-06",
+     6.23
+    ],
+    [
+     "2018-10-08",
+     6.74
+    ],
+    [
+     "2022-10-03",
+     7.21
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0005,
    "survives_fdr": true,
    "pattern": true
   },
@@ -252,6 +432,133 @@
     ]
    ],
    "case_study": false,
+   "p": 0.0005,
+   "halves_agree": true,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_first_round",
+   "label": "Brazil presidential 1st round (Monday after)",
+   "s": "ITUB",
+   "h": 1,
+   "n": 4,
+   "avg_pct": 5.91,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2010-10-04",
+     0.36
+    ],
+    [
+     "2014-10-06",
+     6.65
+    ],
+    [
+     "2018-10-08",
+     8.43
+    ],
+    [
+     "2022-10-03",
+     8.19
+    ]
+   ],
+   "case_study": false,
+   "p": 0.001,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "brazil_any_election",
+   "label": "Any Brazil presidential vote (Monday after)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 8,
+   "avg_pct": 5.74,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2010-10-04",
+     2.44
+    ],
+    [
+     "2010-11-01",
+     3.27
+    ],
+    [
+     "2014-10-06",
+     6.17
+    ],
+    [
+     "2014-10-27",
+     6.75
+    ],
+    [
+     "2018-10-08",
+     9.28
+    ],
+    [
+     "2018-10-29",
+     0.62
+    ],
+    [
+     "2022-10-03",
+     5.97
+    ],
+    [
+     "2022-10-31",
+     11.41
+    ]
+   ],
+   "case_study": false,
+   "p": 0.001,
+   "halves_agree": true,
+   "survives_fdr": true,
+   "pattern": true
+  },
+  {
+   "family": "mideast_oil_shock",
+   "label": "Middle East / war oil-supply shock",
+   "s": "ITA",
+   "h": 1,
+   "n": 8,
+   "avg_pct": 1.63,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-09-16",
+     1.34
+    ],
+    [
+     "2020-01-03",
+     1.9
+    ],
+    [
+     "2022-02-24",
+     1.25
+    ],
+    [
+     "2023-10-09",
+     3.81
+    ],
+    [
+     "2024-04-15",
+     0.72
+    ],
+    [
+     "2024-10-01",
+     2.04
+    ],
+    [
+     "2025-06-13",
+     1.54
+    ],
+    [
+     "2025-06-23",
+     0.44
+    ]
+   ],
+   "case_study": false,
    "p": 0.001,
    "halves_agree": true,
    "survives_fdr": true,
@@ -259,6 +566,58 @@
   }
  ],
  "near_misses": [
+  {
+   "family": "us_any_election",
+   "label": "Any US national election (day after)",
+   "s": "EWW",
+   "h": 5,
+   "n": 9,
+   "avg_pct": -3.41,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2008-11-05",
+     1.02
+    ],
+    [
+     "2010-11-03",
+     -1.24
+    ],
+    [
+     "2012-11-07",
+     0.35
+    ],
+    [
+     "2014-11-05",
+     -3.28
+    ],
+    [
+     "2016-11-09",
+     -17.2
+    ],
+    [
+     "2018-11-07",
+     -9.78
+    ],
+    [
+     "2020-11-04",
+     7.04
+    ],
+    [
+     "2022-11-09",
+     -1.85
+    ],
+    [
+     "2024-11-06",
+     -5.73
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0,
+   "halves_agree": true,
+   "survives_fdr": true,
+   "pattern": false
+  },
   {
    "family": "us_president_election",
    "label": "US presidential election (day after)",
@@ -295,34 +654,43 @@
    "pattern": false
   },
   {
-   "family": "brazil_first_round",
-   "label": "Brazil presidential 1st round (Monday after)",
-   "s": "ITUB",
+   "family": "tariff_escalation",
+   "label": "US tariff escalation",
+   "s": "EWW",
    "h": 1,
-   "n": 4,
-   "avg_pct": 5.91,
-   "same_sign_pct": 100,
+   "n": 6,
+   "avg_pct": 1.92,
+   "same_sign_pct": 50,
    "events": [
     [
-     "2010-10-04",
-     0.36
+     "2018-03-02",
+     -0.64
     ],
     [
-     "2014-10-06",
-     6.65
+     "2018-07-06",
+     0.79
     ],
     [
-     "2018-10-08",
-     8.43
+     "2019-05-06",
+     -0.24
     ],
     [
-     "2022-10-03",
-     8.19
+     "2019-08-02",
+     -0.52
+    ],
+    [
+     "2025-02-03",
+     3.16
+    ],
+    [
+     "2025-04-03",
+     8.95
     ]
    ],
    "case_study": false,
-   "p": 0.0015,
-   "survives_fdr": false,
+   "p": 0.001,
+   "halves_agree": false,
+   "survives_fdr": true,
    "pattern": false
   },
   {
@@ -374,50 +742,89 @@
    "pattern": false
   },
   {
-   "family": "mideast_oil_shock",
-   "label": "Middle East / war oil-supply shock",
-   "s": "USO",
+   "family": "us_president_election",
+   "label": "US presidential election (day after)",
+   "s": "SWBI",
    "h": 1,
-   "n": 8,
-   "avg_pct": 2.81,
-   "same_sign_pct": 75,
+   "n": 5,
+   "avg_pct": -7.08,
+   "same_sign_pct": 80,
    "events": [
     [
-     "2019-09-16",
-     12.46
+     "2008-11-05",
+     -9.13
     ],
     [
-     "2020-01-03",
-     3.65
+     "2012-11-07",
+     11.88
     ],
     [
-     "2022-02-24",
-     -1.35
+     "2016-11-09",
+     -16.28
     ],
     [
-     "2023-10-09",
-     3.36
+     "2020-11-04",
+     -14.09
     ],
     [
-     "2024-04-15",
-     1.37
-    ],
-    [
-     "2024-10-01",
-     4.03
-    ],
-    [
-     "2025-06-13",
-     8.01
-    ],
-    [
-     "2025-06-23",
-     -9.06
+     "2024-11-06",
+     -7.8
     ]
    ],
    "case_study": false,
-   "p": 0.0015,
-   "halves_agree": true,
+   "p": 0.002,
+   "survives_fdr": false,
+   "pattern": false
+  },
+  {
+   "family": "us_any_election",
+   "label": "Any US national election (day after)",
+   "s": "SWBI",
+   "h": 1,
+   "n": 9,
+   "avg_pct": -4.69,
+   "same_sign_pct": 89,
+   "events": [
+    [
+     "2008-11-05",
+     -9.13
+    ],
+    [
+     "2010-11-03",
+     -1.45
+    ],
+    [
+     "2012-11-07",
+     11.88
+    ],
+    [
+     "2014-11-05",
+     -0.53
+    ],
+    [
+     "2016-11-09",
+     -16.28
+    ],
+    [
+     "2018-11-07",
+     -1.26
+    ],
+    [
+     "2020-11-04",
+     -14.09
+    ],
+    [
+     "2022-11-09",
+     -3.57
+    ],
+    [
+     "2024-11-06",
+     -7.8
+    ]
+   ],
+   "case_study": false,
+   "p": 0.002,
+   "halves_agree": false,
    "survives_fdr": false,
    "pattern": false
   },
@@ -505,6 +912,156 @@
    "pattern": false
   },
   {
+   "family": "tariff_escalation",
+   "label": "US tariff escalation",
+   "s": "XLV",
+   "h": 1,
+   "n": 6,
+   "avg_pct": 1.29,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2018-03-02",
+     0.5
+    ],
+    [
+     "2018-07-06",
+     0.59
+    ],
+    [
+     "2019-05-06",
+     0.92
+    ],
+    [
+     "2019-08-02",
+     0.52
+    ],
+    [
+     "2025-02-03",
+     1.06
+    ],
+    [
+     "2025-04-03",
+     4.12
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0025,
+   "halves_agree": true,
+   "survives_fdr": false,
+   "pattern": false
+  },
+  {
+   "family": "em_election_surprise",
+   "label": "Emerging-market election surprise (case study)",
+   "s": "EWW",
+   "h": 1,
+   "n": 4,
+   "avg_pct": -2.83,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-08-12",
+     -1.3
+    ],
+    [
+     "2023-11-20",
+     0.44
+    ],
+    [
+     "2024-06-03",
+     -10.74
+    ],
+    [
+     "2025-10-27",
+     0.29
+    ]
+   ],
+   "case_study": false,
+   "p": 0.0025,
+   "survives_fdr": false,
+   "pattern": false
+  },
+  {
+   "family": "mideast_oil_shock",
+   "label": "Middle East / war oil-supply shock",
+   "s": "USO",
+   "h": 1,
+   "n": 8,
+   "avg_pct": 2.81,
+   "same_sign_pct": 75,
+   "events": [
+    [
+     "2019-09-16",
+     12.46
+    ],
+    [
+     "2020-01-03",
+     3.65
+    ],
+    [
+     "2022-02-24",
+     -1.35
+    ],
+    [
+     "2023-10-09",
+     3.36
+    ],
+    [
+     "2024-04-15",
+     1.37
+    ],
+    [
+     "2024-10-01",
+     4.03
+    ],
+    [
+     "2025-06-13",
+     8.01
+    ],
+    [
+     "2025-06-23",
+     -9.06
+    ]
+   ],
+   "case_study": false,
+   "p": 0.003,
+   "halves_agree": true,
+   "survives_fdr": false,
+   "pattern": false
+  },
+  {
+   "family": "us_gov_shutdown",
+   "label": "US government shutdown starts",
+   "s": "IBB",
+   "h": 1,
+   "n": 4,
+   "avg_pct": 1.83,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2013-10-01",
+     1.2
+    ],
+    [
+     "2018-01-22",
+     2.33
+    ],
+    [
+     "2018-12-24",
+     1.27
+    ],
+    [
+     "2025-10-01",
+     2.53
+    ]
+   ],
+   "case_study": false,
+   "p": 0.003,
+   "survives_fdr": false,
+   "pattern": false
+  },
+  {
    "family": "brazil_runoff",
    "label": "Brazil presidential runoff (Monday after)",
    "s": "PBR",
@@ -531,103 +1088,7 @@
     ]
    ],
    "case_study": false,
-   "p": 0.003,
-   "survives_fdr": false,
-   "pattern": false
-  },
-  {
-   "family": "brazil_any_election",
-   "label": "Any Brazil presidential vote (Monday after)",
-   "s": "EWZ",
-   "h": 1,
-   "n": 8,
-   "avg_pct": 2.32,
-   "same_sign_pct": 75,
-   "events": [
-    [
-     "2010-10-04",
-     0.77
-    ],
-    [
-     "2010-11-01",
-     1.24
-    ],
-    [
-     "2014-10-06",
-     6.23
-    ],
-    [
-     "2014-10-27",
-     -5.25
-    ],
-    [
-     "2018-10-08",
-     6.74
-    ],
-    [
-     "2018-10-29",
-     -2.97
-    ],
-    [
-     "2022-10-03",
-     7.21
-    ],
-    [
-     "2022-10-31",
-     4.6
-    ]
-   ],
-   "case_study": false,
-   "p": 0.003,
-   "halves_agree": true,
-   "survives_fdr": false,
-   "pattern": false
-  },
-  {
-   "family": "brazil_any_election",
-   "label": "Any Brazil presidential vote (Monday after)",
-   "s": "ITUB",
-   "h": 5,
-   "n": 8,
-   "avg_pct": 5.74,
-   "same_sign_pct": 100,
-   "events": [
-    [
-     "2010-10-04",
-     2.44
-    ],
-    [
-     "2010-11-01",
-     3.27
-    ],
-    [
-     "2014-10-06",
-     6.17
-    ],
-    [
-     "2014-10-27",
-     6.75
-    ],
-    [
-     "2018-10-08",
-     9.28
-    ],
-    [
-     "2018-10-29",
-     0.62
-    ],
-    [
-     "2022-10-03",
-     5.97
-    ],
-    [
-     "2022-10-31",
-     11.41
-    ]
-   ],
-   "case_study": false,
-   "p": 0.003,
-   "halves_agree": true,
+   "p": 0.0035,
    "survives_fdr": false,
    "pattern": false
   },
@@ -667,211 +1128,54 @@
    "pattern": false
   },
   {
-   "family": "us_president_election",
-   "label": "US presidential election (day after)",
-   "s": "EEM",
-   "h": 1,
-   "n": 5,
-   "avg_pct": -3.0,
-   "same_sign_pct": 60,
-   "events": [
-    [
-     "2008-11-05",
-     -8.52
-    ],
-    [
-     "2012-11-07",
-     0.63
-    ],
-    [
-     "2016-11-09",
-     -4.29
-    ],
-    [
-     "2020-11-04",
-     0.91
-    ],
-    [
-     "2024-11-06",
-     -3.72
-    ]
-   ],
-   "case_study": false,
-   "p": 0.0045,
-   "survives_fdr": false,
-   "pattern": false
-  },
-  {
    "family": "us_any_election",
    "label": "Any US national election (day after)",
-   "s": "EWZ",
-   "h": 5,
+   "s": "RGR",
+   "h": 1,
    "n": 9,
-   "avg_pct": -3.79,
-   "same_sign_pct": 89,
+   "avg_pct": -3.05,
+   "same_sign_pct": 78,
    "events": [
     [
      "2008-11-05",
-     -2.85
+     4.06
     ],
     [
      "2010-11-03",
-     -1.9
+     -0.65
     ],
     [
      "2012-11-07",
-     -1.52
+     8.17
     ],
     [
      "2014-11-05",
-     -6.0
+     -1.5
     ],
     [
      "2016-11-09",
-     -12.79
+     -15.5
     ],
     [
      "2018-11-07",
-     -4.43
+     -3.05
     ],
     [
      "2020-11-04",
-     9.97
+     -12.95
     ],
     [
      "2022-11-09",
-     -9.67
+     -0.93
     ],
     [
      "2024-11-06",
-     -4.93
+     -5.12
     ]
    ],
    "case_study": false,
-   "p": 0.005,
-   "halves_agree": true,
-   "survives_fdr": false,
-   "pattern": false
-  },
-  {
-   "family": "us_any_election",
-   "label": "Any US national election (day after)",
-   "s": "EEM",
-   "h": 1,
-   "n": 9,
-   "avg_pct": -1.8,
-   "same_sign_pct": 56,
-   "events": [
-    [
-     "2008-11-05",
-     -8.52
-    ],
-    [
-     "2010-11-03",
-     0.25
-    ],
-    [
-     "2012-11-07",
-     0.63
-    ],
-    [
-     "2014-11-05",
-     -1.52
-    ],
-    [
-     "2016-11-09",
-     -4.29
-    ],
-    [
-     "2018-11-07",
-     -0.26
-    ],
-    [
-     "2020-11-04",
-     0.91
-    ],
-    [
-     "2022-11-09",
-     0.33
-    ],
-    [
-     "2024-11-06",
-     -3.72
-    ]
-   ],
-   "case_study": false,
-   "p": 0.005,
-   "halves_agree": true,
-   "survives_fdr": false,
-   "pattern": false
-  },
-  {
-   "family": "us_president_election",
-   "label": "US presidential election (day after)",
-   "s": "IWM",
-   "h": 5,
-   "n": 5,
-   "avg_pct": 2.1,
-   "same_sign_pct": 60,
-   "events": [
-    [
-     "2008-11-05",
-     -0.53
-    ],
-    [
-     "2012-11-07",
-     -0.8
-    ],
-    [
-     "2016-11-09",
-     7.03
-    ],
-    [
-     "2020-11-04",
-     2.42
-    ],
-    [
-     "2024-11-06",
-     2.4
-    ]
-   ],
-   "case_study": false,
-   "p": 0.0065,
-   "survives_fdr": false,
-   "pattern": false
-  },
-  {
-   "family": "us_any_election",
-   "label": "Any US national election (day after)",
-   "s": "JETS",
-   "h": 5,
-   "n": 5,
-   "avg_pct": 4.69,
-   "same_sign_pct": 100,
-   "events": [
-    [
-     "2016-11-09",
-     5.06
-    ],
-    [
-     "2018-11-07",
-     3.56
-    ],
-    [
-     "2020-11-04",
-     12.2
-    ],
-    [
-     "2022-11-09",
-     0.22
-    ],
-    [
-     "2024-11-06",
-     2.41
-    ]
-   ],
-   "case_study": false,
-   "p": 0.007,
+   "p": 0.004,
+   "halves_agree": false,
    "survives_fdr": false,
    "pattern": false
   }
@@ -994,6 +1298,30 @@
    "case_study": true
   },
   {
+   "family": "us_midterm_election",
+   "label": "US midterm election (day after)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.45,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2014-11-05",
+     -2.1
+    ],
+    [
+     "2018-11-07",
+     -5.51
+    ],
+    [
+     "2022-11-09",
+     -2.74
+    ]
+   ],
+   "case_study": true
+  },
+  {
    "family": "us_any_election",
    "label": "Any US national election (day after)",
    "s": "MRNA",
@@ -1094,6 +1422,30 @@
    "case_study": true
   },
   {
+   "family": "brazil_runoff",
+   "label": "Brazil presidential runoff (Monday after)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 6.38,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2014-10-27",
+     3.25
+    ],
+    [
+     "2018-10-29",
+     8.4
+    ],
+    [
+     "2022-10-31",
+     7.49
+    ]
+   ],
+   "case_study": true
+  },
+  {
    "family": "brazil_first_round",
    "label": "Brazil presidential 1st round (Monday after)",
    "s": "JETS",
@@ -1141,6 +1493,30 @@
     [
      "2022-10-03",
      2.51
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_first_round",
+   "label": "Brazil presidential 1st round (Monday after)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.94,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2014-10-06",
+     -1.88
+    ],
+    [
+     "2018-10-08",
+     0.97
+    ],
+    [
+     "2022-10-03",
+     3.73
     ]
    ],
    "case_study": true
@@ -1786,6 +2162,106 @@
    "case_study": true
   },
   {
+   "family": "covid_shock",
+   "label": "COVID shock (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 24.99,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-02-24",
+     2.54
+    ],
+    [
+     "2020-03-12",
+     47.44
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_shock",
+   "label": "COVID shock (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 11.09,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-02-24",
+     0.22
+    ],
+    [
+     "2020-03-12",
+     21.96
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_shock",
+   "label": "COVID shock (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -3.38,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2020-02-24",
+     0.46
+    ],
+    [
+     "2020-03-12",
+     -7.21
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_shock",
+   "label": "COVID shock (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -7.43,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-02-24",
+     -2.54
+    ],
+    [
+     "2020-03-12",
+     -12.32
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_shock",
+   "label": "COVID shock (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 4.0,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-02-24",
+     7.92
+    ],
+    [
+     "2020-03-12",
+     0.08
+    ]
+   ],
+   "case_study": true
+  },
+  {
    "family": "covid_vaccine",
    "label": "COVID vaccine news (case study)",
    "s": "SPY",
@@ -2261,6 +2737,86 @@
     [
      "2020-11-09",
      13.77
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_vaccine",
+   "label": "COVID vaccine news (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -10.54,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-11-09",
+     -10.54
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_vaccine",
+   "label": "COVID vaccine news (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -8.41,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-11-09",
+     -8.41
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_vaccine",
+   "label": "COVID vaccine news (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 4.29,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-11-09",
+     4.29
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_vaccine",
+   "label": "COVID vaccine news (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -4.65,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-11-09",
+     -4.65
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "covid_vaccine",
+   "label": "COVID vaccine news (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -2.81,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-11-09",
+     -2.81
     ]
    ],
    "case_study": true
@@ -2968,8 +3524,5564 @@
     ]
    ],
    "case_study": true
+  },
+  {
+   "family": "fed_emergency_cut",
+   "label": "Fed emergency rate cut (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -10.78,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2008-01-22",
+     -16.32
+    ],
+    [
+     "2020-03-03",
+     -28.91
+    ],
+    [
+     "2020-03-16",
+     12.89
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "fed_emergency_cut",
+   "label": "Fed emergency rate cut (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.66,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2008-01-22",
+     0.06
+    ],
+    [
+     "2020-03-03",
+     -7.23
+    ],
+    [
+     "2020-03-16",
+     15.16
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "fed_emergency_cut",
+   "label": "Fed emergency rate cut (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.03,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2008-01-22",
+     1.83
+    ],
+    [
+     "2020-03-03",
+     -4.65
+    ],
+    [
+     "2020-03-16",
+     -6.26
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "fed_emergency_cut",
+   "label": "Fed emergency rate cut (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -5.27,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-03-03",
+     -5.6
+    ],
+    [
+     "2020-03-16",
+     -4.95
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "fed_emergency_cut",
+   "label": "Fed emergency rate cut (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.77,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2008-01-22",
+     -6.24
+    ],
+    [
+     "2020-03-03",
+     5.34
+    ],
+    [
+     "2020-03-16",
+     6.21
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_gov_shutdown",
+   "label": "US government shutdown starts",
+   "s": "JETS",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.14,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2018-01-22",
+     -6.94
+    ],
+    [
+     "2018-12-24",
+     -2.49
+    ],
+    [
+     "2025-10-01",
+     0.0
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_gov_shutdown",
+   "label": "US government shutdown starts",
+   "s": "MRNA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 3.55,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2018-12-24",
+     1.7
+    ],
+    [
+     "2025-10-01",
+     5.4
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_gov_shutdown",
+   "label": "US government shutdown starts",
+   "s": "ZM",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -4.09,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2025-10-01",
+     -4.09
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "SPY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.96,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     -1.63
+    ],
+    [
+     "2023-08-02",
+     -1.69
+    ],
+    [
+     "2025-05-19",
+     -2.54
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "EWZ",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.58,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -0.72
+    ],
+    [
+     "2023-08-02",
+     -2.31
+    ],
+    [
+     "2025-05-19",
+     1.29
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.2,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     0.0
+    ],
+    [
+     "2023-08-02",
+     2.13
+    ],
+    [
+     "2025-05-19",
+     -1.54
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XOP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.4,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     0.95
+    ],
+    [
+     "2023-08-02",
+     4.38
+    ],
+    [
+     "2025-05-19",
+     -1.14
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLF",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.89,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -3.21
+    ],
+    [
+     "2023-08-02",
+     0.99
+    ],
+    [
+     "2025-05-19",
+     -0.45
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLK",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.03,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     0.77
+    ],
+    [
+     "2023-08-02",
+     -2.97
+    ],
+    [
+     "2025-05-19",
+     -0.9
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLV",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.47,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     1.1
+    ],
+    [
+     "2023-08-02",
+     2.82
+    ],
+    [
+     "2025-05-19",
+     0.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "IBB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.94,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     2.07
+    ],
+    [
+     "2023-08-02",
+     1.13
+    ],
+    [
+     "2025-05-19",
+     2.61
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLU",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.31,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     1.04
+    ],
+    [
+     "2023-08-02",
+     -1.28
+    ],
+    [
+     "2025-05-19",
+     1.18
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.39,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     0.5
+    ],
+    [
+     "2023-08-02",
+     0.18
+    ],
+    [
+     "2025-05-19",
+     0.49
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.73,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     1.98
+    ],
+    [
+     "2023-08-02",
+     -0.78
+    ],
+    [
+     "2025-05-19",
+     0.99
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.08,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     0.4
+    ],
+    [
+     "2023-08-02",
+     0.87
+    ],
+    [
+     "2025-05-19",
+     1.97
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XLY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.66,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     0.89
+    ],
+    [
+     "2023-08-02",
+     1.79
+    ],
+    [
+     "2025-05-19",
+     -0.69
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "ITA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.64,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -1.04
+    ],
+    [
+     "2023-08-02",
+     0.93
+    ],
+    [
+     "2025-05-19",
+     2.02
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "GLD",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 5.07,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     6.71
+    ],
+    [
+     "2023-08-02",
+     0.68
+    ],
+    [
+     "2025-05-19",
+     7.81
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "USO",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.7,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -0.49
+    ],
+    [
+     "2023-08-02",
+     3.2
+    ],
+    [
+     "2025-05-19",
+     2.38
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "TLT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.85,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     4.81
+    ],
+    [
+     "2023-08-02",
+     0.22
+    ],
+    [
+     "2025-05-19",
+     0.51
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "IWM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.72,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     -0.53
+    ],
+    [
+     "2023-08-02",
+     -0.69
+    ],
+    [
+     "2025-05-19",
+     -0.93
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "EEM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.24,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -1.44
+    ],
+    [
+     "2023-08-02",
+     -1.76
+    ],
+    [
+     "2025-05-19",
+     2.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "JETS",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.5,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2023-08-02",
+     0.07
+    ],
+    [
+     "2025-05-19",
+     -1.07
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "PBR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.07,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -1.02
+    ],
+    [
+     "2023-08-02",
+     -3.24
+    ],
+    [
+     "2025-05-19",
+     1.04
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "VALE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.37,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -3.48
+    ],
+    [
+     "2023-08-02",
+     -1.13
+    ],
+    [
+     "2025-05-19",
+     0.5
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.49,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -1.44
+    ],
+    [
+     "2023-08-02",
+     -4.54
+    ],
+    [
+     "2025-05-19",
+     1.5
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "XOM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.54,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -2.14
+    ],
+    [
+     "2023-08-02",
+     2.73
+    ],
+    [
+     "2025-05-19",
+     -2.23
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "LMT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.17,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -3.45
+    ],
+    [
+     "2023-08-02",
+     1.29
+    ],
+    [
+     "2025-05-19",
+     2.66
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "PFE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.4,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2011-08-08",
+     3.75
+    ],
+    [
+     "2023-08-02",
+     1.78
+    ],
+    [
+     "2025-05-19",
+     4.69
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "MRNA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.3,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2023-08-02",
+     -10.77
+    ],
+    [
+     "2025-05-19",
+     8.17
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "ZM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -4.71,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2023-08-02",
+     -5.66
+    ],
+    [
+     "2025-05-19",
+     -3.77
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "CCL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.96,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -1.84
+    ],
+    [
+     "2023-08-02",
+     1.3
+    ],
+    [
+     "2025-05-19",
+     -2.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "DAL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.28,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     1.63
+    ],
+    [
+     "2023-08-02",
+     2.55
+    ],
+    [
+     "2025-05-19",
+     -3.35
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.54,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -4.05
+    ],
+    [
+     "2023-08-02",
+     3.88
+    ],
+    [
+     "2025-05-19",
+     -1.44
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 4.9,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     9.1
+    ],
+    [
+     "2023-08-02",
+     6.46
+    ],
+    [
+     "2025-05-19",
+     -0.85
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.88,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -1.53
+    ],
+    [
+     "2023-08-02",
+     -0.3
+    ],
+    [
+     "2025-05-19",
+     4.49
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.14,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -0.84
+    ],
+    [
+     "2023-08-02",
+     1.54
+    ],
+    [
+     "2025-05-19",
+     2.71
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_credit_downgrade",
+   "label": "US credit rating downgrade (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.35,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2011-08-08",
+     -5.17
+    ],
+    [
+     "2023-08-02",
+     -2.35
+    ],
+    [
+     "2025-05-19",
+     3.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "SPY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 4.92,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     1.19
+    ],
+    [
+     "2025-04-09",
+     8.28
+    ],
+    [
+     "2025-05-12",
+     5.29
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "EWZ",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.82,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     0.45
+    ],
+    [
+     "2025-04-09",
+     -2.23
+    ],
+    [
+     "2025-05-12",
+     -3.69
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.22,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -0.2
+    ],
+    [
+     "2025-04-09",
+     -4.87
+    ],
+    [
+     "2025-05-12",
+     -1.59
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XOP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.38,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     4.22
+    ],
+    [
+     "2025-04-09",
+     -3.34
+    ],
+    [
+     "2025-05-12",
+     0.27
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLF",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.24,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -1.25
+    ],
+    [
+     "2025-04-09",
+     -0.66
+    ],
+    [
+     "2025-05-12",
+     -1.82
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLK",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.33,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     0.86
+    ],
+    [
+     "2025-04-09",
+     3.49
+    ],
+    [
+     "2025-05-12",
+     2.65
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLV",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.16,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     0.25
+    ],
+    [
+     "2025-04-09",
+     -4.74
+    ],
+    [
+     "2025-05-12",
+     -4.98
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "IBB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.06,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -0.47
+    ],
+    [
+     "2025-04-09",
+     -1.29
+    ],
+    [
+     "2025-05-12",
+     -1.41
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLU",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.08,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     1.63
+    ],
+    [
+     "2025-04-09",
+     -2.0
+    ],
+    [
+     "2025-05-12",
+     -2.87
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.39,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -1.75
+    ],
+    [
+     "2025-04-09",
+     0.25
+    ],
+    [
+     "2025-05-12",
+     0.34
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.99,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -1.17
+    ],
+    [
+     "2025-04-09",
+     0.55
+    ],
+    [
+     "2025-05-12",
+     -2.35
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.09,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -0.26
+    ],
+    [
+     "2025-04-09",
+     -2.15
+    ],
+    [
+     "2025-05-12",
+     -3.86
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XLY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.43,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     0.2
+    ],
+    [
+     "2025-04-09",
+     -1.16
+    ],
+    [
+     "2025-05-12",
+     2.25
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "ITA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.75,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -3.35
+    ],
+    [
+     "2025-04-09",
+     1.11
+    ],
+    [
+     "2025-05-12",
+     -0.02
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "GLD",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.33,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -0.5
+    ],
+    [
+     "2025-04-09",
+     -0.08
+    ],
+    [
+     "2025-05-12",
+     -9.4
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "USO",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.42,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     2.13
+    ],
+    [
+     "2025-04-09",
+     -3.33
+    ],
+    [
+     "2025-05-12",
+     -3.05
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "TLT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -5.65,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -1.9
+    ],
+    [
+     "2025-04-09",
+     -8.88
+    ],
+    [
+     "2025-05-12",
+     -6.15
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "IWM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.78,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -0.11
+    ],
+    [
+     "2025-04-09",
+     -1.45
+    ],
+    [
+     "2025-05-12",
+     -0.79
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "EEM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.77,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -1.01
+    ],
+    [
+     "2025-04-09",
+     0.98
+    ],
+    [
+     "2025-05-12",
+     -2.29
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "JETS",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.43,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     1.0
+    ],
+    [
+     "2025-04-09",
+     1.45
+    ],
+    [
+     "2025-05-12",
+     -1.17
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "PBR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -5.27,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -2.43
+    ],
+    [
+     "2025-04-09",
+     -9.94
+    ],
+    [
+     "2025-05-12",
+     -3.43
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "VALE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.96,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     1.21
+    ],
+    [
+     "2025-04-09",
+     2.25
+    ],
+    [
+     "2025-05-12",
+     -0.59
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.95,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     2.38
+    ],
+    [
+     "2025-04-09",
+     -1.6
+    ],
+    [
+     "2025-05-12",
+     -3.63
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "XOM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -4.33,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -2.54
+    ],
+    [
+     "2025-04-09",
+     -5.97
+    ],
+    [
+     "2025-05-12",
+     -4.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "LMT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.39,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -1.42
+    ],
+    [
+     "2025-04-09",
+     -2.37
+    ],
+    [
+     "2025-05-12",
+     -6.39
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "PFE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.81,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -0.07
+    ],
+    [
+     "2025-04-09",
+     -5.54
+    ],
+    [
+     "2025-05-12",
+     -2.82
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "MRNA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.18,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     4.01
+    ],
+    [
+     "2025-04-09",
+     -1.79
+    ],
+    [
+     "2025-05-12",
+     -2.78
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "ZM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.32,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     7.92
+    ],
+    [
+     "2025-04-09",
+     0.26
+    ],
+    [
+     "2025-05-12",
+     -1.22
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "CCL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.8,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -1.72
+    ],
+    [
+     "2025-04-09",
+     -0.44
+    ],
+    [
+     "2025-05-12",
+     10.56
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "DAL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.9,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     3.13
+    ],
+    [
+     "2025-04-09",
+     5.51
+    ],
+    [
+     "2025-05-12",
+     0.05
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.99,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-13",
+     -1.24
+    ],
+    [
+     "2025-04-09",
+     -0.27
+    ],
+    [
+     "2025-05-12",
+     -1.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.68,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -0.25
+    ],
+    [
+     "2025-04-09",
+     -4.96
+    ],
+    [
+     "2025-05-12",
+     0.17
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.59,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     0.83
+    ],
+    [
+     "2025-04-09",
+     0.31
+    ],
+    [
+     "2025-05-12",
+     -2.9
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 4.16,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     3.01
+    ],
+    [
+     "2025-04-09",
+     11.06
+    ],
+    [
+     "2025-05-12",
+     -1.58
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "tariff_truce",
+   "label": "US tariff truce / pause (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.0,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2019-12-13",
+     -0.88
+    ],
+    [
+     "2025-04-09",
+     3.85
+    ],
+    [
+     "2025-05-12",
+     -2.97
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "SPY",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.2,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     1.05
+    ],
+    [
+     "2021-01-13",
+     1.35
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "EWZ",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.43,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     2.2
+    ],
+    [
+     "2021-01-13",
+     -5.06
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLE",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.49,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.15
+    ],
+    [
+     "2021-01-13",
+     -0.82
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XOP",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.09,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     1.89
+    ],
+    [
+     "2021-01-13",
+     -2.07
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLF",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.85,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.92
+    ],
+    [
+     "2021-01-13",
+     -2.79
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLK",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.83,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     1.01
+    ],
+    [
+     "2021-01-13",
+     0.65
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLV",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.03,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -0.16
+    ],
+    [
+     "2021-01-13",
+     0.23
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "IBB",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.73,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     0.63
+    ],
+    [
+     "2021-01-13",
+     2.84
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLU",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.16,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -1.73
+    ],
+    [
+     "2021-01-13",
+     1.42
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.2,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.16
+    ],
+    [
+     "2021-01-13",
+     -2.24
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLB",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.69,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.07
+    ],
+    [
+     "2021-01-13",
+     -3.46
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLP",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.56,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.78
+    ],
+    [
+     "2021-01-13",
+     -2.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XLY",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.01,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.3
+    ],
+    [
+     "2021-01-13",
+     -0.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "ITA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.32,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.33
+    ],
+    [
+     "2021-01-13",
+     -0.96
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "GLD",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.37,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     1.37
+    ],
+    [
+     "2021-01-13",
+     -0.62
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "USO",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.76,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.13
+    ],
+    [
+     "2021-01-13",
+     -1.66
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "TLT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.44,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.54
+    ],
+    [
+     "2021-01-13",
+     -0.35
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "IWM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.04,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -0.04
+    ],
+    [
+     "2021-01-13",
+     0.13
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "EEM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.82,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -0.17
+    ],
+    [
+     "2021-01-13",
+     1.8
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "JETS",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.14,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -0.61
+    ],
+    [
+     "2021-01-13",
+     0.89
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "PBR",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -4.21,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.53
+    ],
+    [
+     "2021-01-13",
+     -8.95
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "VALE",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -3.0,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     2.09
+    ],
+    [
+     "2021-01-13",
+     -8.09
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -2.74,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.84
+    ],
+    [
+     "2021-01-13",
+     -6.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "XOM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.71,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -0.68
+    ],
+    [
+     "2021-01-13",
+     2.09
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "LMT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.31,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     2.03
+    ],
+    [
+     "2021-01-13",
+     -1.4
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "PFE",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.48,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     0.21
+    ],
+    [
+     "2021-01-13",
+     -3.18
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "MRNA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 2.31,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     5.5
+    ],
+    [
+     "2021-01-13",
+     -0.88
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "ZM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 2.33,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2019-12-19",
+     -1.27
+    ],
+    [
+     "2021-01-13",
+     5.93
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "CCL",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 5.51,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     9.15
+    ],
+    [
+     "2021-01-13",
+     1.88
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "DAL",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.27,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     0.62
+    ],
+    [
+     "2021-01-13",
+     1.92
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -5.38,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.23
+    ],
+    [
+     "2021-01-13",
+     -10.53
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -4.24,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -0.86
+    ],
+    [
+     "2021-01-13",
+     -7.62
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -2.24,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     -2.15
+    ],
+    [
+     "2021-01-13",
+     -2.34
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 4.06,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     7.55
+    ],
+    [
+     "2021-01-13",
+     0.57
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_impeachment_vote",
+   "label": "House impeachment vote (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 3.56,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-12-19",
+     0.23
+    ],
+    [
+     "2021-01-13",
+     6.89
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "SPY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.66,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     4.94
+    ],
+    [
+     "2021-01-06",
+     2.0
+    ],
+    [
+     "2024-07-15",
+     -1.95
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "EWZ",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.48,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     10.92
+    ],
+    [
+     "2021-01-06",
+     1.5
+    ],
+    [
+     "2024-07-15",
+     -1.98
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 7.49,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     10.75
+    ],
+    [
+     "2021-01-06",
+     7.78
+    ],
+    [
+     "2024-07-15",
+     3.95
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XOP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 10.19,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     17.89
+    ],
+    [
+     "2021-01-06",
+     10.41
+    ],
+    [
+     "2024-07-15",
+     2.28
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLF",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 5.17,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     7.15
+    ],
+    [
+     "2021-01-06",
+     5.29
+    ],
+    [
+     "2024-07-15",
+     3.08
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLK",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.23,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     -1.42
+    ],
+    [
+     "2021-01-06",
+     -1.75
+    ],
+    [
+     "2024-07-15",
+     -3.53
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLV",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.82,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -4.74
+    ],
+    [
+     "2021-01-06",
+     0.54
+    ],
+    [
+     "2024-07-15",
+     1.74
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "IBB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.06,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -7.45
+    ],
+    [
+     "2021-01-06",
+     3.01
+    ],
+    [
+     "2024-07-15",
+     1.25
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLU",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.18,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -2.42
+    ],
+    [
+     "2021-01-06",
+     -1.5
+    ],
+    [
+     "2024-07-15",
+     0.38
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.26,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     5.59
+    ],
+    [
+     "2021-01-06",
+     1.68
+    ],
+    [
+     "2024-07-15",
+     2.5
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.72,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     2.96
+    ],
+    [
+     "2021-01-06",
+     3.68
+    ],
+    [
+     "2024-07-15",
+     1.52
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.0,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -2.93
+    ],
+    [
+     "2021-01-06",
+     -2.92
+    ],
+    [
+     "2024-07-15",
+     2.84
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XLY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.16,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     0.75
+    ],
+    [
+     "2021-01-06",
+     2.7
+    ],
+    [
+     "2024-07-15",
+     0.03
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "ITA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.8,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     8.63
+    ],
+    [
+     "2021-01-06",
+     0.22
+    ],
+    [
+     "2024-07-15",
+     2.54
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "GLD",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -4.47,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -7.94
+    ],
+    [
+     "2021-01-06",
+     -6.79
+    ],
+    [
+     "2024-07-15",
+     1.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "USO",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.18,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     6.62
+    ],
+    [
+     "2021-01-06",
+     3.77
+    ],
+    [
+     "2024-07-15",
+     -0.86
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "TLT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -4.7,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -9.51
+    ],
+    [
+     "2021-01-06",
+     -5.47
+    ],
+    [
+     "2024-07-15",
+     0.89
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "IWM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 4.13,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     3.19
+    ],
+    [
+     "2021-01-06",
+     5.51
+    ],
+    [
+     "2024-07-15",
+     3.69
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "EEM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.62,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     3.52
+    ],
+    [
+     "2021-01-06",
+     0.34
+    ],
+    [
+     "2024-07-15",
+     -2.02
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "JETS",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 9.65,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     28.2
+    ],
+    [
+     "2021-01-06",
+     -0.41
+    ],
+    [
+     "2024-07-15",
+     1.17
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "PBR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 5.85,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     16.82
+    ],
+    [
+     "2021-01-06",
+     -0.27
+    ],
+    [
+     "2024-07-15",
+     0.99
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "VALE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.91,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     8.18
+    ],
+    [
+     "2021-01-06",
+     3.76
+    ],
+    [
+     "2024-07-15",
+     -3.21
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 9.13,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     25.18
+    ],
+    [
+     "2021-01-06",
+     1.07
+    ],
+    [
+     "2024-07-15",
+     1.14
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "XOM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 8.1,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     11.8
+    ],
+    [
+     "2021-01-06",
+     8.07
+    ],
+    [
+     "2024-07-15",
+     4.42
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "LMT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.39,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     0.81
+    ],
+    [
+     "2021-01-06",
+     -3.99
+    ],
+    [
+     "2024-07-15",
+     4.36
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "PFE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.39,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -10.71
+    ],
+    [
+     "2021-01-06",
+     -2.03
+    ],
+    [
+     "2024-07-15",
+     5.58
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "MRNA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.16,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     -10.32
+    ],
+    [
+     "2021-01-06",
+     12.07
+    ],
+    [
+     "2024-07-15",
+     1.71
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "ZM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.94,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     10.73
+    ],
+    [
+     "2021-01-06",
+     -3.12
+    ],
+    [
+     "2024-07-15",
+     4.22
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "CCL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 10.16,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     31.72
+    ],
+    [
+     "2021-01-06",
+     -4.29
+    ],
+    [
+     "2024-07-15",
+     3.05
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "DAL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 12.19,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     30.57
+    ],
+    [
+     "2021-01-06",
+     -0.11
+    ],
+    [
+     "2024-07-15",
+     6.12
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 10.86,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     14.65
+    ],
+    [
+     "2021-01-06",
+     6.78
+    ],
+    [
+     "2024-07-15",
+     11.15
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 6.23,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2020-06-01",
+     6.57
+    ],
+    [
+     "2021-01-06",
+     5.53
+    ],
+    [
+     "2024-07-15",
+     6.59
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.93,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     5.57
+    ],
+    [
+     "2021-01-06",
+     0.36
+    ],
+    [
+     "2024-07-15",
+     -3.15
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.22,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     5.83
+    ],
+    [
+     "2021-01-06",
+     -0.45
+    ],
+    [
+     "2024-07-15",
+     -1.74
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_political_violence",
+   "label": "US political violence / unrest (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.8,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2020-06-01",
+     1.29
+    ],
+    [
+     "2021-01-06",
+     -0.47
+    ],
+    [
+     "2024-07-15",
+     -3.23
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "SPY",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.34,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     1.51
+    ],
+    [
+     "2024-07-22",
+     -0.83
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "EWZ",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.39,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     0.87
+    ],
+    [
+     "2024-07-22",
+     -0.1
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLE",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.82,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.28
+    ],
+    [
+     "2024-07-22",
+     0.63
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XOP",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.22,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2024-06-28",
+     -2.36
+    ],
+    [
+     "2024-07-22",
+     -0.08
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLF",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.98,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -0.17
+    ],
+    [
+     "2024-07-22",
+     2.14
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLK",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.06,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     1.38
+    ],
+    [
+     "2024-07-22",
+     -1.25
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLV",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.13,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.51
+    ],
+    [
+     "2024-07-22",
+     2.24
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "IBB",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.51,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.75
+    ],
+    [
+     "2024-07-22",
+     3.77
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLU",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.14,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.03
+    ],
+    [
+     "2024-07-22",
+     2.31
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.01,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -1.99
+    ],
+    [
+     "2024-07-22",
+     1.97
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLB",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.09,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.01
+    ],
+    [
+     "2024-07-22",
+     2.18
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLP",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.21,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -0.91
+    ],
+    [
+     "2024-07-22",
+     1.34
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XLY",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.41,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     1.12
+    ],
+    [
+     "2024-07-22",
+     -1.94
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "ITA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 2.13,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -1.79
+    ],
+    [
+     "2024-07-22",
+     6.06
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "GLD",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.79,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2024-06-28",
+     1.24
+    ],
+    [
+     "2024-07-22",
+     0.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "USO",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.68,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     0.23
+    ],
+    [
+     "2024-07-22",
+     -1.59
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "TLT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.82,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.54
+    ],
+    [
+     "2024-07-22",
+     0.9
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "IWM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.06,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.12
+    ],
+    [
+     "2024-07-22",
+     4.23
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "EEM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.53,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     1.12
+    ],
+    [
+     "2024-07-22",
+     -0.06
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "JETS",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.67,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -4.05
+    ],
+    [
+     "2024-07-22",
+     0.72
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "PBR",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.09,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     0.15
+    ],
+    [
+     "2024-07-22",
+     -2.32
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "VALE",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.58,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2024-06-28",
+     2.97
+    ],
+    [
+     "2024-07-22",
+     0.19
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.11,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     0.69
+    ],
+    [
+     "2024-07-22",
+     -0.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "XOM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.46,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.84
+    ],
+    [
+     "2024-07-22",
+     1.91
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "LMT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 4.38,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -2.57
+    ],
+    [
+     "2024-07-22",
+     11.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "PFE",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.44,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -0.61
+    ],
+    [
+     "2024-07-22",
+     3.5
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "MRNA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.12,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -3.87
+    ],
+    [
+     "2024-07-22",
+     1.63
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "ZM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.52,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -1.87
+    ],
+    [
+     "2024-07-22",
+     2.9
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "CCL",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -7.25,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2024-06-28",
+     -9.03
+    ],
+    [
+     "2024-07-22",
+     -5.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "DAL",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -4.44,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2024-06-28",
+     -6.82
+    ],
+    [
+     "2024-07-22",
+     -2.05
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.37,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -6.79
+    ],
+    [
+     "2024-07-22",
+     6.05
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 1.04,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -3.13
+    ],
+    [
+     "2024-07-22",
+     5.22
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.07,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     0.39
+    ],
+    [
+     "2024-07-22",
+     -2.53
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -1.55,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     -3.47
+    ],
+    [
+     "2024-07-22",
+     0.37
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "us_candidate_shock",
+   "label": "US presidential race shock (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 0.14,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2024-06-28",
+     0.61
+    ],
+    [
+     "2024-07-22",
+     -0.33
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "mass_shooting",
+   "label": "Mass shooting with national gun-control debate",
+   "s": "MRNA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 4.83,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-08-05",
+     5.06
+    ],
+    [
+     "2022-05-25",
+     4.6
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "mass_shooting",
+   "label": "Mass shooting with national gun-control debate",
+   "s": "ZM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": 5.52,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2019-08-05",
+     0.92
+    ],
+    [
+     "2022-05-25",
+     10.12
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "health_scare",
+   "label": "Outbreak / WHO emergency (not COVID)",
+   "s": "JETS",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.49,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-02-02",
+     -4.01
+    ],
+    [
+     "2022-07-25",
+     -1.55
+    ],
+    [
+     "2024-08-15",
+     1.09
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "health_scare",
+   "label": "Outbreak / WHO emergency (not COVID)",
+   "s": "MRNA",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -0.84,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2022-07-25",
+     -3.93
+    ],
+    [
+     "2024-08-15",
+     2.25
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "health_scare",
+   "label": "Outbreak / WHO emergency (not COVID)",
+   "s": "ZM",
+   "h": 5,
+   "n": 2,
+   "avg_pct": -2.12,
+   "same_sign_pct": 50,
+   "events": [
+    [
+     "2022-07-25",
+     -6.8
+    ],
+    [
+     "2024-08-15",
+     2.56
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "SPY",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.63,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.63
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "EWZ",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 4.58,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     4.58
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLE",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.48,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.48
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XOP",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -4.26,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -4.26
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLF",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -1.4,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -1.4
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLK",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.73,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.73
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLV",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 1.09,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     1.09
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "IBB",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -1.18,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -1.18
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLU",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 4.89,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     4.89
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLI",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.57,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.57
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLB",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -3.07,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -3.07
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLP",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 2.5,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     2.5
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XLY",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.69,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.69
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "ITA",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 0.07,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     0.07
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "GLD",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 5.93,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     5.93
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "USO",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -2.79,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -2.79
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "TLT",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 5.68,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     5.68
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "IWM",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.94,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.94
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "EEM",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.52,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.52
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "JETS",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -3.58,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -3.58
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "PBR",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.06,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.06
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "VALE",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 2.65,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     2.65
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "ITUB",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 5.76,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     5.76
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "XOM",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 2.75,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     2.75
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "LMT",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 4.04,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     4.04
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "PFE",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 2.43,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     2.43
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "CCL",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -9.82,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -9.82
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "DAL",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -4.27,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -4.27
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "SWBI",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 7.94,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     7.94
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "RGR",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 2.51,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     2.51
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "EWW",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.04,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.04
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "ARGT",
+   "h": 5,
+   "n": 1,
+   "avg_pct": 0.45,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     0.45
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brexit",
+   "label": "Brexit referendum (case study)",
+   "s": "FXI",
+   "h": 5,
+   "n": 1,
+   "avg_pct": -0.41,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-06-24",
+     -0.41
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "SPY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.37,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     0.57
+    ],
+    [
+     "2016-08-31",
+     0.46
+    ],
+    [
+     "2018-04-05",
+     0.08
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "EWZ",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.14,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -2.5
+    ],
+    [
+     "2016-08-31",
+     3.03
+    ],
+    [
+     "2018-04-05",
+     -0.94
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 3.51,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     4.94
+    ],
+    [
+     "2016-08-31",
+     0.84
+    ],
+    [
+     "2018-04-05",
+     4.76
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XOP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 5.13,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     8.06
+    ],
+    [
+     "2016-08-31",
+     1.06
+    ],
+    [
+     "2018-04-05",
+     6.28
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLF",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.28,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     2.27
+    ],
+    [
+     "2016-08-31",
+     -0.54
+    ],
+    [
+     "2018-04-05",
+     -0.87
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLK",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.41,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -2.6
+    ],
+    [
+     "2016-08-31",
+     0.9
+    ],
+    [
+     "2018-04-05",
+     0.47
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLV",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.25,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     2.07
+    ],
+    [
+     "2016-08-31",
+     -0.56
+    ],
+    [
+     "2018-04-05",
+     -0.75
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "IBB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.7,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     2.18
+    ],
+    [
+     "2016-08-31",
+     0.53
+    ],
+    [
+     "2018-04-05",
+     -0.6
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLU",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.88,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -3.72
+    ],
+    [
+     "2016-08-31",
+     1.88
+    ],
+    [
+     "2018-04-05",
+     -0.79
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.64,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     0.07
+    ],
+    [
+     "2016-08-31",
+     -0.62
+    ],
+    [
+     "2018-04-05",
+     -1.39
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.91,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     1.99
+    ],
+    [
+     "2016-08-31",
+     -0.42
+    ],
+    [
+     "2018-04-05",
+     1.16
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLP",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.22,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     -2.6
+    ],
+    [
+     "2016-08-31",
+     -0.19
+    ],
+    [
+     "2018-04-05",
+     -0.87
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XLY",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.31,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     -0.61
+    ],
+    [
+     "2016-08-31",
+     -0.09
+    ],
+    [
+     "2018-04-05",
+     -0.23
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "ITA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.13,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     0.4
+    ],
+    [
+     "2016-08-31",
+     -0.4
+    ],
+    [
+     "2018-04-05",
+     -0.38
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "GLD",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.92,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -0.6
+    ],
+    [
+     "2016-08-31",
+     2.13
+    ],
+    [
+     "2018-04-05",
+     1.24
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "USO",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.27,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     4.4
+    ],
+    [
+     "2016-08-31",
+     -2.42
+    ],
+    [
+     "2018-04-05",
+     4.84
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "TLT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.06,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -3.24
+    ],
+    [
+     "2016-08-31",
+     -0.56
+    ],
+    [
+     "2018-04-05",
+     0.6
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "IWM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.86,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     0.9
+    ],
+    [
+     "2016-08-31",
+     0.73
+    ],
+    [
+     "2018-04-05",
+     0.94
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "EEM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.76,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -0.66
+    ],
+    [
+     "2016-08-31",
+     2.65
+    ],
+    [
+     "2018-04-05",
+     0.28
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "JETS",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.85,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -4.78
+    ],
+    [
+     "2016-08-31",
+     3.78
+    ],
+    [
+     "2018-04-05",
+     -4.54
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "PBR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 5.46,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     6.57
+    ],
+    [
+     "2016-08-31",
+     4.76
+    ],
+    [
+     "2018-04-05",
+     5.06
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "VALE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.97,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     1.88
+    ],
+    [
+     "2016-08-31",
+     3.21
+    ],
+    [
+     "2018-04-05",
+     3.8
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "ITUB",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.88,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -5.31
+    ],
+    [
+     "2016-08-31",
+     1.04
+    ],
+    [
+     "2018-04-05",
+     -1.38
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "XOM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 2.05,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     2.44
+    ],
+    [
+     "2016-08-31",
+     0.36
+    ],
+    [
+     "2018-04-05",
+     3.34
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "LMT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.18,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -0.12
+    ],
+    [
+     "2016-08-31",
+     0.34
+    ],
+    [
+     "2018-04-05",
+     -0.76
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "PFE",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.07,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     1.8
+    ],
+    [
+     "2016-08-31",
+     -0.58
+    ],
+    [
+     "2018-04-05",
+     -1.02
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "CCL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -4.18,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     -5.49
+    ],
+    [
+     "2016-08-31",
+     -4.91
+    ],
+    [
+     "2018-04-05",
+     -2.14
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "DAL",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.31,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -6.64
+    ],
+    [
+     "2016-08-31",
+     4.22
+    ],
+    [
+     "2018-04-05",
+     -4.51
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "SWBI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -2.4,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     1.38
+    ],
+    [
+     "2016-08-31",
+     -5.7
+    ],
+    [
+     "2018-04-05",
+     -2.87
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "RGR",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -0.66,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     3.33
+    ],
+    [
+     "2016-08-31",
+     -3.25
+    ],
+    [
+     "2018-04-05",
+     -2.07
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "EWW",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 0.74,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2016-04-18",
+     0.46
+    ],
+    [
+     "2016-08-31",
+     1.09
+    ],
+    [
+     "2018-04-05",
+     0.68
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "ARGT",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.93,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     2.79
+    ],
+    [
+     "2016-08-31",
+     3.54
+    ],
+    [
+     "2018-04-05",
+     -0.55
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_pro_market_politics",
+   "label": "Brazil politics: market-friendly turn",
+   "s": "FXI",
+   "h": 5,
+   "n": 3,
+   "avg_pct": 1.4,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2016-04-18",
+     -0.95
+    ],
+    [
+     "2016-08-31",
+     2.74
+    ],
+    [
+     "2018-04-05",
+     2.42
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_political_shock",
+   "label": "Brazil politics: shock / market-unfriendly turn",
+   "s": "MRNA",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -1.41,
+   "same_sign_pct": 67,
+   "events": [
+    [
+     "2021-02-22",
+     -8.93
+    ],
+    [
+     "2021-03-08",
+     0.91
+    ],
+    [
+     "2023-01-09",
+     3.77
+    ]
+   ],
+   "case_study": true
+  },
+  {
+   "family": "brazil_political_shock",
+   "label": "Brazil politics: shock / market-unfriendly turn",
+   "s": "ZM",
+   "h": 5,
+   "n": 3,
+   "avg_pct": -3.59,
+   "same_sign_pct": 100,
+   "events": [
+    [
+     "2021-02-22",
+     -7.98
+    ],
+    [
+     "2021-03-08",
+     -0.06
+    ],
+    [
+     "2023-01-09",
+     -2.71
+    ]
+   ],
+   "case_study": true
   }
  ],
  "date": "2026-12-01",
- "data": "Robinhood daily closes, split-adjusted, Oct 2007-Nov 2026, 30 symbols"
+ "data": "Robinhood daily closes, split-adjusted, Oct 2007-Nov 2026, 35 symbols"
 }

@@ -1,18 +1,255 @@
 {
- "about": "Event calendar for the event study (stock_calls/events.py). 'day' is the first trading day the market could react (e.g. the day after a US election, the Monday after a weekend attack). Dates entered from memory on 2026-12-01 and still to be checked one by one against news archives; 'verified' marks the ones checked.",
+ "about": "Event calendar for the event study (stock_calls/events.py). 'day' is the first trading day the market could react (e.g. the day after a US election, the Monday after a weekend attack). Dates entered from memory on 2026-12-01 and still to be checked one by one against news archives; 'verified' marks the ones checked. Political/social families added 2026-12-01 (also from memory, to verify).",
  "families": {
-  "us_president_election": {"label": "US presidential election (day after)", "days": ["2008-11-05", "2012-11-07", "2016-11-09", "2020-11-04", "2024-11-06"]},
-  "us_midterm_election": {"label": "US midterm election (day after)", "days": ["2010-11-03", "2014-11-05", "2018-11-07", "2022-11-09"]},
-  "us_any_election": {"label": "Any US national election (day after)", "days": ["2008-11-05", "2010-11-03", "2012-11-07", "2014-11-05", "2016-11-09", "2018-11-07", "2020-11-04", "2022-11-09", "2024-11-06"]},
-  "brazil_runoff": {"label": "Brazil presidential runoff (Monday after)", "days": ["2010-11-01", "2014-10-27", "2018-10-29", "2022-10-31"]},
-  "brazil_first_round": {"label": "Brazil presidential 1st round (Monday after)", "days": ["2010-10-04", "2014-10-06", "2018-10-08", "2022-10-03"]},
-  "brazil_any_election": {"label": "Any Brazil presidential vote (Monday after)", "days": ["2010-10-04", "2010-11-01", "2014-10-06", "2014-10-27", "2018-10-08", "2018-10-29", "2022-10-03", "2022-10-31"]},
-  "mideast_oil_shock": {"label": "Middle East / war oil-supply shock", "days": ["2019-09-16", "2020-01-03", "2022-02-24", "2023-10-09", "2024-04-15", "2024-10-01", "2025-06-13", "2025-06-23"],
-                        "notes": "Abqaiq attack; Soleimani strike; Russia invades Ukraine; Hamas attack on Israel; Iran drones on Israel; Iran missiles on Israel; Israel strikes Iran; US strikes Iran nuclear sites"},
-  "us_hurricane_landfall": {"label": "Major US hurricane landfall (Cat 3+)", "days": ["2017-08-28", "2017-09-11", "2018-10-11", "2020-08-27", "2021-08-30", "2022-09-29", "2023-08-30", "2024-09-27", "2024-10-10"],
-                            "notes": "Harvey, Irma, Michael, Laura, Ida, Ian, Idalia, Helene, Milton. Ike (2008) left out: same day as the Lehman collapse."},
-  "covid_shock": {"label": "COVID shock (case study)", "days": ["2020-02-24", "2020-03-12"], "notes": "Italy/Korea outbreak selloff; day after WHO pandemic declaration"},
-  "covid_vaccine": {"label": "COVID vaccine news (case study)", "days": ["2020-11-09"], "notes": "Pfizer/BioNTech 90% efficacy"},
-  "fed_emergency_cut": {"label": "Fed emergency rate cut (case study)", "days": ["2008-01-22", "2020-03-03", "2020-03-16"]}
+  "us_president_election": {
+   "label": "US presidential election (day after)",
+   "days": [
+    "2008-11-05",
+    "2012-11-07",
+    "2016-11-09",
+    "2020-11-04",
+    "2024-11-06"
+   ]
+  },
+  "us_midterm_election": {
+   "label": "US midterm election (day after)",
+   "days": [
+    "2010-11-03",
+    "2014-11-05",
+    "2018-11-07",
+    "2022-11-09"
+   ]
+  },
+  "us_any_election": {
+   "label": "Any US national election (day after)",
+   "days": [
+    "2008-11-05",
+    "2010-11-03",
+    "2012-11-07",
+    "2014-11-05",
+    "2016-11-09",
+    "2018-11-07",
+    "2020-11-04",
+    "2022-11-09",
+    "2024-11-06"
+   ]
+  },
+  "brazil_runoff": {
+   "label": "Brazil presidential runoff (Monday after)",
+   "days": [
+    "2010-11-01",
+    "2014-10-27",
+    "2018-10-29",
+    "2022-10-31"
+   ]
+  },
+  "brazil_first_round": {
+   "label": "Brazil presidential 1st round (Monday after)",
+   "days": [
+    "2010-10-04",
+    "2014-10-06",
+    "2018-10-08",
+    "2022-10-03"
+   ]
+  },
+  "brazil_any_election": {
+   "label": "Any Brazil presidential vote (Monday after)",
+   "days": [
+    "2010-10-04",
+    "2010-11-01",
+    "2014-10-06",
+    "2014-10-27",
+    "2018-10-08",
+    "2018-10-29",
+    "2022-10-03",
+    "2022-10-31"
+   ]
+  },
+  "mideast_oil_shock": {
+   "label": "Middle East / war oil-supply shock",
+   "days": [
+    "2019-09-16",
+    "2020-01-03",
+    "2022-02-24",
+    "2023-10-09",
+    "2024-04-15",
+    "2024-10-01",
+    "2025-06-13",
+    "2025-06-23"
+   ],
+   "notes": "Abqaiq attack; Soleimani strike; Russia invades Ukraine; Hamas attack on Israel; Iran drones on Israel; Iran missiles on Israel; Israel strikes Iran; US strikes Iran nuclear sites"
+  },
+  "us_hurricane_landfall": {
+   "label": "Major US hurricane landfall (Cat 3+)",
+   "days": [
+    "2017-08-28",
+    "2017-09-11",
+    "2018-10-11",
+    "2020-08-27",
+    "2021-08-30",
+    "2022-09-29",
+    "2023-08-30",
+    "2024-09-27",
+    "2024-10-10"
+   ],
+   "notes": "Harvey, Irma, Michael, Laura, Ida, Ian, Idalia, Helene, Milton. Ike (2008) left out: same day as the Lehman collapse."
+  },
+  "covid_shock": {
+   "label": "COVID shock (case study)",
+   "days": [
+    "2020-02-24",
+    "2020-03-12"
+   ],
+   "notes": "Italy/Korea outbreak selloff; day after WHO pandemic declaration"
+  },
+  "covid_vaccine": {
+   "label": "COVID vaccine news (case study)",
+   "days": [
+    "2020-11-09"
+   ],
+   "notes": "Pfizer/BioNTech 90% efficacy"
+  },
+  "fed_emergency_cut": {
+   "label": "Fed emergency rate cut (case study)",
+   "days": [
+    "2008-01-22",
+    "2020-03-03",
+    "2020-03-16"
+   ]
+  },
+  "us_gov_shutdown": {
+   "label": "US government shutdown starts",
+   "kind": "political",
+   "days": [
+    "2013-10-01",
+    "2018-01-22",
+    "2018-12-24",
+    "2025-10-01"
+   ]
+  },
+  "us_credit_downgrade": {
+   "label": "US credit rating downgrade (case study)",
+   "kind": "political",
+   "days": [
+    "2011-08-08",
+    "2023-08-02",
+    "2025-05-19"
+   ],
+   "notes": "S&P 2011, Fitch 2023, Moody's 2025"
+  },
+  "tariff_escalation": {
+   "label": "US tariff escalation",
+   "kind": "political",
+   "days": [
+    "2018-03-02",
+    "2018-07-06",
+    "2019-05-06",
+    "2019-08-02",
+    "2025-02-03",
+    "2025-04-03"
+   ],
+   "notes": "steel tariffs; first China tariffs; tariff hike tweet; Aug 2019 tweet; Canada/Mexico tariffs; Liberation Day"
+  },
+  "tariff_truce": {
+   "label": "US tariff truce / pause (case study)",
+   "kind": "political",
+   "days": [
+    "2019-12-13",
+    "2025-04-09",
+    "2025-05-12"
+   ],
+   "notes": "phase-one deal; 90-day pause (intraday); Geneva US-China truce"
+  },
+  "us_impeachment_vote": {
+   "label": "House impeachment vote (case study)",
+   "kind": "political",
+   "days": [
+    "2019-12-19",
+    "2021-01-13"
+   ]
+  },
+  "us_political_violence": {
+   "label": "US political violence / unrest (case study)",
+   "kind": "social",
+   "days": [
+    "2020-06-01",
+    "2021-01-06",
+    "2024-07-15"
+   ],
+   "notes": "George Floyd riots weekend; Capitol riot (intraday); Trump assassination attempt"
+  },
+  "us_candidate_shock": {
+   "label": "US presidential race shock (case study)",
+   "kind": "political",
+   "days": [
+    "2024-06-28",
+    "2024-07-22"
+   ],
+   "notes": "Biden debate; Biden withdraws"
+  },
+  "mass_shooting": {
+   "label": "Mass shooting with national gun-control debate",
+   "kind": "social",
+   "days": [
+    "2012-12-17",
+    "2016-06-13",
+    "2017-10-02",
+    "2018-02-15",
+    "2019-08-05",
+    "2022-05-25"
+   ],
+   "notes": "Sandy Hook; Orlando; Las Vegas; Parkland; El Paso/Dayton; Uvalde"
+  },
+  "health_scare": {
+   "label": "Outbreak / WHO emergency (not COVID)",
+   "kind": "social",
+   "days": [
+    "2009-04-27",
+    "2014-10-01",
+    "2016-02-02",
+    "2022-07-25",
+    "2024-08-15"
+   ],
+   "notes": "H1N1; first US Ebola case; Zika emergency; mpox 2022; mpox 2024"
+  },
+  "brexit": {
+   "label": "Brexit referendum (case study)",
+   "kind": "political",
+   "days": [
+    "2016-06-24"
+   ]
+  },
+  "brazil_pro_market_politics": {
+   "label": "Brazil politics: market-friendly turn",
+   "kind": "political",
+   "days": [
+    "2016-04-18",
+    "2016-08-31",
+    "2018-04-05"
+   ],
+   "notes": "Dilma impeachment House vote; Senate removal; Lula jailed (habeas corpus denied)"
+  },
+  "brazil_political_shock": {
+   "label": "Brazil politics: shock / market-unfriendly turn",
+   "kind": "political",
+   "days": [
+    "2017-05-18",
+    "2021-02-22",
+    "2021-03-08",
+    "2023-01-09"
+   ],
+   "notes": "Temer tapes; Bolsonaro fires Petrobras CEO; Lula's convictions annulled; Jan 8 riots"
+  },
+  "em_election_surprise": {
+   "label": "Emerging-market election surprise (case study)",
+   "kind": "political",
+   "days": [
+    "2019-08-12",
+    "2023-11-20",
+    "2024-06-03",
+    "2025-10-27"
+   ],
+   "notes": "Argentina primaries (Macri loses); Milei wins; Mexico Sheinbaum landslide/peso; Argentina midterms (Milei wins)"
+  }
  }
 }
