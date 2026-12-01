@@ -1051,9 +1051,10 @@ function renderHold(){
     if(ev && dd <= 31) return ['month', [`${ev.what} ${new Date(ev.date + 'T12:00:00').toLocaleDateString([], {month:'short', day:'numeric'})}: decide whether to hold through it`]];
     return ['hold', []];
   };
-  it.forEach(x => { const [b, why] = bucket(x); x._b = b; x._why = why; });
+  // Database documents can be read-only, so copy each holding before tagging it.
+  const tagged = it.map(x => { const [b, why] = bucket(x); return Object.assign({}, x, {_b: b, _why: why}); });
   const rank = x => ({sell:0, profit:1, trade:2}[x.kind] ?? 3);
-  const by = b => it.filter(x => x._b === b).sort((a,c) => rank(a) - rank(c) || c.value - a.value);
+  const by = b => tagged.filter(x => x._b === b).sort((a,c) => rank(a) - rank(c) || c.value - a.value);
   const B = {week: by('week'), month: by('month'), hold: by('hold')};
   let hTab = window.__htab || 'week'; if(!window.__htab){ try { hTab = localStorage.getItem('mse-htab') || 'week'; } catch(e) {} }
   if(hTab !== 'all' && !B[hTab]) hTab = 'week';
