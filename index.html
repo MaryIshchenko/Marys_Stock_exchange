@@ -717,7 +717,9 @@ function renderDT(){
 // worse than the paper prices (SLIP dollars per trade). Trades are chosen in the order they fired
 // (ties by the desk's setup ranking), never by how they turned out.
 function scaleCheck(days){
-  const SLIP = 0.6, RANKS = ['dip_noon','gap_go','gap_rev','orb'];
+  // DT_LIMIT: max day trades in any 5 trading days. null = no limit (Robinhood dropped the old
+  // pattern-day-trader count after FINRA's June 2026 rule change; Mary confirmed Dec 1, 2026).
+  const SLIP = 0.6, DT_LIMIT = null, RANKS = ['dip_noon','gap_go','gap_rev','orb'];
   const todayISO = new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'});
   const done = days.filter(d => d.date < todayISO || d.final).slice().sort((a,b) => a.date < b.date ? -1 : 1);
   if(!done.length) return '';
@@ -727,7 +729,7 @@ function scaleCheck(days){
   done.forEach((d, i) => {
     const ts = trades(d).slice().sort((a,b) => String(a.entry_at||'').localeCompare(String(b.entry_at||'')) || RANKS.indexOf(a.setup) - RANKS.indexOf(b.setup));
     const used = taken.slice(Math.max(0, i - 4), i).reduce((a,b) => a + b, 0);
-    const pick = ts.slice(0, Math.max(0, 3 - used));
+    const pick = DT_LIMIT === null ? ts : ts.slice(0, Math.max(0, DT_LIMIT - used));
     taken.push(pick.length);
     full.push(ts.reduce((a,t) => a + t.pnl - SLIP, 0));
     real.push(pick.reduce((a,t) => a + t.pnl - SLIP, 0));
@@ -750,7 +752,7 @@ function scaleCheck(days){
       `<li style="padding:6px 0;border-bottom:1px solid var(--line)"><b class="${pass ? 'pos' : 'neg'}">${pass ? '✓' : '✗'}</b> ${esc(t)} <span class="meta">· ${esc(v)}</span></li>`).join('')}</ul>
     <p style="margin:10px 0 0"><b>${ok ? 'All checks pass: consider moving to $1,000 for two weeks first.' : 'Not yet: keep paper testing.'}</b></p></div>
     <div class="panel" style="margin-top:12px"><b>What a real $5,000 account could have done</b>
-    <p class="meta" style="margin:4px 0 0">Under $25,000 the account may make at most 3 day trades in any 5 trading days, so it takes only the first signals each week (in the order they fired) at $1,000 each.</p>
+    <p class="meta" style="margin:4px 0 0">${DT_LIMIT === null ? 'Robinhood no longer limits day trades (FINRA rule change, June 2026), so a real account could take every signal at $1,000 each. The difference from the paper desk is only the fill cost.' : `At most ${DT_LIMIT} day trades in any 5 trading days, so it takes only the first signals (in the order they fired) at $1,000 each.`}</p>
     <p style="margin:8px 0 0">${sum(taken)} trade${sum(taken) === 1 ? '' : 's'} over ${full.length} day${full.length === 1 ? '' : 's'}: <b class="${sum(real) >= 0 ? 'pos' : 'neg'}">${money(sum(real))}</b>, vs ${money(sum(full))} for the full paper desk (${sum(done.map(d => trades(d).length))} trades).</p></div>`;
 }
 
