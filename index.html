@@ -1034,16 +1034,50 @@ function renderHold(){
     <div class="panel"><div class="k">Action now</div><div class="v">${sells}</div><div class="s">${sells === 1 ? 'stock flagged' : 'stocks flagged'} to sell</div></div>`;
   const badge = k => ({sell:'<span class="cl SELL">SELL</span>', profit:'<span class="cl SELL">TAKE PROFIT</span>', trade:'<span class="tag2">TRADE</span>', hold:'<span class="cl HOLD">HOLD</span>'}[k] || '');
   const p2 = v => v >= 100 ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : v >= 1 ? v.toFixed(2) : v.toFixed(3);
-  $('hList').innerHTML = `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th class="n">Paid → now</th><th class="n">Gain / loss</th><th>Plan</th><th class="n">1-month sell zone</th><th class="n">Rethink below</th><th class="n">12-month analyst target</th></tr></thead><tbody>${
-    it.map(x => `<tr><td><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button> ${badge(x.kind)}<br><span class="meta">${x.shares} sh · $${Math.round(x.value).toLocaleString()}</span></td>
+  // Sort every holding into a decision bucket: act this week, decide this month, or just hold.
+  const today = new Date((d.date || new Date().toISOString().slice(0,10)) + 'T12:00:00');
+  const daysTo = s => Math.round((new Date(s + 'T12:00:00') - today) / 86400000);
+  const nextEv = x => (x.events||[]).filter(e => e.date && daysTo(e.date) >= 0).sort((a,b) => a.date < b.date ? -1 : 1)[0];
+  const bucket = x => {
+    const why = [];
+    if(x.kind === 'sell') why.push('Model says sell');
+    if(x.kind === 'profit') why.push('Take profit');
+    if(x.zone && x.px >= x.zone * 0.97) why.push(`Near its sell zone $${p2(x.zone)}`);
+    if(x.rethink && x.px < x.rethink) why.push(`Below its rethink level $${p2(x.rethink)}`);
+    const ev = nextEv(x), dd = ev ? daysTo(ev.date) : 999;
+    if(ev && dd <= 7) why.push(`${ev.what} in ${dd} day${dd === 1 ? '' : 's'}: decide before it`);
+    if(why.length) return ['week', why];
+    if(x.kind === 'trade') return ['month', ['Short trade: ' + (x.when || 'sell by its end date')]];
+    if(ev && dd <= 31) return ['month', [`${ev.what} ${new Date(ev.date + 'T12:00:00').toLocaleDateString([], {month:'short', day:'numeric'})}: decide whether to hold through it`]];
+    return ['hold', []];
+  };
+  it.forEach(x => { const [b, why] = bucket(x); x._b = b; x._why = why; });
+  const rank = x => ({sell:0, profit:1, trade:2}[x.kind] ?? 3);
+  const by = b => it.filter(x => x._b === b).sort((a,c) => rank(a) - rank(c) || c.value - a.value);
+  const B = {week: by('week'), month: by('month'), hold: by('hold')};
+  let hTab = window.__htab || 'week'; if(!window.__htab){ try { hTab = localStorage.getItem('mse-htab') || 'week'; } catch(e) {} }
+  if(hTab !== 'all' && !B[hTab]) hTab = 'week';
+  const todo = B.week.length ? `<div class="warnbox" style="margin-top:12px"><b>To do this week</b><ul style="margin:6px 0 0;padding-left:18px">${
+      B.week.map(x => `<li><b>${esc(x.s)}</b> at $${p2(x.px)}: ${esc(x._why.join('; '))}. <span class="meta">${x.zone ? `Sell zone $${p2(x.zone)} · ` : ''}rethink below $${p2(x.rethink)} · ${usd(x.pnl)} vs paid</span></li>`).join('')
+    }</ul></div>` : '<div class="panel" style="margin-top:12px">Nothing to do this week. Everything is on hold or a later decision.</div>';
+  const tabs = [['week','This week'],['month','This month'],['hold','Just hold'],['all','All']].map(([k,l]) =>
+    `<button class="tab" role="tab" data-htab="${k}" aria-selected="${hTab === k}">${l} <span class="cnt">${k === 'all' ? it.length : B[k].length}</span></button>`).join('');
+  const shown = hTab === 'all' ? B.week.concat(B.month, B.hold) : B[hTab];
+  $('hList').innerHTML = todo + `<div class="tabs" role="tablist" aria-label="Your stocks by decision" style="margin-top:16px">${tabs}</div>` + (shown.length ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th class="n">Paid → now</th><th class="n">Gain / loss</th><th>Plan</th><th class="n">1-month sell zone</th><th class="n">Rethink below</th><th class="n">12-month analyst target</th></tr></thead><tbody>${
+    shown.map(x => `<tr><td><button class="symbtn" data-chart="${esc(x.s)}">${esc(x.s)}</button> ${badge(x.kind)}<br><span class="meta">${x.shares} sh · $${Math.round(x.value).toLocaleString()}</span></td>
       <td class="n">$${p2(x.cost)} → <b>$${p2(x.px)}</b></td>
       <td class="n">${usd(x.pnl)}${typeof x.pnl_pct === 'number' ? `<br><span class="meta">${x.pnl_pct > 0 ? '+' : ''}${x.pnl_pct}%</span>` : ''}</td>
       <td style="white-space:normal;min-width:30ch">${esc(x.when)}${(x.events||[]).length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${x.events.map(e => `<span class="tag2">${esc(new Date(e.date + 'T12:00:00').toLocaleDateString([], {month:'short', day:'numeric'}))} · ${esc(e.what)}</span>`).join('')}</div>` : ''}${x.news ? `<div class="meta" style="margin-top:6px;font-size:13px">${esc(x.news)} ${(x.sources||[]).filter(u => /^https:\/\//.test(String(u))).map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</div>` : ''}</td>
       <td class="n"><b>$${p2(x.zone)}</b><br><span class="meta">+${x.zone_pct}% from today</span><br><span class="meta" style="font-size:11px">${x.method === 'options' ? 'options market' : 'past moves'}</span>${typeof x.zone_vs_cost === 'number' ? `<br><span class="${x.zone_vs_cost >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${x.zone_vs_cost >= 0 ? '+' : ''}${x.zone_vs_cost}% vs paid</span>` : ''}</td>
       <td class="n"><span class="neg">$${p2(x.rethink)}</span></td>
       <td class="n">${x.target ? `$${p2(x.target)}<br><span class="meta">${x.target_pct > 0 ? '+' : ''}${x.target_pct}% from today${x.target_pct > 150 ? '<br>very hopeful' : ''}</span>${x.cost ? `<br><span class="meta" style="font-size:12px">${((x.target / x.cost - 1) * 100) >= 0 ? '+' : ''}${Math.round((x.target / x.cost - 1) * 100)}% vs paid</span>` : ''}` : '–'}</td></tr>`).join('')
-  }</tbody></table></div>`;
+  }</tbody></table></div>` : '<div class="empty">No stocks in this group.</div>');
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-htab]'); if(!b) return;
+  window.__htab = b.dataset.htab; try { localStorage.setItem('mse-htab', b.dataset.htab); } catch(err) {}
+  renderHold();
+});
 
 render();
 (typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(d => {
