@@ -159,7 +159,7 @@ tr.chartrow td{padding:6px 0 14px;border-bottom:1px solid var(--line)}
 h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
 .cf .panel{padding:16px}
 .cf .k{font-size:13px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.cf .v{font-family:"Inter Tight",Inter,sans-serif;font-size:30px;font-weight:700;margin:4px 0 2px}
+.cf .v{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(18px,6vw,30px);font-weight:700;margin:4px 0 2px;overflow-wrap:anywhere}
 .cf .s{font-size:13px;color:var(--mute)}
 .cfrow{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
 .cfrow:last-of-type{border-bottom:0}
@@ -246,6 +246,9 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <p class="page-intro">What you own now, with an estimated sell plan for each. These are estimates, not predictions. Nothing here is ever sold automatically.</p>
     <div class="cf" id="hTop"></div>
     <div id="hList"><div class="empty">The morning run fills this in.</div></div>
+    <h3 class="sub">Public figures trading your stocks</h3>
+    <p class="meta" style="margin-top:-4px">Members of Congress and company insiders (CEOs, directors) buying or selling the stocks you own or have as BUY ideas, plus a few politicians you follow. Congress trades are disclosed up to 45 days late and amounts are ranges, so this is context, not a signal.</p>
+    <div id="pubList"><div class="empty">The morning run fills this in.</div></div>
     <details class="explain" style="margin-top:12px"><summary>How the numbers are estimated</summary><div class="exp">
       <p><b>1-month sell zone:</b> where the price would be after a typical good month for that stock, measured <i>from today's price</i>. For big stocks it uses the <b>options market</b>: the range traders are paying for right now, which already includes known events like earnings. For small stocks it uses the stock's own past moves. Roughly a 1-in-6 chance of getting there within a month. Under it you see what that price means versus what you paid: if it's still red, selling there locks in a loss, so the plan says hold instead.</p>
       <p><b>Rethink below:</b> a drop bigger than that stock's normal ups and downs (1.5 months of normal movement down). Not an automatic sell: a moment to ask whether the reason you bought still holds.</p>
@@ -1080,6 +1083,29 @@ document.addEventListener('click', e => {
   renderHold();
 });
 
+// ---------- public figures ----------
+let pubDoc = null;
+function renderPublic(){
+  const el = $('pubList'); if(!el) return;
+  const d = pubDoc;
+  if(!d){ el.innerHTML = '<div class="empty">The morning run fills this in.</div>'; return; }
+  const own = new Set(((holdDoc && holdDoc.items) || []).map(x => x.s));
+  const rng = t => { const f = v => !v ? '?' : v >= 1e6 ? '$' + (v/1e6).toLocaleString() + 'M' : '$' + Math.round(v/1e3).toLocaleString() + 'K'; return f(t.min) + '–' + f(t.max); };
+  const side = v => v === 'BUY' ? '<span class="cl BUY">BUY</span>' : '<span class="cl SELL">SELL</span>';
+  const fd = v => v ? new Date(String(v).slice(0,10) + 'T12:00:00').toLocaleDateString([], {month:'short', day:'numeric'}) : '–';
+  const news = (d.summary || []).length ? `<div class="warnbox"><b>New this week</b><ul style="margin:6px 0 0;padding-left:18px">${d.summary.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '<div class="meta" style="margin-bottom:10px">No new disclosures on your stocks this week.</div>';
+  const cg = (d.congress || []).slice(0, 40);
+  const congress = cg.length ? `<div class="scroll panel"><table class="stack"><thead><tr><th>Stock</th><th>Who</th><th>Trade</th><th class="n">Amount</th><th>Traded</th><th>Made public</th></tr></thead><tbody>${
+    cg.map(t => `<tr><td><b>${esc(t.s)}</b>${own.has(t.s) ? ' <span class="tag2">you own</span>' : ''}</td><td>${esc(t.who)}${t.party ? ` (${esc(t.party)})` : ''}</td><td>${side(t.side)}${t.kind === 'option' ? ' <span class="tag2">options</span>' : ''}</td><td class="n">${rng(t)}</td><td>${fd(t.traded)}</td><td>${fd(t.disclosed)}</td></tr>`).join('')
+  }</tbody></table></div>` : '<div class="empty">No Congress trades in your stocks in the last 90 days.</div>';
+  const ins = Object.entries(d.insiders || {});
+  const insiders = ins.length ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Stock</th><th>Insider</th><th>Trade</th><th class="n">Value</th><th>Filed</th></tr></thead><tbody>${
+    ins.flatMap(([s, rows]) => rows.slice(0, 6).map(r => `<tr><td><b>${esc(s)}</b></td><td>${esc(r.who)}${r.title ? `<br><span class="meta">${esc(r.title)}</span>` : ''}</td><td>${side(r.side)}</td><td class="n">$${Math.round(r.value || 0).toLocaleString()}</td><td>${fd(r.date)}</td></tr>`)).join('')
+  }</tbody></table></div>` : '<div class="meta" style="margin-top:10px">Company insider trades appear here once the Mac script is running.</div>';
+  el.innerHTML = news + `<h4 style="margin:14px 0 6px">Congress (last 90 days)</h4>` + congress + `<h4 style="margin:18px 0 6px">Company insiders (last 30 days)</h4>` + insiders +
+    `<p class="meta" style="font-size:12px;margin-top:8px">${esc(d.note || '')} As of ${esc(d.date || '')}.</p>`;
+}
+
 render();
 (typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(d => {
   db = d;
@@ -1108,7 +1134,8 @@ render();
   }, fail);
   db.doc('lab/latest').onSnapshot(s => { labDoc = s.exists ? s.data() : null; renderLab(); }, fail);
   db.doc('research/latest').onSnapshot(s => { resDoc = s.exists ? s.data() : null; renderResearch(); }, fail);
-  db.doc('holdings/latest').onSnapshot(s => { holdDoc = s.exists ? s.data() : null; renderHold(); }, fail);
+  db.doc('holdings/latest').onSnapshot(s => { holdDoc = s.exists ? s.data() : null; renderHold(); renderPublic(); }, fail);
+  db.doc('public/latest').onSnapshot(s => { pubDoc = s.exists ? s.data() : null; renderPublic(); }, fail);
   db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); renderCash(); }, fail);
   db.collection('live').orderBy('date', 'desc').limit(60).onSnapshot(snap => { liveDays = snap.docs.map(d => d.data()); renderCash(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);

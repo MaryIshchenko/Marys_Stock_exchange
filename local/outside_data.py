@@ -5,10 +5,11 @@ Writes data/local/outside.json:
   {"fetched_at": ISO, "date": YYYY-MM-DD,
    "noaa_814": {"ok", "text", "url"},          # CPC 6-10 / 8-14 day outlook discussion
    "enso": {"ok", "text", "url"},              # CPC ENSO discussion (2nd Thursday of the month only)
-   "insiders": {"ok", "rows": [{date, sym, insiders, value, own_chg}], "url"}}
+   "insiders": {"ok", "rows": [{date, sym, insiders, value, own_chg}], "url"},   # market-wide cluster buys
+   "insiders_holdings": {"ok", "by_symbol": {SYM: [{date, s, who, title, side, value}]}}}  # Mary's stocks
 Each part fails on its own: a site that doesn't answer gives {"ok": false, "error": ...}.
 """
-import html, json, re, sys, urllib.request
+import html, json, re, sys, time, urllib.request
 from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -94,6 +95,40 @@ def insider_rows(raw):
     return out
 
 
+def holding_insiders(raw, sym):
+    """Insider trades in one stock (openinsider screener page) -> [{date, who, title, side, value}]."""
+    t = Table(); t.feed(raw)
+    if len(t.rows) < 2: return []
+    head = [re.sub(r"[^a-z]", "", h.lower()) for h in t.rows[0]]
+    need = ("filingdate", "insidername", "title", "tradetype", "value")
+    if not all(n in head for n in need): raise ValueError(f"columns missing; got {head}")
+    i = {n: head.index(n) for n in need}
+    out = []
+    for r in t.rows[1:]:
+        if len(r) <= max(i.values()): continue
+        kind = r[i["tradetype"]].strip().upper()
+        side = "BUY" if kind.startswith("P") else "SELL" if kind.startswith("S") else None
+        d = r[i["filingdate"]][:10]
+        if side and re.match(r"\d{4}-\d{2}-\d{2}$", d):
+            out.append({"date": d, "s": sym, "who": r[i["insidername"]], "title": r[i["title"]],
+                        "side": side, "value": abs(money(r[i["value"]]) or 0)})
+    return out
+
+
+def all_holding_insiders():
+    hold = ROOT / "data" / "holdings_latest.json"
+    syms = [x["s"] for x in json.loads(hold.read_text()).get("items", [])] if hold.exists() else []
+    by, errors = {}, []
+    for s in syms:
+        try:
+            rows = holding_insiders(get(f"http://openinsider.com/screener?s={s.replace('.', '-')}"), s)
+            if rows: by[s] = rows[:25]
+        except Exception as e:
+            errors.append(f"{s}: {type(e).__name__}")
+        time.sleep(1)   # be polite to the site
+    return {"ok": len(errors) < len(syms) or not syms, "by_symbol": by, "errors": errors[:10]}
+
+
 def second_thursday(d):
     return d.weekday() == 3 and 8 <= d.day <= 14
 
@@ -111,12 +146,13 @@ def main(push=True):
     doc["enso"] = (part(lambda: {"ok": True, "url": ENSO, "text": page_text(get(ENSO))})
                    if second_thursday(now.date()) else {"ok": False, "error": "only fetched on the 2nd Thursday"})
     doc["insiders"] = part(lambda: {"ok": True, "url": INSIDER, "rows": insider_rows(get(INSIDER))})
+    doc["insiders_holdings"] = part(all_holding_insiders)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, indent=1))
     print("outside data:", {k: (v.get("ok") if isinstance(v, dict) else v) for k, v in doc.items()})
     if push:
         from gitsync import commit_push
-        commit_push([OUT], f"Local data {doc['date']}: NOAA outlook, insider buys")
+        commit_push([OUT], f"Local data {doc['date']}: NOAA outlook, insider trades")
 
 
 if __name__ == "__main__":
