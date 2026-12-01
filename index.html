@@ -238,6 +238,9 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <div id="swBt"></div>
     <div id="swPlan"><div class="empty">The first plan comes with tomorrow's 8am report.</div></div>
     <div id="swPos"></div>
+    <h3 class="sub">Overnight &amp; bounce desks <span class="tag">PAPER · NEW DEC 1</span></h3>
+    <p class="meta" style="margin-top:-4px">Two patterns from the event study, tested live with pretend money. <b>Overnight:</b> every day, buy MU, AMD, TSLA, AVGO, NVDA at the close and sell at the next open ($1,000 each). <b>Bounce:</b> when the S&amp;P 500 closes down 2%+, buy NVDA and AMZN at that close and sell the next day's close. Costs are taken off every trade. Updated each morning.</p>
+    <div id="nightly"><div class="empty">The first results come with the Dec 3 morning report.</div></div>
   </section>
 
 
@@ -775,6 +778,20 @@ function renderHol(){
 }
 
 let swState = null, swBt = null;
+let nightDoc = null;
+function renderNightly(){
+  const el = $('nightly'); if(!el || !nightDoc) return;
+  const d = nightDoc, S = d.summary || {}, L = d.lookback || {};
+  const box = (k, title) => { const v = S[k] || {}, l = L[k] || {};
+    return `<div class="panel"><div class="k">${title}</div><div class="v ${(v.total_usd||0) >= 0 ? 'pos' : 'neg'}">${money(v.total_usd || 0)}</div>
+      <div class="s">${v.trades || 0} trades since ${esc(d.start)}${v.win_pct != null ? ` · ${v.win_pct}% winners` : ''}</div>
+      <div class="s" style="margin-top:6px">Same rules over the last ~15 months: ${money(l.total_usd || 0)} (${l.trades || 0} trades, ${l.win_pct ?? '–'}% winners)</div>
+      <div class="s">Study: ${esc(v.study || l.study || '')}</div></div>`; };
+  const rows = (d.recent || []).slice(-8).reverse().map(t => `<tr><td>${esc(t.desk)}</td><td><b>${esc(t.s)}</b></td><td>${esc(t.in)} → ${esc(t.out)}</td><td class="n">$${num(t.buy,2)} → $${num(t.sell,2)}</td><td class="n ${t.usd >= 0 ? 'pos' : 'neg'}">${money(t.usd)}</td></tr>`).join('');
+  el.innerHTML = `<div class="cf" style="grid-template-columns:repeat(2,minmax(0,1fr))">${box('overnight','Overnight desk')}${box('bounce','Bounce desk')}</div>` +
+    (rows ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Desk</th><th>Stock</th><th>Held</th><th class="n">Paper buy → sell</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="meta" style="margin-top:8px">No live paper trades yet: the first overnight trade opens at today\'s close and shows up in the morning report two days later.</div>') +
+    `<p class="meta" style="font-size:12px">Prices as of ${esc(d.as_of || '')}. Paper only: nothing is bought for you.</p>`;
+}
 function renderSwing(){
   if(swBt && $('swBt')){
     const r = swBt.replay, t = swBt.tests || {};
@@ -1183,6 +1200,7 @@ render();
   db.doc('holdings/latest').onSnapshot(s => { holdDoc = s.exists ? s.data() : null; renderHold(); renderPublic(); }, fail);
   db.doc('public/latest').onSnapshot(s => { pubDoc = s.exists ? s.data() : null; renderPublic(); }, fail);
   db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); renderCash(); }, fail);
+  db.doc('nightly/latest').onSnapshot(s => { nightDoc = s.exists ? s.data() : null; renderNightly(); }, fail);
   db.collection('live').orderBy('date', 'desc').limit(60).onSnapshot(snap => { liveDays = snap.docs.map(d => d.data()); renderCash(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);
   db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); renderCash(); }, fail);
