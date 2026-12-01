@@ -1,0 +1,33 @@
+name: nightly data (no AI)
+# Downloads 25+ years of dividend-adjusted prices (S&P 500, Mary's stocks, ETFs, markets) and FRED macro data,
+# then force-pushes them as a single commit to the `data` branch (so the main branch never bloats).
+# Read it with:  git fetch origin data && git show origin/data:macro_latest.json
+on:
+  schedule:
+    - cron: "17 22 * * 1-5"     # 5:17 PM New York in winter (6:17 PM in summer), after the close
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: install
+        run: pip install -q "yfinance>=0.2.40" pandas pyarrow lxml numpy statsmodels
+      - name: collect
+        run: python tools/data/collect.py --out out
+      - name: push to the data branch
+        run: |
+          cd out
+          cat > README.md <<'EOF'
+          Nightly data for Mary's Stock Exchange, written by .github/workflows/data.yml (tools/data/collect.py).
+          This branch is replaced every night (one commit, no history). See meta.json for when it last ran.
+          EOF
+          git init -q -b data
+          git config user.name "data-bot"; git config user.email "data-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "nightly data $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data:data
