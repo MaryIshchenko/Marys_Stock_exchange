@@ -17,9 +17,11 @@
  "history": [
   "2026-11-30: started at $500 budget / $5 risk; Mary funded $100 to test, budget set to $100, risk $2/trade, daily loss limit $5",
   "2026-11-30: Mary wants multiple trades aiming at $10/day: up to 5 cards/day, stop after 3 losses or -$6, stop for the day once +$10 is reached; still $2 risk per trade, one $100 position at a time",
-  "2026-11-30: Mary: if a trade is open, still send new cards sized with the cash that's left; she decides each one"
+  "2026-11-30: Mary: if a trade is open, still send new cards sized with the cash that's left; she decides each one",
+  "2026-12-01: Mary: never borrow on margin; keep limited-margin accounts but every buy must be fully covered by her own cash"
  ],
  "daily_goal": 10,
  "one_position_at_a_time": false,
- "size_by": "cash left in the MCP account (buying power), capped at budget; new cards still come while a trade is open"
+ "size_by": "cash left in the MCP account (buying power), capped at budget; new cards still come while a trade is open",
+ "never_borrow": "Mary's standing rule (2026-12-01): never borrow money on margin, in any account. A buy is allowed only if its full cost is covered by her own cash in the account (cash, including unsettled sale proceeds she owns), never by margin buying power."
 }

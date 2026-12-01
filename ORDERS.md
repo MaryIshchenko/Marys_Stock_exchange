@@ -5,7 +5,8 @@ Set by Mary on 2026-11-30. Rules live in `data/trade_rules.json`. Read both befo
 ## Hard rules
 - Only account **MCP (768785115)**. Never the main account (535232698): it stays read-only.
 - Only after Mary says yes **to a specific card in chat** ("buy 1", "yes to SMCI"). A card on the dashboard or in a push is not a yes. Silence is not a yes.
-- Long only. No margin (cost of the order must be under the account's cash). Whole shares only.
+- Long only. Whole shares only.
+- **Never borrow (Mary's standing rule).** The full cost of every buy must be covered by Mary's own cash in the account (`cash` from `get_portfolio`, which includes unsettled sale proceeds). Never use margin buying power, even if Robinhood shows more. If cash doesn't cover it, size down or skip the card.
 - Only cards with `status: "suggested"` from today's `daytrades/<today>` doc, and only while `cards_blocked` is empty and it is before 15:00 New York time.
 - If the price has moved more than 0.5% above the card's limit, say so and don't chase: offer the card at the new price with a re-sized stop/shares, and ask again.
 
