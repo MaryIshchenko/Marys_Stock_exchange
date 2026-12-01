@@ -241,6 +241,9 @@ h3.sub{font:700 17px Inter,sans-serif;margin:22px 0 10px}
     <h3 class="sub">Overnight &amp; bounce desks <span class="tag">PAPER · NEW DEC 1</span></h3>
     <p class="meta" style="margin-top:-4px">Two patterns from the event study, tested live with pretend money. <b>Overnight:</b> every day, buy MU, AMD, TSLA, AVGO, NVDA at the close and sell at the next open ($1,000 each). <b>Bounce:</b> when the S&amp;P 500 closes down 2%+, buy NVDA and AMZN at that close and sell the next day's close. Costs are taken off every trade. Updated each morning.</p>
     <div id="nightly"><div class="empty">The first results come with the Dec 3 morning report.</div></div>
+    <h3 class="sub">Quant portfolio <span class="tag">PAPER · NEW DEC 1</span></h3>
+    <p class="meta" style="margin-top:-4px">Seven signals (momentum, last week's reversal, near 52-week high, calm stocks, trend, same-month history, overnight drift) combined into one score for each S&amp;P 500 stock. Each signal only counts as much as it has worked in the past 5 years. Every week it holds the top 20 equally. Long only, no borrowing, costs included.</p>
+    <div id="quant"><div class="empty">Starts once the nightly data has run (first weekday evening after setup).</div></div>
   </section>
 
 
@@ -792,6 +795,21 @@ function renderNightly(){
     (rows ? `<div class="scroll panel" style="margin-top:12px"><table class="stack"><thead><tr><th>Desk</th><th>Stock</th><th>Held</th><th class="n">Paper buy → sell</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="meta" style="margin-top:8px">No live paper trades yet: the first overnight trade opens at today\'s close and shows up in the morning report two days later.</div>') +
     `<p class="meta" style="font-size:12px">Prices as of ${esc(d.as_of || '')}. Paper only: nothing is bought for you.</p>`;
 }
+let quantDoc = null;
+const SIGNAL_NAME = {momentum:'12-month momentum', reversal:"last week's reversal", near_high:'near 52-week high', low_vol:'calm stocks', trend:'above 200-day average', season:'same-month history', overnight:'overnight drift'};
+function renderQuant(){
+  const el = $('quant'); if(!el || !quantDoc) return;
+  const q = quantDoc, L = q.live || {}, R = (q.results || {}).since_2019 || {};
+  const pc = v => v == null ? '–' : (v > 0 ? '+' : '') + num(v, 1) + '%';
+  const yr = k => R[k] ? `${pc(R[k].cagr_pct)}/yr <span class="meta">(worst drop ${num(R[k].max_drawdown_pct,0)}%)</span>` : '–';
+  const w = Object.entries(q.weights_now || {}).filter(([,v]) => v > 0).sort((a,b) => b[1]-a[1]).map(([k,v]) => `${esc(SIGNAL_NAME[k]||k)} ${Math.round(v*100)}%`).join(', ');
+  el.innerHTML = `<div class="cf" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="panel"><div class="k">Live paper test</div><div class="v ${(L.model_pct||0) >= 0 ? 'pos' : 'neg'}">${L.weeks ? pc(L.model_pct) : '–'}</div><div class="s">${L.weeks ? `${L.weeks} week${L.weeks===1?'':'s'} since ${esc(L.start)} · S&amp;P 500 ${pc(L.spy_pct)} · on $1,000: ${money(L.usd_on_1000||0)}` : 'First full week ends Dec 8'}</div></div>
+      <div class="panel"><div class="k">Backtest since 2019</div><div class="s" style="margin-top:6px">Model: <b>${yr('ret')}</b><br>All stocks equally: ${yr('equal_weight')}<br>S&amp;P 500: ${yr('spy')}<br>Model beat "all stocks equally" in ${R.beat_equal_weight_weeks_pct ?? '–'}% of weeks</div></div></div>
+    <div class="panel" style="margin-top:12px"><b>This week's top ${q.top || 20}</b> <span class="meta">(${esc(q.picks_date||'')})</span><div style="margin-top:6px">${(q.picks||[]).map(p => `<button class="symbtn" data-chart="${esc(p.s)}">${esc(p.s)}</button>`).join(' · ')}</div>
+    <p class="meta" style="margin:8px 0 0">Signals counting now: ${w || '–'}</p></div>
+    <p class="meta" style="font-size:12px">${esc(q.note || '')}</p>`;
+}
 function renderSwing(){
   if(swBt && $('swBt')){
     const r = swBt.replay, t = swBt.tests || {};
@@ -1201,6 +1219,7 @@ render();
   db.doc('public/latest').onSnapshot(s => { pubDoc = s.exists ? s.data() : null; renderPublic(); }, fail);
   db.doc('swing/state').onSnapshot(s => { swState = s.exists ? s.data() : null; renderSwing(); renderCash(); }, fail);
   db.doc('nightly/latest').onSnapshot(s => { nightDoc = s.exists ? s.data() : null; renderNightly(); }, fail);
+  db.doc('quant/latest').onSnapshot(s => { quantDoc = s.exists ? s.data() : null; renderQuant(); }, fail);
   db.collection('live').orderBy('date', 'desc').limit(60).onSnapshot(snap => { liveDays = snap.docs.map(d => d.data()); renderCash(); }, fail);
   db.doc('swing/backtest').onSnapshot(s => { swBt = s.exists ? s.data() : null; renderSwing(); }, fail);
   db.collection('daytrades').orderBy('date', 'desc').limit(40).onSnapshot(snap => { dtDays = snap.docs.map(d => d.data()); renderDT(); renderCash(); }, fail);
