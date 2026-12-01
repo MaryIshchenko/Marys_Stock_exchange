@@ -1,0 +1,18 @@
+{
+ "about": "Event calendar for the event study (stock_calls/events.py). 'day' is the first trading day the market could react (e.g. the day after a US election, the Monday after a weekend attack). Dates entered from memory on 2026-12-01 and still to be checked one by one against news archives; 'verified' marks the ones checked.",
+ "families": {
+  "us_president_election": {"label": "US presidential election (day after)", "days": ["2008-11-05", "2012-11-07", "2016-11-09", "2020-11-04", "2024-11-06"]},
+  "us_midterm_election": {"label": "US midterm election (day after)", "days": ["2010-11-03", "2014-11-05", "2018-11-07", "2022-11-09"]},
+  "us_any_election": {"label": "Any US national election (day after)", "days": ["2008-11-05", "2010-11-03", "2012-11-07", "2014-11-05", "2016-11-09", "2018-11-07", "2020-11-04", "2022-11-09", "2024-11-06"]},
+  "brazil_runoff": {"label": "Brazil presidential runoff (Monday after)", "days": ["2010-11-01", "2014-10-27", "2018-10-29", "2022-10-31"]},
+  "brazil_first_round": {"label": "Brazil presidential 1st round (Monday after)", "days": ["2010-10-04", "2014-10-06", "2018-10-08", "2022-10-03"]},
+  "brazil_any_election": {"label": "Any Brazil presidential vote (Monday after)", "days": ["2010-10-04", "2010-11-01", "2014-10-06", "2014-10-27", "2018-10-08", "2018-10-29", "2022-10-03", "2022-10-31"]},
+  "mideast_oil_shock": {"label": "Middle East / war oil-supply shock", "days": ["2019-09-16", "2020-01-03", "2022-02-24", "2023-10-09", "2024-04-15", "2024-10-01", "2025-06-13", "2025-06-23"],
+                        "notes": "Abqaiq attack; Soleimani strike; Russia invades Ukraine; Hamas attack on Israel; Iran drones on Israel; Iran missiles on Israel; Israel strikes Iran; US strikes Iran nuclear sites"},
+  "us_hurricane_landfall": {"label": "Major US hurricane landfall (Cat 3+)", "days": ["2017-08-28", "2017-09-11", "2018-10-11", "2020-08-27", "2021-08-30", "2022-09-29", "2023-08-30", "2024-09-27", "2024-10-10"],
+                            "notes": "Harvey, Irma, Michael, Laura, Ida, Ian, Idalia, Helene, Milton. Ike (2008) left out: same day as the Lehman collapse."},
+  "covid_shock": {"label": "COVID shock (case study)", "days": ["2020-02-24", "2020-03-12"], "notes": "Italy/Korea outbreak selloff; day after WHO pandemic declaration"},
+  "covid_vaccine": {"label": "COVID vaccine news (case study)", "days": ["2020-11-09"], "notes": "Pfizer/BioNTech 90% efficacy"},
+  "fed_emergency_cut": {"label": "Fed emergency rate cut (case study)", "days": ["2008-01-22", "2020-03-03", "2020-03-16"]}
+ }
+}
