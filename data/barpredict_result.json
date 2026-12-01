@@ -1,0 +1,259 @@
+{
+ "date": "2026-12-01",
+ "30min": {
+  "minutes": 0,
+  "symbols": [
+   "AAPL",
+   "AMD",
+   "AMZN",
+   "AVGO",
+   "COIN",
+   "META",
+   "MSFT",
+   "MU",
+   "NVDA",
+   "PLTR",
+   "QQQ",
+   "SMCI",
+   "TSLA",
+   "XOM"
+  ],
+  "bars_train": 11895,
+  "bars_test": 5191,
+  "train_days": [
+   "2026-02-06",
+   "2026-09-01"
+  ],
+  "test_days": [
+   "2026-09-01",
+   "2026-11-30"
+  ],
+  "base_rate_up_pct": 46.83,
+  "logistic": {
+   "accuracy_pct": 49.84,
+   "auc": 0.5112,
+   "top10pct": {
+    "trades": 520,
+    "up_pct": 47.5,
+    "avg_pct": -0.021,
+    "avg_after_cost_pct": -0.051
+   },
+   "top2pct": {
+    "trades": 104,
+    "up_pct": 44.2,
+    "avg_pct": -0.1441,
+    "avg_after_cost_pct": -0.1741
+   },
+   "shuffled_answers_accuracy_pct": 48.37
+  },
+  "boosted_trees": {
+   "accuracy_pct": 50.16,
+   "auc": 0.5141,
+   "top10pct": {
+    "trades": 520,
+    "up_pct": 47.7,
+    "avg_pct": 0.0161,
+    "avg_after_cost_pct": -0.0139
+   },
+   "top2pct": {
+    "trades": 104,
+    "up_pct": 51.0,
+    "avg_pct": 0.025,
+    "avg_after_cost_pct": -0.005
+   },
+   "shuffled_answers_accuracy_pct": 47.64,
+   "what_matters_auc_drop": {
+    "spy_r1": 0.006,
+    "bar_close_pos": 0.0059,
+    "r3": 0.0049,
+    "tod": 0.0032,
+    "r1": 0.0025,
+    "rsi": 0.0018,
+    "bar_range": 0.001,
+    "vol_ratio": 0.001,
+    "prev_day": 0.0006,
+    "r_day": 0.0,
+    "gap": -0.0004,
+    "rel_r1": -0.0008,
+    "r6": -0.0009,
+    "range_pos": -0.0012,
+    "vwap_dist": -0.0017,
+    "r2": -0.0066,
+    "spy_r_day": -0.012
+   }
+  },
+  "after_last_bar": {
+   "big down": {
+    "next_up_pct": 48.8,
+    "next_avg_pct": -0.0083
+   },
+   "down": {
+    "next_up_pct": 49.4,
+    "next_avg_pct": -0.0043
+   },
+   "flat": {
+    "next_up_pct": 49.0,
+    "next_avg_pct": -0.0098
+   },
+   "up": {
+    "next_up_pct": 44.8,
+    "next_avg_pct": -0.0229
+   },
+   "big up": {
+    "next_up_pct": 42.1,
+    "next_avg_pct": -0.0429
+   }
+  },
+  "vs_vwap": {
+   "far below VWAP": {
+    "next_up_pct": 47.0,
+    "next_avg_pct": -0.0416
+   },
+   "below": {
+    "next_up_pct": 48.0,
+    "next_avg_pct": -0.017
+   },
+   "near": {
+    "next_up_pct": 45.4,
+    "next_avg_pct": -0.0148
+   },
+   "above": {
+    "next_up_pct": 46.0,
+    "next_avg_pct": -0.0235
+   },
+   "far above VWAP": {
+    "next_up_pct": 47.9,
+    "next_avg_pct": 0.0086
+   }
+  }
+ },
+ "15min": {
+  "minutes": 15,
+  "symbols": [
+   "AAPL",
+   "AMD",
+   "AMZN",
+   "AVGO",
+   "COIN",
+   "META",
+   "MSFT",
+   "MU",
+   "NVDA",
+   "PLTR",
+   "QQQ",
+   "SMCI",
+   "TSLA",
+   "XOM"
+  ],
+  "bars_train": 10064,
+  "bars_test": 4182,
+  "train_days": [
+   "2026-09-15",
+   "2026-11-06"
+  ],
+  "test_days": [
+   "2026-11-06",
+   "2026-12-01"
+  ],
+  "base_rate_up_pct": 49.04,
+  "logistic": {
+   "accuracy_pct": 52.44,
+   "auc": 0.5272,
+   "top10pct": {
+    "trades": 419,
+    "up_pct": 50.8,
+    "avg_pct": 0.0245,
+    "avg_after_cost_pct": -0.0055
+   },
+   "top2pct": {
+    "trades": 84,
+    "up_pct": 58.3,
+    "avg_pct": 0.0989,
+    "avg_after_cost_pct": 0.0689
+   },
+   "shuffled_answers_accuracy_pct": 51.98
+  },
+  "boosted_trees": {
+   "accuracy_pct": 52.44,
+   "auc": 0.5277,
+   "top10pct": {
+    "trades": 419,
+    "up_pct": 57.8,
+    "avg_pct": 0.056,
+    "avg_after_cost_pct": 0.026
+   },
+   "top2pct": {
+    "trades": 84,
+    "up_pct": 52.4,
+    "avg_pct": -0.0473,
+    "avg_after_cost_pct": -0.0773
+   },
+   "shuffled_answers_accuracy_pct": 49.83,
+   "what_matters_auc_drop": {
+    "spy_r_day": 0.0131,
+    "bar_close_pos": 0.0057,
+    "r_day": 0.0056,
+    "r1": 0.0038,
+    "tod": 0.0027,
+    "rel_r1": 0.0021,
+    "vwap_dist": 0.0013,
+    "range_pos": 0.0008,
+    "bar_range": 0.0007,
+    "r2": 0.0004,
+    "r6": 0.0004,
+    "gap": 0.0001,
+    "r3": -0.0009,
+    "rsi": -0.0011,
+    "spy_r1": -0.0038,
+    "vol_ratio": -0.0039,
+    "prev_day": -0.0122
+   }
+  },
+  "after_last_bar": {
+   "big down": {
+    "next_up_pct": 56.6,
+    "next_avg_pct": 0.0889
+   },
+   "down": {
+    "next_up_pct": 49.8,
+    "next_avg_pct": -0.0008
+   },
+   "flat": {
+    "next_up_pct": 46.5,
+    "next_avg_pct": -0.0198
+   },
+   "up": {
+    "next_up_pct": 46.8,
+    "next_avg_pct": -0.0284
+   },
+   "big up": {
+    "next_up_pct": 45.5,
+    "next_avg_pct": -0.0572
+   }
+  },
+  "vs_vwap": {
+   "far below VWAP": {
+    "next_up_pct": 48.5,
+    "next_avg_pct": -0.0282
+   },
+   "below": {
+    "next_up_pct": 50.0,
+    "next_avg_pct": -0.0056
+   },
+   "near": {
+    "next_up_pct": 52.0,
+    "next_avg_pct": 0.0148
+   },
+   "above": {
+    "next_up_pct": 46.8,
+    "next_avg_pct": -0.0033
+   },
+   "far above VWAP": {
+    "next_up_pct": 47.9,
+    "next_avg_pct": 0.0052
+   }
+  }
+ },
+ "verdict": "No usable edge: next-bar direction from 17 chart features scored 50-52% on unseen days (shuffled-answer check 48-52%). One weak hint: after a big up bar the next bar was up only 42-46% (small pullback), after a big 15-min down bar 57% up; needs more data.",
+ "bug_fixed": "first run leaked today's close into prev_day (68% accuracy); fixed with shift(1)"
+}
