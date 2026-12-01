@@ -121,23 +121,30 @@ def main():
             signals.append({"s": s, **x, "text": TEXT[x["setup"]], "record": rec(x["setup"])})
     # take the setups with the better (less bad) backtest record first
     signals.sort(key=lambda x: RANK.index(x["setup"]))
+    carded = {c["s"] for c in cards}  # one card per stock per day
     for x in signals:
         s, g = x["s"], bars[x["s"]]
-        if True:
-            if s in taken or len(trades) >= MAX_TRADES or now.time() >= t("15:30"):
-                continue
-            px = float(g[g.index + pd.Timedelta(minutes=5) <= now]["close"].iloc[-1])  # paper fill: last price now
+        if now.time() >= t("15:30"):
+            continue
+        px = float(g[g.index + pd.Timedelta(minutes=5) <= now]["close"].iloc[-1])  # paper fill: last price now
+        if s not in taken and len(trades) < MAX_TRADES:
             trades.append({"s": s, "setup": x["setup"], "signal_at": x["at"], "entry_at": now.strftime("%H:%M"), "entry": round(px, 2),
                            "stop": x["stop"], "shares": round(SIZE / px, 4), "status": "open"})
             taken.add(s)
-            ok, why_not = allowed(cards, live, now.strftime("%H:%M"))
-            if ok:
-                c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"), cash=a.cash)
-                if c["shares"] < 1:
-                    c["n"] = 0
-                cards.append(c)
-            elif not blocked:
-                blocked = why_not
+        # Real cards no longer depend on a free paper slot (Dec 1, 2026: the paper desk filled its 5 slots at 10:07
+        # with stocks the $100 account couldn't afford, which silently stopped all later cards). Only fresh signals
+        # (fired within the last 35 minutes) become cards, so a card's price is never stale.
+        fresh = (now - pd.Timestamp(f"{today} {x['at']}").tz_localize(now.tz)) <= pd.Timedelta(minutes=35)
+        if s in carded or not fresh:
+            continue
+        ok, why_not = allowed(cards, live, now.strftime("%H:%M"))
+        if ok:
+            c = make_card(len([c for c in cards if c["shares"] >= 1]) + 1, s, x["setup"], TEXT[x["setup"]], px, x["stop"], now.strftime("%H:%M"), cash=a.cash)
+            if c["shares"] < 1:
+                c["n"] = 0
+            cards.append(c); carded.add(s)
+        elif not blocked:
+            blocked = why_not
     # 2) mark to market, stops, close at 4pm
     final = now.time() >= t("16:00")
     for tr in trades:
