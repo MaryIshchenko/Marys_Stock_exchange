@@ -9,3 +9,4 @@ run*.json
 /*.json
 !package.json
 local/.state.json
+local/.cache/

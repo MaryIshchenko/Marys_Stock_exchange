@@ -58,7 +58,12 @@ def build(trades, owned, ideas, watched, outside, today):
            and (t["s"] in mine or any(w.lower() in t["who"].lower() for w in watched))]
 
     ins = {}
-    o = outside.get("insiders_holdings") or {}
+    sec = (outside.get("_public_watch") or {}).get("sec_insiders") or {}
+    if sec.get("ok"):
+        for s, rows in (sec.get("by_symbol") or {}).items():
+            r = [x for x in rows if recent(x.get("date"), 30)]
+            if r: ins[s] = r
+    o = {} if ins else (outside.get("insiders_holdings") or {})
     if o.get("ok"):
         for s, rows in (o.get("by_symbol") or {}).items():
             r = [x for x in rows if recent(x.get("date"), 30)]
@@ -79,7 +84,7 @@ def build(trades, owned, ideas, watched, outside, today):
             lines.append(f"{s} (you own it): {' and '.join(parts)} in the last 30 days.")
     return {"date": today, "watched": watched, "new": new, "congress": keep[:150], "insiders": ins,
             "counts": counts, "summary": lines[:4],
-            "note": "Congress trades are disclosed up to 45 days late; amounts are ranges. Source: Tip Ranks via Robinhood; company insiders: openinsider (SEC Form 4). Context only, not a signal."}
+            "note": "Congress trades are disclosed up to 45 days late; amounts are ranges. Source: Tip Ranks via Robinhood; company insiders: SEC Form 4 filings (via the Mac script). Context only, not a signal."}
 
 
 if __name__ == "__main__":
@@ -93,6 +98,8 @@ if __name__ == "__main__":
     split = lambda s: [x for x in s.split(",") if x]
     try: outside = json.loads(Path(a.outside).read_text())
     except Exception: outside = {}
+    try: outside["_public_watch"] = json.loads(Path(a.outside).with_name("public_watch.json").read_text())
+    except Exception: pass
     try: watched = json.loads(Path(a.watch).read_text()).get("politicians", [])
     except Exception: watched = []
     doc = build(load_trades(a.files), split(a.owned), split(a.ideas), watched, outside, a.today)
