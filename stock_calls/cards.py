@@ -24,6 +24,17 @@ def odds(setup):
     return {"win_pct": round(win), "trades": n, "recent_win_pct": round(recent["win_pct"]) if recent else None,
             "recent_trades": recent["trades"] if recent else None}
 
+def passes(setup, bt=None):
+    """RUNBOOK rule: a setup passes only if its average per trade after costs is above +0.10% with t >= 2
+    in BOTH the 5-minute and hourly backtest samples."""
+    bt = BT if bt is None else bt
+    for k in ("5min", "hour"):
+        r = (bt.get(k, {}).get("setups") or {}).get(setup)
+        if not r or r["avg_pct"] <= 0.10 or r["t"] < 2:
+            return False
+    return True
+
+
 def make_card(n, s, setup, text, entry, stop, now_hhmm, rules=RULES, cash=None):
     budget = rules["budget"] if cash is None else max(0.0, min(rules["budget"], cash))
     if stop is None or stop >= entry:

@@ -205,6 +205,7 @@ After step 1 of the day-trade desk below (today's 5-minute bars, which cover `DA
     `CARD <n>: BUY <shares> <SYM> at $<limit> (stop $<stop>, target $<target>; risk $<risk_usd>, gain $<reward_usd>). Setup: <setup_name>, win chance ~<win_pct>% (<tested> past trades; last 3 months <recent_win_pct>%), average <+/-$ev_usd> per card. <why>. Reply "buy <n>" in Claude to place it.`
     (Take `setup_name`, `win_pct`, `tested`, `recent_win_pct` and `ev_usd` from the card; leave that part out if the card has no `win_pct`.)
     Never place, change or cancel orders in a scheduled run (see ORDERS.md). If `cards_blocked` is set, one line: `No more cards today: <reason>.`
+    Since Dec 7, 2026, cards come only from setups that pass the backtest (same rule as the monthly refresh: avg > +0.10%/trade with t >= 2 in both samples; `cards_only_from_passing_setups` in `data/trade_rules.json`). Until one passes, there are no cards, and `cards_blocked` says so; then write `No cards: no setup has passed the backtest yet (paper testing continues).` once per day, at the first run that has it, not every half hour.
 5. **Message.** Add one line to the intraday final message only if a paper trade opened, stopped out, or (at the 16:05 run) the day closed: `Day trades (paper): <SYM setup bought/stopped/sold @ price>; day P&L $X of $50 goal.` A day-trade line alone counts as a change (don't send "No changes.").
 6. Never place, review or cancel a real order, whatever the numbers say. Real trading needs Mary's explicit go-ahead and a separate setup.
 

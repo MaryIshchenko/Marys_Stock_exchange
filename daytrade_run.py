@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from stock_calls.cards import make_card, allowed
+from stock_calls.cards import make_card, allowed, passes, RULES
 
 from stock_calls.intraday import COST, load_bars
 
@@ -136,6 +136,11 @@ def main():
         # (fired within the last 35 minutes) become cards, so a card's price is never stale.
         fresh = (now - pd.Timestamp(f"{today} {x['at']}").tz_localize(now.tz)) <= pd.Timedelta(minutes=35)
         if s in carded or not fresh:
+            continue
+        # Dec 7, 2026 (Mary): real cards only from setups that passed the backtest. Others stay paper-only.
+        if RULES.get("cards_only_from_passing_setups", True) and not passes(x["setup"]):
+            if not blocked:
+                blocked = "no setup has passed the backtest yet, so signals stay paper-only"
             continue
         ok, why_not = allowed(cards, live, now.strftime("%H:%M"))
         if ok:
