@@ -1,19 +1,17 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "buys": [
   "MU",
+  "VLO",
+  "MPC",
+  "PSX",
   "STNG",
   "FRO",
-  "VLO",
-  "PSX",
-  "MPC",
-  "IMAX",
-  "PBR.A",
-  "PBR",
   "AMD",
+  "PBR",
+  "IMAX",
   "NVDA",
   "TSM",
-  "OXY",
   "SMCI"
  ]
 }
