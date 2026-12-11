@@ -10,3 +10,4 @@ run*.json
 !package.json
 local/.state.json
 local/.cache/
+work/
