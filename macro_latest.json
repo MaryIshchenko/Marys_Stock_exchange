@@ -1,0 +1,225 @@
+{
+ "series": {
+  "fed_funds": {
+   "date": "2026-12-09",
+   "value": 3.89,
+   "chg_1m": 0.01,
+   "chg_3m": 0.26,
+   "chg_12m": 0.0
+  },
+  "t3m": {
+   "date": "2026-12-09",
+   "value": 4.26,
+   "chg_1m": 0.25,
+   "chg_3m": 0.46,
+   "chg_12m": 0.62
+  },
+  "t2y": {
+   "date": "2026-12-09",
+   "value": 4.78,
+   "chg_1m": 0.27,
+   "chg_3m": 0.39,
+   "chg_12m": 1.21
+  },
+  "t10y": {
+   "date": "2026-12-09",
+   "value": 4.92,
+   "chg_1m": 0.06,
+   "chg_3m": 0.12,
+   "chg_12m": 0.75
+  },
+  "t30y": {
+   "date": "2026-12-09",
+   "value": 5.31,
+   "chg_1m": 0.05,
+   "chg_3m": 0.06,
+   "chg_12m": 0.5
+  },
+  "curve_10y_2y": {
+   "date": "2026-12-10",
+   "value": 0.15,
+   "chg_1m": -0.17,
+   "chg_3m": -0.25,
+   "chg_12m": -0.42
+  },
+  "curve_10y_3m": {
+   "date": "2026-12-10",
+   "value": 0.57,
+   "chg_1m": -0.07,
+   "chg_3m": -0.31,
+   "chg_12m": 0.12
+  },
+  "breakeven_5y": {
+   "date": "2026-12-10",
+   "value": 2.14,
+   "chg_1m": -0.11,
+   "chg_3m": -0.27,
+   "chg_12m": -0.18
+  },
+  "real_10y": {
+   "date": "2026-12-09",
+   "value": 2.81,
+   "chg_1m": 0.18,
+   "chg_3m": 0.38,
+   "chg_12m": 0.9
+  },
+  "cpi": {
+   "date": "2026-11-01",
+   "value": 337.196,
+   "chg_1m": -0.28,
+   "chg_3m": 3.065,
+   "chg_12m": 12.951
+  },
+  "core_cpi": {
+   "date": "2026-11-01",
+   "value": 340.732,
+   "chg_1m": 0.832,
+   "chg_3m": 2.967,
+   "chg_12m": 10.314
+  },
+  "pce_core": {
+   "date": "2026-10-01",
+   "value": 131.312,
+   "chg_1m": 0.807,
+   "chg_3m": 1.164,
+   "chg_12m": 4.372
+  },
+  "unemployment": {
+   "date": "2026-11-01",
+   "value": 4.0,
+   "chg_1m": -0.1,
+   "chg_3m": -0.1,
+   "chg_12m": -0.4
+  },
+  "payrolls": {
+   "date": "2026-11-01",
+   "value": 159209.0,
+   "chg_1m": -6.0,
+   "chg_3m": 141.0,
+   "chg_12m": 801.0
+  },
+  "jobless_claims": {
+   "date": "2026-12-05",
+   "value": 193000.0,
+   "chg_1m": 2000.0,
+   "chg_3m": -14000.0,
+   "chg_12m": -23000.0
+  },
+  "vix": {
+   "date": "2026-12-09",
+   "value": 20.73,
+   "chg_1m": -4.91,
+   "chg_3m": 5.01,
+   "chg_12m": 4.07
+  },
+  "dollar_broad": {
+   "date": "2026-12-04",
+   "value": 124.5892,
+   "chg_1m": 2.7808,
+   "chg_3m": 6.4622,
+   "chg_12m": 3.8556
+  },
+  "brl_per_usd": {
+   "date": "2026-12-04",
+   "value": 5.6746,
+   "chg_1m": 0.1751,
+   "chg_3m": 0.5684,
+   "chg_12m": 0.3631
+  },
+  "mxn_per_usd": {
+   "date": "2026-12-04",
+   "value": 19.744,
+   "chg_1m": 0.9665,
+   "chg_3m": 2.7838,
+   "chg_12m": 1.464
+  },
+  "wti": {
+   "date": "2026-12-08",
+   "value": 84.21,
+   "chg_1m": -10.16,
+   "chg_3m": -8.48,
+   "chg_12m": 23.98
+  },
+  "brent": {
+   "date": "2026-12-08",
+   "value": 101.36,
+   "chg_1m": 3.53,
+   "chg_3m": -3.11,
+   "chg_12m": 36.94
+  },
+  "high_yield_spread": {
+   "date": "2026-12-09",
+   "value": 3.65,
+   "chg_1m": 0.23,
+   "chg_3m": 0.98,
+   "chg_12m": 0.76
+  },
+  "ig_spread": {
+   "date": "2026-12-09",
+   "value": 0.95,
+   "chg_1m": 0.02,
+   "chg_3m": 0.14,
+   "chg_12m": 0.17
+  },
+  "fin_stress": {
+   "date": "2026-12-04",
+   "value": -0.4519,
+   "chg_1m": 0.0687,
+   "chg_3m": 0.3965,
+   "chg_12m": -0.0728
+  },
+  "consumer_sentiment": {
+   "date": "2026-10-01",
+   "value": 48.0,
+   "chg_1m": -3.7,
+   "chg_3m": -7.2,
+   "chg_12m": -7.1
+  },
+  "retail_sales": {
+   "date": "2026-10-01",
+   "value": 748220.0,
+   "chg_1m": 7718.0,
+   "chg_3m": 18305.0,
+   "chg_12m": 47606.0
+  },
+  "industrial_prod": {
+   "date": "2026-10-01",
+   "value": 102.2421,
+   "chg_1m": 0.1777,
+   "chg_3m": 0.0339,
+   "chg_12m": 1.2528
+  },
+  "housing_starts": {
+   "date": "2026-10-01",
+   "value": 1309.0,
+   "chg_1m": 29.0,
+   "chg_3m": -60.0,
+   "chg_12m": -10.0
+  },
+  "m2": {
+   "date": "2026-10-01",
+   "value": 23532.8,
+   "chg_1m": 232.0,
+   "chg_3m": 355.5,
+   "chg_12m": 1383.6
+  },
+  "recession_prob": {
+   "date": "2026-10-01",
+   "value": 1.18,
+   "chg_1m": 1.04,
+   "chg_3m": 1.06,
+   "chg_12m": 0.64
+  }
+ },
+ "flags": {
+  "curve_inverted": false,
+  "fed": "hiking",
+  "core_inflation_yoy": 2.93,
+  "inflation": "rising",
+  "fear": "normal",
+  "dollar": "rising",
+  "brazil_real": "weakening",
+  "oil": "falling",
+  "credit_stress": false
+ }
+}
