@@ -1,0 +1,48 @@
+{
+ "ran_at": "2026-12-19T01:17:04+00:00",
+ "start": "1998-01-01",
+ "errors": [],
+ "macro": {
+  "series": [],
+  "missing": [
+   "breakeven_5y",
+   "brent",
+   "brl_per_usd",
+   "consumer_sentiment",
+   "core_cpi",
+   "cpi",
+   "curve_10y_2y",
+   "curve_10y_3m",
+   "dollar_broad",
+   "fed_funds",
+   "fin_stress",
+   "high_yield_spread",
+   "housing_starts",
+   "ig_spread",
+   "industrial_prod",
+   "jobless_claims",
+   "m2",
+   "mxn_per_usd",
+   "payrolls",
+   "pce_core",
+   "real_10y",
+   "recession_prob",
+   "retail_sales",
+   "t10y",
+   "t2y",
+   "t30y",
+   "t3m",
+   "unemployment",
+   "vix",
+   "wti"
+  ],
+  "last": null
+ },
+ "prices": {
+  "symbols": 626,
+  "days": 7532,
+  "first": "1998-01-01",
+  "last": "2026-12-19",
+  "failed": 1
+ }
+}
